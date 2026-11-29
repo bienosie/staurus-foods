@@ -1,0 +1,34 @@
+name: Live SEO and canonical redirect audit
+on:
+  workflow_dispatch:
+  push:
+    branches: ['main']
+    paths:
+      - 'scripts/live_seo_audit.py'
+      - '.github/workflows/live-seo-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check external HTTP redirects, sitemap and SEO metadata
+        shell: bash
+        run: |
+          set -o pipefail
+          python scripts/live_seo_audit.py | tee live-seo-audit.json
+      - name: Upload results for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staurus-foods-live-seo-audit
+          path: live-seo-audit.json
+          if-no-files-found: warn
+          retention-days: 14
