@@ -3,3 +3,6 @@ crm/.env
 crm/web/config.js
 dist/
 __pycache__/
+*.dump
+*.dump.gpg
+*.pgpass
