@@ -23,6 +23,7 @@ AUTH_FILE = '/home/sites/10b/f/ffe8ba666a/private-auth/.htpasswd.txt'
 
 def deploy(sftp, bundle):
     manifest = http_check.read_bundle(bundle)
+    print('CRM deployment: local bundle validated.', flush=True)
     if set(manifest['files']) != http_check.FILES | http_check.RECOVERY_FILES:
         raise ValueError('Expected the complete recovery-enabled CRM bundle')
     if hosting.root(sftp, 'PREVIEW_DIR') != PREVIEW or hosting.root(sftp, 'PRODUCTION_DIR') != PRODUCTION:
@@ -32,6 +33,7 @@ def deploy(sftp, bundle):
         raise ValueError('Preview protection must be verified')
     if not stat.S_ISREG(sftp.lstat(AUTH_FILE).st_mode):
         raise ValueError('Expected the existing private authentication file')
+    print('CRM deployment: Foods roots and private authentication file verified.', flush=True)
     access = (bundle / '.htaccess').read_text()
     if f'AuthUserFile {AUTH_FILE}\n' not in access or 'Require valid-user\n' not in access:
         raise ValueError('Unexpected CRM authentication configuration')
@@ -79,7 +81,9 @@ def main():
         else:
             options['password'] = hosting.required('SFTP_PASSWORD')
         try:
+            print('CRM deployment: connecting with the configured pinned host key.', flush=True)
             client.connect(**options)
+            print('CRM deployment: SFTP authentication succeeded.', flush=True)
             with client.open_sftp() as sftp:
                 deploy(sftp, args.bundle)
         finally:
@@ -90,5 +94,6 @@ def main():
 if __name__ == '__main__':
     try:
         main()
-    except Exception:
-        raise SystemExit('CRM preview deployment failed. Check the protected deployment configuration and host access.')
+    except Exception as error:
+        # Class names identify the failing layer without exposing credentials or remote responses.
+        raise SystemExit('CRM preview deployment failed (' + type(error).__name__ + '). Check the last completed stage and protected host configuration.')
