@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['feature/phase-2-buyer-crm']
-    paths: ['.github/workflows/foods-backup-preflight.yml', 'crm/scripts/backup-preflight.py']
+    paths: ['.github/workflows/foods-backup-preflight.yml', 'crm/scripts/backup-preflight.py', 'crm/config/supabase-root.crt']
 permissions:
   contents: read
 jobs:
