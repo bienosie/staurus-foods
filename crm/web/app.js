@@ -72,6 +72,20 @@ function permissions() {
     .querySelectorAll("[data-editor]")
     .forEach((node) => (node.hidden = !editor()));
 }
+async function refreshAccess() {
+  const generation = sessionGeneration;
+  const current = await api.rpc("sf_access_role", {});
+  if (generation !== sessionGeneration) return false;
+  if (!["viewer", "editor", "admin"].includes(current)) {
+    reset();
+    throw new Error("Your staff access has been removed. Contact your administrator.");
+  }
+  role = current;
+  $("role-label").textContent = `Staff · ${label(role)}`;
+  if (!editor()) $("create-dialog").close();
+  permissions();
+  return true;
+}
 function reset() {
   sessionGeneration++;
   detailGeneration++;
@@ -113,6 +127,13 @@ async function run(button, task) {
   try {
     await task();
   } catch (error) {
+    if (error.code === "42501" && role) {
+      try {
+        await refreshAccess();
+      } catch (accessError) {
+        error = accessError;
+      }
+    }
     notify(error.message);
     if (api && !api.token && role) reset();
   } finally {
@@ -163,6 +184,7 @@ const due = (row) =>
   !["won", "lost"].includes(row.status);
 async function load(append = false) {
   const generation = sessionGeneration;
+  if (!(await refreshAccess())) return;
   const offset = append ? page * 100 : 0;
   const data = await api.request(
     `/rest/v1/sf_enquiries?select=*,sf_contacts(name,business_email,sf_organisations(id,legal_name,country,verification_status))&order=created_at.desc,id.desc&limit=100&offset=${offset}`,
@@ -233,6 +255,7 @@ async function open(row) {
   const generation = ++detailGeneration;
   selected = null;
   $("detail").hidden = true;
+  if (!(await refreshAccess())) return;
   const [activities, samples, quotes] = await Promise.all(
     ["sf_activities", "sf_samples", "sf_quotes"].map((table) =>
       api.request(
@@ -305,6 +328,8 @@ function renderRecords(id, items, table, states, field, describe) {
       options(select, states);
       select.value = item[field];
       const button = el("button", "Save status", "secondary");
+      select.setAttribute("data-editor", "");
+      button.setAttribute("data-editor", "");
       button.addEventListener("click", () =>
         run(button, async () => {
           await api.update(table, item.id, { [field]: select.value });
@@ -408,7 +433,8 @@ for (const kind of ["sample", "quote"])
       notify(`${label(kind)} recorded.`);
     });
   });
-$("export").addEventListener("click", () => {
+$("export").addEventListener("click", () => run($("export"), async () => {
+  if (!(await refreshAccess())) return;
   const blob = new Blob(
     [
       JSON.stringify(
@@ -433,4 +459,4 @@ $("export").addEventListener("click", () => {
   notify(
     "Displayed enquiries exported. Handle this file as confidential buyer data.",
   );
-});
+}));

@@ -51,10 +51,12 @@ export class Api {
         23514: "Check required fields, amounts and allowed values.",
         23502: "Complete all required fields.",
       };
-      throw new Error(
+      const error = new Error(
         messages[failure.code] ||
           "The request could not be completed. Check your details or try again.",
       );
+      error.code = failure.code;
+      throw error;
     }
     return response.status === 204 ? null : response.json();
   }

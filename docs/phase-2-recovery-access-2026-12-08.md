@@ -66,3 +66,19 @@ Through the ordinary signed-in interface, the following checks passed:
 The labelled test enquiry, its associated organisation/contact, one sample, one draft quote and activity records remain in staging for controlled cleanup. Do not count the Lost fixture as commercial performance. No real buyer information, external email, new user, permission change or live capture activation was introduced.
 
 Current milestone: administrator sign-in plus actual hosted enquiry, progression, sample and draft-quotation save/readback are verified. Managed editor/viewer/non-member sessions, session-expiry/revocation behaviour, hosted duplicate/stale-write HTTP scenarios, operational backup/restore, public form-to-inbox commissioning and final cleanup remain outstanding.
+
+
+## Authorised managed-session role checks
+
+The owner explicitly approved temporarily testing the existing Buyer desk account as Editor, Viewer and disabled, then restoring Admin. The Supabase dashboard account itself was unchanged. The baseline was checked against the owner's Auth identity: exactly one active Admin membership.
+
+Using the existing genuine signed-in session and only the labelled synthetic enquiry:
+
+- Editor: a stage-history note saved and read back successfully.
+- Viewer: a stage write was rejected with the application's permission error; refresh still returned the labelled enquiry. The rejected note did not appear in activity history.
+- Disabled Viewer: refresh returned no enquiry rows, demonstrating that the existing token did not override revoked staff membership.
+- Restoration: the exact membership was returned to `admin`, `active=true`; SQL readback confirmed it, and an application write/readback succeeded afterwards.
+
+The check used one real Auth identity with sequential membership changes. It establishes managed-session database enforcement, but not independent simultaneous staff identities, fresh Viewer/Editor login presentation or Auth-server session revocation.
+
+A UI defect was observed: the header cached the role from sign-in, so it still said Admin while the server enforced Viewer/disabled access. Revoked access also appeared as an empty inbox. The source fix rechecks membership on dashboard/detail reads, export and permission failures, updates the badge and editor controls, and clears cached buyer data when membership is removed. Three regression tests cover downgrade display, denied writes and preventing export after revocation. All 32 Node tests pass locally. Hosting verification of this new source is recorded separately when complete.
