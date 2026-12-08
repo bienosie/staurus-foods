@@ -18,8 +18,8 @@ The current website SEO audit commits were merged into this branch without chang
 
 ## Commissioning still required
 
-- Confirm receipt of the submitted recovery request. The owner must privately choose and submit the password, then sign into the Buyer desk. Do not ask for or record the password or recovery token. Do not resend until delivery status is understood.
-- Complete real authenticated enquiry/sample/quotation writes, role separation, hosted backup/recovery, inbox delivery and operational/privacy checks before live intake.
+- Complete managed editor/viewer/non-member role separation, hosted backup/recovery, inbox delivery and operational/privacy checks before live intake.
+- Remove the clearly labelled synthetic commissioning fixture through the authorised cleanup procedure before commercial reporting or live capture.
 
 This receipt records work and remaining steps; source tests do not establish email delivery or a successful owner password reset.
 
@@ -46,4 +46,23 @@ The exact tested source `dd359d7dfab108377aa73706a34b23ec2b8fd448` was rebuilt i
 - One `Send password recovery` request was submitted for the existing `info@staurusfoods.com` user. The button entered a disabled/loading state and subsequently returned. No definitive success or error message was captured. A subsequent audit-page read timed out, so email delivery and password reset are not claimed as verified.
 - The owner was asked to check inbox/junk, use the newest link privately, and report either signed in or no email. No password or token was read or entered by the agent.
 
-The hosted recovery release is verified, but end-to-end owner recovery remains pending. Real buyer intake remains disabled. The pinned SFTP identity mismatch also remains unresolved for future automated deployments.
+At this deployment checkpoint the hosted recovery release was verified, while owner sign-in was still pending. The subsequent result is recorded below. Real buyer intake remains disabled. The pinned SFTP identity mismatch also remains unresolved for future automated deployments.
+
+
+## Owner sign-in and hosted application commissioning
+
+The owner subsequently reported being logged in. The connected browser showed the exact recovery-enabled Buyer desk release with `Staff · Admin`, a sign-out button and a successful signed-in status. This is direct evidence of actual application Auth access, rather than a database-role simulation. The agent did not read or enter the password, retrieve the session token or inspect a recovery URL fragment.
+
+Through the ordinary signed-in interface, the following checks passed:
+
+1. Created and read back one unmistakably labelled synthetic hibiscus enquiry: `TEST ONLY - Foods CRM commissioning 2026-12-08`, contact `Synthetic commissioning contact`, reserved non-deliverable address `crm-check-20261208@example.invalid`, quantity `1 kg - synthetic test only`. The requirements explicitly state there is no real buyer, consent, order, shipment, payment or communication. The enquiry acknowledgement checkbox was exercised as synthetic form data, not evidence of actual buyer consent.
+2. Progressed the enquiry to sample discussion and read back the activity note and timestamp in its history.
+3. Saved sample `TEST-20261208-NO-DISPATCH` with zero GBP cost, no dispatch date or tracking reference; read back the stored record.
+4. Confirmed quotation required-field validation blocks a missing expiry date. Saved draft `TEST-20261208-NOT-AN-OFFER` with a deliberately artificial 1 USD price, an explicit non-commercial price basis and expiry 9 December 2026; read back the record. No quotation was sent and no stock committed.
+5. Closed the detail, refreshed the dashboard and reopened the enquiry. Its activity, sample and draft quotation remained visible, establishing server-backed readback beyond the immediate save response.
+6. Closed the synthetic enquiry using the available Lost stage with an explicit `TEST COMPLETE` note stating it is not a lost commercial opportunity. Open enquiries, follow-ups due and won enquiries all returned to zero. Search and stage filters correctly hid the fixture when it did not match.
+7. Inspected the dashboard at a 390 by 844 viewport. Buttons and filters were usable and the table provided horizontal scrolling. Restored the original viewport afterwards. This is a dashboard visual check, not a complete mobile or assistive-technology audit.
+
+The labelled test enquiry, its associated organisation/contact, one sample, one draft quote and activity records remain in staging for controlled cleanup. Do not count the Lost fixture as commercial performance. No real buyer information, external email, new user, permission change or live capture activation was introduced.
+
+Current milestone: administrator sign-in plus actual hosted enquiry, progression, sample and draft-quotation save/readback are verified. Managed editor/viewer/non-member sessions, session-expiry/revocation behaviour, hosted duplicate/stale-write HTTP scenarios, operational backup/restore, public form-to-inbox commissioning and final cleanup remain outstanding.
