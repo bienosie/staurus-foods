@@ -101,3 +101,24 @@ The current Supabase documentation was reviewed on 8 December: managed daily bac
 A single website form test has been prepared, not submitted: `TEST ONLY - SF-WEB-CHECK-20261208`, Staurus Foods internal commissioning contact, `info@staurusfoods.com`, hibiscus, 1 kg explicitly marked no purchase. Its requirements exclude any genuine enquiry, order, sample shipment, stock commitment or payment. Submission would send a real notification to the company inbox. The owner has been asked to approve that specific email action; no response was available at this checkpoint. Live CRM capture remains disabled. Even if the website acknowledges submission, inbox receipt must be verified separately.
 
 References checked: https://supabase.com/docs/guides/platform/backups and https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore . The current changelog contained no relevant breaking change requiring a change to the application's direct Auth/PostgREST calls.
+
+
+## Authorised website-to-mailbox test completed
+
+The owner approved sending the prepared test. Exactly one form submission was made through the public `https://staurusfoods.com/enquire.html` interface, using marker `TEST ONLY - SF-WEB-CHECK-20261208`, the owner's company inbox address and the previously reviewed non-commercial test content. No follow-up email or repeat submission was sent.
+
+The website returned: “Thank you. Your enquiry has been accepted for delivery. We will review it and respond by email.” This acknowledgement was then checked independently in the signed-in CloudNext/StackCP Mail Logs, filtered to `info@staurusfoods.com` and the enquiry subject.
+
+Verified delivery receipt:
+
+- Recipient: `info@staurusfoods.com`.
+- Subject: `Staurus Foods buyer enquiry: Dried hibiscus flowers`.
+- Logged sender: `noreply@staurusfoods.com`.
+- Sent at: **8 December 2026, 22:19:54 GMT**.
+- Delivery status: **Delivered**.
+- Detailed destination result: **Delivered to mailbox**.
+- Message ID: `E1xb3XJ-00000003as0-2LY5@web183.lhr.stackcp.net`.
+
+This proves public website submission and delivery to the company mailbox. Inbox-versus-junk folder placement and user reading were not inspected. It does not establish website-to-CRM capture, which was not enabled as part of this test.
+
+A follow-up read-only CRM count check was attempted. The SQL editor initially retained part of the previous text and returned a syntax error before execution. The complete query was replaced with select-all/paste, exact clipboard comparison passed, and Run selected was invoked. The subsequent result read stalled and was stopped; no post-submission database count is claimed. The last successfully observed counts remain one synthetic enquiry and zero website enquiries from the earlier checkpoint. No database mutation, staff change, source change or live-capture activation was performed during this delivery test.
