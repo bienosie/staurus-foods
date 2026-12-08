@@ -122,3 +122,14 @@ Verified delivery receipt:
 This proves public website submission and delivery to the company mailbox. Inbox-versus-junk folder placement and user reading were not inspected. It does not establish website-to-CRM capture, which was not enabled as part of this test.
 
 A follow-up read-only CRM count check was attempted. The SQL editor initially retained part of the previous text and returned a syntax error before execution. The complete query was replaced with select-all/paste, exact clipboard comparison passed, and Run selected was invoked. The subsequent result read stalled and was stopped; no post-submission database count is claimed. The last successfully observed counts remain one synthetic enquiry and zero website enquiries from the earlier checkpoint. No database mutation, staff change, source change or live-capture activation was performed during this delivery test.
+
+
+## Backup credential checkpoint, 23:03 GMT
+
+The owner confirmed Gpg4win/Kleopatra installation. Recovery-key creation and private-key custody have not yet been confirmed. The database credential is stored in the separate GitHub `foods-backup` environment, restricted to the commissioning branch.
+
+The public Supabase Root 2021 CA was obtained from the certificate link in the signed-in Foods Database Settings page. OpenSSL validated its self-signature, CA constraint and current validity; provenance and SHA-256 certificate fingerprint are recorded in `crm/config/README.md`. The backup client retains certificate and hostname validation against the dashboard-verified session pooler. The isolated client now runs as the runner user so it can read the owner-only temporary password file without extra capabilities.
+
+[Hosted preflight #5](https://github.com/bienosie/staurus-foods/actions/runs/48182738368), source `7c2cd83b17b24c45e0e2e5bbb5962e5d07fd7799`, successfully read the password file and progressed beyond TLS validation, but returned the sanitised result **saved password rejected by Supabase**. No raw database diagnostics, passwords or buyer records were printed. The owner must check/update the stored database password privately before another authentication attempt. Do not reset the database password without checking dependent uses. No hosted dump or restore has been made.
+
+[CRM checks #58](https://github.com/bienosie/staurus-foods/actions/runs/48182738479) passed: protected hosted files, application/PHP tests, PostgreSQL HTTP contracts and disposable encrypted restore. Automated deployment remained skipped. These successful tests do not override the failed hosted credential check.
