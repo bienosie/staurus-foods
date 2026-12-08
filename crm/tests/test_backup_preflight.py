@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -24,6 +25,7 @@ class BackupPreflight(unittest.TestCase):
             self.assertNotIn(password, repr(command) + repr(kwargs))
             self.assertNotIn('FOODS_BACKUP_DATABASE_PASSWORD', kwargs['env'])
             self.assertNotIn('PGHOST', kwargs['env'])
+            self.assertEqual(command[command.index('--user') + 1], f'{os.getuid()}:{os.getgid()}')
             self.assertIn('PGSSLMODE=verify-full', command)
             self.assertIn('PGUSER=postgres.fpseihhfrkhpbmpahqgm', command)
             self.assertIn('PGOPTIONS=-c default_transaction_read_only=on', command)

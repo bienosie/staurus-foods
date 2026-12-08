@@ -49,6 +49,7 @@ def check(environ, run=subprocess.run):
             stream.write(password_line(environ.get('FOODS_BACKUP_DATABASE_PASSWORD', ''), host, user))
         # Docker receives only this read-only file, never the secret in argv or its environment.
         command = ['docker', 'run', '--rm', '--read-only', '--cap-drop=ALL',
+                   '--user', f'{os.getuid()}:{os.getgid()}',
                    '--security-opt=no-new-privileges', '-i',
                    '--mount', f'type=bind,src={directory},dst=/foods-auth,readonly']
         root_cert = 'system'
