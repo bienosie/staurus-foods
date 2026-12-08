@@ -49,7 +49,9 @@ class BackupPreflight(unittest.TestCase):
 
     def test_raw_errors_are_not_exposed(self):
         for stderr, expected in [('certificate invalid PRIVATE', 'TLS verification'),
-                                 ('password authentication failed PRIVATE', 'database authentication'),
+                                 ('password authentication failed PRIVATE', 'saved password rejected by Supabase'),
+                                 ('no password supplied PRIVATE', 'password-file delivery'),
+                                 ('Tenant or user not found PRIVATE', 'pooler project routing'),
                                  ('timeout PRIVATE', 'network or database access')]:
             with self.assertRaises(preflight.backup.BackupError) as error:
                 preflight.check({'FOODS_BACKUP_DATABASE_PASSWORD': 'secret'},

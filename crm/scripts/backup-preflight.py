@@ -40,6 +40,22 @@ def password_line(password, host, user):
     return f'{host}:5432:postgres:{user}:{escaped}\n'
 
 
+def failure_category(diagnostic):
+    """Return only fixed labels, never interpolate server messages or credentials."""
+    diagnostic = diagnostic.lower()
+    if 'certificate' in diagnostic:
+        return 'TLS verification'
+    if 'no password supplied' in diagnostic or 'password file' in diagnostic:
+        return 'password-file delivery'
+    if 'password authentication failed' in diagnostic:
+        return 'saved password rejected by Supabase'
+    if 'tenant or user not found' in diagnostic:
+        return 'pooler project routing'
+    if 'authentication' in diagnostic or 'password' in diagnostic:
+        return 'database authentication'
+    return 'network or database access'
+
+
 def check(environ, run=subprocess.run):
     # Explicitly opt into the dashboard-verified IPv4 session pooler. No free-form URL.
     host, user = backup.connection_target({'SF_CRM_BACKUP_CONNECTION': 'session'})
@@ -70,15 +86,13 @@ def check(environ, run=subprocess.run):
                             'PGCONNECT_TIMEOUT': '15', 'PGAPPNAME': 'foods-backup-preflight',
                             'PGOPTIONS': '-c default_transaction_read_only=on'}.items():
             command += ['--env', f'{name}={value}']
-        command += ['postgres:17', 'psql', '-X', '-qAt', '--no-password', '-v', 'ON_ERROR_STOP=1']
+        command += ['postgres:17', 'sh', '-c',
+                    'test -r "$PGPASSFILE" || exit 42; exec psql -X -qAt --no-password -v ON_ERROR_STOP=1']
         clean_env = {k: v for k, v in environ.items()
                      if not k.startswith('PG') and k not in ('FOODS_BACKUP_DATABASE_PASSWORD', 'DATABASE_URL')}
         result = run(command, input=SQL, text=True, capture_output=True, timeout=60, env=clean_env)
         if result.returncode:
-            diagnostic = result.stderr.lower()
-            category = ('TLS verification' if 'certificate' in diagnostic else
-                        'database authentication' if 'authentication' in diagnostic or 'password' in diagnostic else
-                        'network or database access')
+            category = 'password-file delivery' if result.returncode == 42 else failure_category(result.stderr)
             raise backup.BackupError(f'Preflight failed at {category}; no backup or database changes made.')
         try:
             data = json.loads(result.stdout)
