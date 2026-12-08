@@ -3,7 +3,11 @@ on:
   workflow_dispatch:
     inputs:
       verify_staging:
-        description: Read-only HTTP verification of the deployed shea butter CRM bundle
+        description: Read-only HTTP verification of the deployed CRM recovery bundle
+        type: boolean
+        default: false
+      deploy_preview:
+        description: Deploy an immutable private CRM preview after verifying the pinned hosting key
         type: boolean
         default: false
   push:
@@ -15,7 +19,7 @@ permissions:
 jobs:
   deploy-recovery-preview:
     # Only the authorised Foods commissioning branch can deploy a new private preview.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/phase-2-buyer-crm'
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_preview && inputs.verify_staging && github.ref == 'refs/heads/feature/phase-2-buyer-crm'
     needs: [isolated-crm, postgres-http, protected-staging-http]
     environment: preview
     runs-on: ubuntu-latest
@@ -83,8 +87,8 @@ jobs:
           SF_CRM_PUBLISHABLE_KEY: sb_publishable_88jdiBAo13pn4rigd6QyOw_LdYze293
           SF_CRM_AUTH_FILE: /home/sites/10b/f/ffe8ba666a/private-auth/.htpasswd.txt
         run: |
-          git merge-base --is-ancestor 7c8635486ca85df1c0cecdc30d820cbb6770f99a HEAD
-          git worktree add --detach "$RUNNER_TEMP/crm-staging-source" 7c8635486ca85df1c0cecdc30d820cbb6770f99a
+          git merge-base --is-ancestor dd359d7dfab108377aa73706a34b23ec2b8fd448 HEAD
+          git worktree add --detach "$RUNNER_TEMP/crm-staging-source" dd359d7dfab108377aa73706a34b23ec2b8fd448
           cd "$RUNNER_TEMP/crm-staging-source"
           node crm/scripts/build-staging.mjs
       - name: Verify protected HTTP files without buyer writes
@@ -92,7 +96,7 @@ jobs:
           PREVIEW_HTTP_USER: ${{ secrets.PREVIEW_HTTP_USER || 'staurus-preview' }}
           PREVIEW_HTTP_PASSWORD: ${{ secrets.PREVIEW_HTTP_PASSWORD }}
         run: |
-          python crm/scripts/verify-staging-http.py --bundle "$RUNNER_TEMP/crm-staging-source/dist/crm-staging-7c8635486ca85df1c0cecdc30d820cbb6770f99a" > crm-http-verification.json
+          python crm/scripts/verify-staging-http.py --bundle "$RUNNER_TEMP/crm-staging-source/dist/crm-staging-dd359d7dfab108377aa73706a34b23ec2b8fd448" > crm-http-verification.json
           cat crm-http-verification.json
       - uses: actions/upload-artifact@v4
         with:
