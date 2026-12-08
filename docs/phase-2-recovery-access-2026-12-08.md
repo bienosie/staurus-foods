@@ -82,3 +82,22 @@ Using the existing genuine signed-in session and only the labelled synthetic enq
 The check used one real Auth identity with sequential membership changes. It establishes managed-session database enforcement, but not independent simultaneous staff identities, fresh Viewer/Editor login presentation or Auth-server session revocation.
 
 A UI defect was observed: the header cached the role from sign-in, so it still said Admin while the server enforced Viewer/disabled access. Revoked access also appeared as an empty inbox. The source fix rechecks membership on dashboard/detail reads, export and permission failures, updates the badge and editor controls, and clears cached buyer data when membership is removed. Three regression tests cover downgrade display, denied writes and preventing export after revocation. All 32 Node tests pass locally. Hosting verification of this new source is recorded separately when complete.
+
+
+## Corrected access display deployed and verified
+
+- Corrected application source: `cecd08a94c7b9d107834bbe701e863ad2e1c2ec6`.
+- Latest protected Buyer desk: https://preview.staurusfoods.com/crm-cecd08a94c7b9d107834bbe701e863ad2e1c2ec6/
+- The signed-in hosting file manager copied the existing release content into a new directory. Its copy operation omitted `.htaccess`; the exact tested protection file was explicitly created before completing the release. Only the new directory's API, application and release manifest were changed. No existing release was overwritten.
+- [Run #46](https://github.com/bienosie/staurus-foods/actions/runs/48165193989), verification source `7c292e6f2a51d3049f4dc189b5bb82d9f325d0a1`, passed the exact hosted-file checksum/access/header check, all application/PHP tests, PostgreSQL HTTP tests and disposable encrypted restore. SFTP deployment remained skipped. The previous code run #44 also passed.
+- The latest sign-in page was opened successfully in the owner's browser. The original signed-in tab remains available; the new release requires a fresh private sign-in because sessions are held in memory per page. The role-change fix has regression-test and hosted-byte verification, but has not yet been repeated through a signed-in browser on this new release.
+- Auth Site URL now points to the new release's `recovery.html`. Both old and new exact recovery URLs remain allowed, without wildcards, to keep existing recovery links usable.
+- Final read-only SQL reported PostgreSQL `17.12`, one active owner Admin membership, one enquiry, one sample, one quote, zero website-sourced enquiries and zero saved notes from the denied Viewer attempt.
+
+## Backup and website delivery prerequisites
+
+The current Supabase documentation was reviewed on 8 December: managed daily backups apply to paid plans; the existing Foods Free-plan project still requires its own verified export/recovery process. No upgrade was made. The backup implementation remains prepared, not operational. PostgreSQL dump tools are absent from this executor and the pinned direct database hostname did not resolve here. This is an execution-environment observation, not a claim of a database outage. A trusted backup machine, private database credential, independently held recovery key, protected off-site storage and an isolated restore target remain to be configured. The source PostgreSQL version is now verified as 17.12.
+
+A single website form test has been prepared, not submitted: `TEST ONLY - SF-WEB-CHECK-20261208`, Staurus Foods internal commissioning contact, `info@staurusfoods.com`, hibiscus, 1 kg explicitly marked no purchase. Its requirements exclude any genuine enquiry, order, sample shipment, stock commitment or payment. Submission would send a real notification to the company inbox. The owner has been asked to approve that specific email action; no response was available at this checkpoint. Live CRM capture remains disabled. Even if the website acknowledges submission, inbox receipt must be verified separately.
+
+References checked: https://supabase.com/docs/guides/platform/backups and https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore . The current changelog contained no relevant breaking change requiring a change to the application's direct Auth/PostgREST calls.
