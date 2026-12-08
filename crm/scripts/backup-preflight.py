@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -50,9 +51,21 @@ def check(environ, run=subprocess.run):
         command = ['docker', 'run', '--rm', '--read-only', '--cap-drop=ALL',
                    '--security-opt=no-new-privileges', '-i',
                    '--mount', f'type=bind,src={directory},dst=/foods-auth,readonly']
+        root_cert = 'system'
+        if environ.get('SF_CRM_BACKUP_ROOT_CERT'):
+            try:
+                cert = Path(environ['SF_CRM_BACKUP_ROOT_CERT']).resolve(strict=True)
+                pem = cert.read_text()
+                if 'PRIVATE KEY' in pem or pem.count('BEGIN CERTIFICATE') != 1:
+                    raise ValueError('not one public certificate')
+                ssl.PEM_cert_to_DER_cert(pem.strip())
+            except (OSError, ValueError, UnicodeError):
+                raise backup.BackupError('Use the verified public Supabase root certificate.') from None
+            command += ['--mount', f'type=bind,src={cert},dst=/foods-ca/root.crt,readonly']
+            root_cert = '/foods-ca/root.crt'
         for name, value in {'PGHOST': host, 'PGPORT': '5432', 'PGDATABASE': 'postgres',
                             'PGUSER': user, 'PGPASSFILE': '/foods-auth/pgpass',
-                            'PGSSLMODE': 'verify-full', 'PGSSLROOTCERT': 'system',
+                            'PGSSLMODE': 'verify-full', 'PGSSLROOTCERT': root_cert,
                             'PGCONNECT_TIMEOUT': '15', 'PGAPPNAME': 'foods-backup-preflight',
                             'PGOPTIONS': '-c default_transaction_read_only=on'}.items():
             command += ['--env', f'{name}={value}']

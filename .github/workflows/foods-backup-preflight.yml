@@ -26,4 +26,6 @@ jobs:
       - name: Check Foods database access without exporting data
         env:
           FOODS_BACKUP_DATABASE_PASSWORD: ${{ secrets.FOODS_BACKUP_DATABASE_PASSWORD }}
+          # Add only the public CA obtained from the Foods dashboard. Missing CA fails closed.
+          SF_CRM_BACKUP_ROOT_CERT: crm/config/supabase-root.crt
         run: python crm/scripts/backup-preflight.py

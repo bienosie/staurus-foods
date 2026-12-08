@@ -81,6 +81,32 @@ class BackupPreflight(unittest.TestCase):
             with self.assertRaises(preflight.backup.BackupError):
                 preflight.backup.connection_target({'SF_CRM_BACKUP_CONNECTION': 'transaction'})
 
+    def test_missing_certificate_and_private_key_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cert = Path(directory) / 'root.crt'
+            for content in [None, '-----BEGIN PRIVATE KEY-----\nprivate\n-----END PRIVATE KEY-----', 'bad certificate']:
+                if content is not None:
+                    cert.write_text(content)
+                with self.assertRaises(preflight.backup.BackupError):
+                    preflight.check({'FOODS_BACKUP_DATABASE_PASSWORD': 'secret',
+                                     'SF_CRM_BACKUP_ROOT_CERT': str(cert)},
+                                    run=lambda *a, **k: self.fail('must not connect'))
+
+    def test_project_certificate_is_mounted_read_only_with_hostname_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cert = Path(directory) / 'root.crt'
+            # Framing fixture only; libpq validates the actual X.509 chain on connection.
+            cert.write_text('-----BEGIN CERTIFICATE-----\nYWJj\n-----END CERTIFICATE-----\n')
+            def run(command, **kwargs):
+                self.assertIn(f'type=bind,src={cert},dst=/foods-ca/root.crt,readonly', command)
+                self.assertIn('PGSSLROOTCERT=/foods-ca/root.crt', command)
+                self.assertIn('PGSSLMODE=verify-full', command)
+                return subprocess.CompletedProcess(command, 0, json.dumps({
+                    'server_version': 170012, 'read_only': True,
+                    'tables_present': 10, 'tables_readable': 10}), '')
+            self.assertFalse(preflight.check({'FOODS_BACKUP_DATABASE_PASSWORD': 'secret',
+                                             'SF_CRM_BACKUP_ROOT_CERT': str(cert)}, run=run)['backup_created'])
+
 
 if __name__ == '__main__':
     unittest.main()

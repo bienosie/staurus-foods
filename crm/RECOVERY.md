@@ -42,6 +42,10 @@ The separate `Foods backup read-only preflight` workflow uses the `foods-backup`
 
 ## Operations to configure
 
+Commissioning on 8 December 2026: the owner saved `FOODS_BACKUP_DATABASE_PASSWORD` in the `foods-backup` environment; only `feature/phase-2-buyer-crm` is allowed. [Initial hosted preflight](https://github.com/bienosie/staurus-foods/actions/runs/48179783378) stopped at TLS verification using the system certificate store, before authentication could be established. The workflow now requires the public project CA at `crm/config/supabase-root.crt`; that file has **not** yet been obtained. Download it through the signed-in Foods Database Settings page, inspect and record its certificate fingerprint, then commit the public certificate and rerun. Never disable certificate/hostname verification. No hosted backup or restore has occurred.
+
+The [CloudNext RSA identity check](https://github.com/bienosie/staurus-foods/actions/runs/48178975827) passed against the support-confirmed fingerprint. This proves host identity only; SFTP authentication and the earlier deployment mismatch still need their own check.
+
 Assign owner/alternate, protected storage, retention, frequency, maximum acceptable data loss and recovery time. Daily export with 14 daily copies is a **proposal only**, subject to volume and privacy decisions. No schedule or deletion policy is active. Configure missed-run/failure alerts and regular restore checks; do not purge good backups after failed runs. Account for previously deleted buyer data when restoring old copies.
 
 ## Verification scope
