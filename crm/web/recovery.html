@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Reset your password | Staurus Foods Buyer desk</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="config.js" defer></script>
+    <script type="module" src="recovery.js"></script>
+  </head>
+  <body>
+    <header><div><span class="eyebrow">STAURUS FOODS</span><h1>Buyer desk</h1></div></header>
+    <main>
+      <section class="card narrow">
+        <h2>Reset your password</h2>
+        <p id="recovery-notice" role="status" aria-live="polite"></p>
+        <form id="request-recovery">
+          <p>Enter your assigned staff email. We will email a link so you can choose a new password.</p>
+          <label>Business email<input name="email" type="email" autocomplete="username" maxlength="254" required /></label>
+          <button type="submit">Send reset link</button>
+        </form>
+        <form id="set-password" hidden>
+          <p id="recovery-account"></p>
+          <label>New password<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required /></label>
+          <label>Confirm new password<input name="confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="256" required /></label>
+          <p class="small">Use at least 12 characters and a password you do not use elsewhere.</p>
+          <button type="submit">Save new password</button>
+        </form>
+        <p><a href="./">Back to sign in</a></p>
+        <p class="small">This resets your Buyer desk password. Your website-preview and Supabase dashboard passwords are separate.</p>
+      </section>
+    </main>
+  </body>
+</html>

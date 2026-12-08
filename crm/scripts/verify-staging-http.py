@@ -11,6 +11,7 @@ import urllib.request
 
 ORIGIN = 'https://preview.staurusfoods.com/'
 FILES = {'index.html', 'app.js', 'api.js', 'styles.css', 'config.js', 'robots.txt', '.htaccess'}
+RECOVERY_FILES = {'recovery.html', 'recovery.js'}
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -23,7 +24,7 @@ def read_bundle(bundle):
     sha = manifest.get('source_sha', '')
     if manifest.get('mode') != 'crm-staging' or not re.fullmatch('[a-f0-9]{40}', sha):
         raise ValueError('Invalid staging manifest')
-    if set(manifest.get('files', {})) != FILES:
+    if set(manifest.get('files', {})) not in (FILES, FILES | RECOVERY_FILES):
         raise ValueError('Unexpected staging files')
     for name, checksum in manifest['files'].items():
         if hashlib.sha256((bundle / name).read_bytes()).hexdigest() != checksum:
@@ -63,7 +64,7 @@ def verify(bundle, username, password, opener=None):
                 and directives.get('frame-ancestors') == "'none'"):
             raise ValueError('Staging security headers differ')
 
-    for name in sorted(FILES - {'.htaccess'}) + ['release.json']:
+    for name in sorted(set(manifest['files']) - {'.htaccess'}) + ['release.json']:
         status, headers, _ = get(name)
         if status != 401 or not headers.get('WWW-Authenticate', '').startswith('Basic'):
             raise ValueError('Anonymous staging access was not rejected')

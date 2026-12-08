@@ -64,6 +64,17 @@ class StagingHTTP(unittest.TestCase):
                     with self.assertRaises(ValueError): http.verify(self.bundle, 'u', 'p', self)
         self.assertEqual(self.requests, [])
 
+    def test_recovery_files_are_verified_when_in_the_release(self):
+        for name in http.RECOVERY_FILES:
+            data = ('recovery fixture ' + name).encode()
+            (self.bundle / name).write_bytes(data)
+            self.manifest['files'][name] = hashlib.sha256(data).hexdigest()
+        self.save_manifest()
+        result = http.verify(self.bundle, 'u', 'p', self)
+        self.assertEqual(len(result['checks']), 9)
+        (self.bundle / 'recovery.js').write_text('unexpected change')
+        with self.assertRaises(ValueError): http.verify(self.bundle, 'u', 'p', self)
+
     def test_changed_file_or_headers_fail(self):
         original = self.open
         def changed(request, timeout):

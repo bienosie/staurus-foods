@@ -13,6 +13,57 @@ on:
 permissions:
   contents: read
 jobs:
+  deploy-recovery-preview:
+    # Only the authorised Foods commissioning branch can deploy a new private preview.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/phase-2-buyer-crm'
+    needs: [isolated-crm, postgres-http, protected-staging-http]
+    environment: preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: cloudnext-deployment
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the protected CRM release
+        env:
+          SF_CRM_URL: https://fpseihhfrkhpbmpahqgm.supabase.co
+          SF_CRM_PUBLISHABLE_KEY: sb_publishable_88jdiBAo13pn4rigd6QyOw_LdYze293
+          SF_CRM_AUTH_FILE: /home/sites/10b/f/ffe8ba666a/private-auth/.htpasswd.txt
+        run: node crm/scripts/build-staging.mjs
+      - run: python -m pip install -r requirements-deploy.txt
+      - name: Upload an immutable CRM preview
+        run: python crm/scripts/deploy-staging.py --bundle "dist/crm-staging-$GITHUB_SHA"
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ vars.SFTP_PORT || '22' }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+          SFTP_KNOWN_HOSTS: ${{ secrets.SFTP_KNOWN_HOSTS }}
+          PREVIEW_DIR: ${{ vars.PREVIEW_DIR }}
+          PRODUCTION_DIR: ${{ vars.PRODUCTION_DIR }}
+          PREVIEW_PROTECTION_VERIFIED: ${{ vars.PREVIEW_PROTECTION_VERIFIED }}
+      - name: Verify every hosted application and recovery file
+        env:
+          PREVIEW_HTTP_USER: ${{ secrets.PREVIEW_HTTP_USER || 'staurus-preview' }}
+          PREVIEW_HTTP_PASSWORD: ${{ secrets.PREVIEW_HTTP_PASSWORD }}
+        run: |
+          python crm/scripts/verify-staging-http.py --bundle "dist/crm-staging-$GITHUB_SHA" > crm-new-preview-verification.json
+          cat crm-new-preview-verification.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crm-new-preview-verification
+          path: crm-new-preview-verification.json
+          retention-days: 30
   protected-staging-http:
     # This owned commissioning branch may read the fixed staging origin. PR events never receive credentials.
     if: github.ref == 'refs/heads/feature/phase-2-buyer-crm' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.verify_staging))

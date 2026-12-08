@@ -34,6 +34,7 @@ export class Api {
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
       cache: "no-store",
       credentials: "omit",
+      redirect: "error",
     });
     if (response.status === 401) {
       this.clear();
