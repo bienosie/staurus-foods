@@ -14,11 +14,22 @@ import threading
 
 PROJECT = 'fpseihhfrkhpbmpahqgm'
 HOST = f'db.{PROJECT}.supabase.co'
+# Confirmed in the Foods dashboard Connect panel on 8 December 2026.
+SESSION_HOST = 'aws-1-eu-west-2.pooler.supabase.com'
 REPOSITORY = Path(__file__).resolve().parents[2]
 
 
 class BackupError(Exception):
     pass
+
+
+def connection_target(environ):
+    mode = environ.get('SF_CRM_BACKUP_CONNECTION', 'direct')
+    if mode == 'direct':
+        return HOST, 'postgres'
+    if mode == 'session':
+        return SESSION_HOST, f'postgres.{PROJECT}'
+    raise BackupError('Choose the pinned Foods direct or session connection.')
 
 
 def private_path(path, directory=False):
@@ -40,8 +51,10 @@ def dump_configuration(environ):
     if not environ.get('SF_CRM_BACKUP_PASSFILE'):
         raise BackupError('Set SF_CRM_BACKUP_PASSFILE to the private Foods database password file.')
     passfile = private_path(environ['SF_CRM_BACKUP_PASSFILE'])
-    env = {k: v for k, v in environ.items() if not k.startswith('PG') and k != 'DATABASE_URL'}
-    env.update(PGHOST=HOST, PGPORT='5432', PGDATABASE='postgres', PGUSER='postgres',
+    host, user = connection_target(environ)
+    env = {k: v for k, v in environ.items()
+           if not k.startswith('PG') and k not in ('DATABASE_URL', 'FOODS_BACKUP_DATABASE_PASSWORD')}
+    env.update(PGHOST=host, PGPORT='5432', PGDATABASE='postgres', PGUSER=user,
                PGPASSFILE=str(passfile), PGSSLMODE='verify-full',
                PGSSLROOTCERT=environ.get('SF_CRM_BACKUP_ROOT_CERT', 'system'),
                PGCONNECT_TIMEOUT='15', PGAPPNAME='staurus-foods-backup')
