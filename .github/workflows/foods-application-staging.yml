@@ -1,4 +1,5 @@
 name: Commission private Foods application staging
+# Full source checks include network-disabled PHP relay tests.
 on:
   workflow_dispatch:
   push:

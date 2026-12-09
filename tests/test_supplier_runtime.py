@@ -20,7 +20,7 @@ class SupplierRuntime(unittest.TestCase):
         req=dict(REQUEST_METHOD='POST',CONTENT_TYPE='application/x-www-form-urlencoded',HTTP_ORIGIN='https://staurusfoods.com',REMOTE_ADDR='127.0.0.1',DOCUMENT_ROOT=str(self.root/'web'));req.update(server or {})
         encode=lambda x:base64.b64encode(json.dumps(x).encode()).decode()
         script='''<?php
-if(function_exists('curl_init'))throw new Exception('Test requires disabled curl extension');
+if(extension_loaded('curl'))throw new Exception('Test requires disabled curl extension');
 foreach(['CURLOPT_POST','CURLOPT_POSTFIELDS','CURLOPT_HTTPHEADER','CURLOPT_RETURNTRANSFER','CURLOPT_CONNECTTIMEOUT','CURLOPT_TIMEOUT','CURLOPT_FOLLOWLOCATION','CURLOPT_PROTOCOLS','CURLPROTO_HTTPS','CURLINFO_RESPONSE_CODE'] as $i=>$k)define($k,$i+1);
 function curl_init($url){if($url!=='https://fpseihhfrkhpbmpahqgm.supabase.co/rest/v1/rpc/sf_submit_supplier_application')throw new Exception('Wrong destination');return 1;}
 function curl_setopt_array($c,$v){$GLOBALS['options']=$v;return true;}
@@ -29,7 +29,8 @@ function curl_getinfo($c,$v){return (int)getenv('SF_TEST_RESPONSE');}function cu
 '''+"$_POST=json_decode(base64_decode('"+encode(data)+"'),true);$_SERVER=json_decode(base64_decode('"+encode(req)+"'),true);register_shutdown_function(function(){fwrite(STDERR,'STATUS:'.http_response_code());});require "+repr(str(HANDLER))+";"
         file=self.root/'invoke.php';file.write_text(script)
         env={**os.environ,'SF_SUPPLIER_INTAKE_ENABLED':enabled,'SF_CRM_URL':'https://fpseihhfrkhpbmpahqgm.supabase.co','SF_CRM_SECRET_KEY':'sb_secret_SYNTHETIC','SF_SUPPLIER_RATE_DIR':str(self.root/'private'),'SF_TEST_CAPTURE':str(self.root/'capture.json'),'SF_TEST_RESPONSE':str(response),**(env_changes or {})}
-        result=subprocess.run(['php','-n','-d','display_errors=0',str(file)],env=env,capture_output=True,text=True,check=True)
+        result=subprocess.run(['php','-n','-d','display_errors=0',str(file)],env=env,capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr+result.stdout)
         return int(result.stderr.split('STATUS:')[-1]),json.loads(result.stdout)
     def test_disabled_and_method_origin_size_shape_fail_closed(self):
         self.assertEqual(self.invoke(enabled='false')[0],503)
