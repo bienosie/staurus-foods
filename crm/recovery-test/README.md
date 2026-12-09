@@ -31,3 +31,9 @@ The path above is the archive Stephen identified on 9 December. That first archi
 No source-database comparison, original global-role recovery, managed Auth service, sign-in sessions, provider/mail settings, Storage object files or Vault secret decryption is verified. The report explicitly keeps `full_recovery_verified: false`. A successful local restore is useful evidence about the chosen archive, not a claim that a fresh hosted Supabase project has been fully recovered.
 
 CI tests historical buyer-only and current supplier/application schemas with synthetic data, plus Windows parser and mocked argument/cleanup tests. It never receives a real owner archive or private recovery key. Standard runners are restricted to the public Foods repository; no additional subscription is introduced.
+
+## Tested package
+
+Source `8b57a570078747b6ed836a7a401f59aec9b3335e` passed [recovery package CI 48394888882](https://github.com/bienosie/staurus-foods/actions/runs/48394888882) and [CRM CI 48394888712](https://github.com/bienosie/staurus-foods/actions/runs/48394888712) on 9 December 2026. The two real container restores use synthetic historical/current archives; the Windows runner test mocks Docker and verifies argument isolation, refusal of a remote context, reporting and cleanup. The owner's archive has not yet been run through this package.
+
+Standalone script SHA-256: `11247a2a30c127afd935daab2c514ec4d6605bbdd03e10f6e0efc5d2ddd228a5`.
