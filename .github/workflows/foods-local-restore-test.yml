@@ -1,0 +1,59 @@
+name: Foods owner recovery package test
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feature/phase-2-buyer-crm']
+    paths: ['crm/recovery-test/**', '.github/workflows/foods-local-restore-test.yml']
+permissions:
+  contents: read
+jobs:
+  synthetic-recovery:
+    if: github.repository == 'bienosie/staurus-foods' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        current: ['no', 'yes']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check generated Windows runner matches reviewed sources
+        run: |
+          python crm/recovery-test/build-wrapper.py
+          git diff --exit-code -- crm/recovery-test/Test-Foods-Recovery.ps1
+      - name: Prepare synthetic recovery fixture with actual application schema
+        run: |
+          mkdir -p "$RUNNER_TEMP/foods-recovery-kit"
+          cp crm/recovery-test/*.sh crm/recovery-test/*.sql "$RUNNER_TEMP/foods-recovery-kit/"
+          cp crm/database/001_buyer_crm.sql "$RUNNER_TEMP/foods-recovery-kit/application.sql"
+          mkdir "$RUNNER_TEMP/foods-recovery-kit/migrations"
+          cp supabase/migrations/*.sql "$RUNNER_TEMP/foods-recovery-kit/migrations/"
+          chmod -R a+rX "$RUNNER_TEMP/foods-recovery-kit"
+      - name: Validate full restore and local permissions using Supabase extensions
+        run: |
+          docker pull supabase/postgres:17.6.1.136
+          docker image inspect supabase/postgres:17.6.1.136 --format '{{json .RepoDigests}}'
+          docker run --rm --name foods-owner-package-ci --network none --read-only --user postgres \
+            --cap-drop ALL --security-opt no-new-privileges --no-healthcheck --memory 1g --cpus 2 --pids-limit 128 \
+            --tmpfs /rehearsal:rw,nosuid,nodev,noexec,size=512m,mode=1777 \
+            --mount "type=bind,source=$RUNNER_TEMP/foods-recovery-kit,target=/kit,readonly" \
+            -e FOODS_ISOLATED_RESTORE=yes -e FOODS_FIXTURE_TEST=yes -e FOODS_FIXTURE_CURRENT=${{ matrix.current }} \
+            --entrypoint bash supabase/postgres:17.6.1.136 /kit/run.sh
+      - name: Remove test container if interrupted
+        if: always()
+        run: docker rm -f foods-owner-package-ci 2>/dev/null || true
+  windows-parser:
+    if: github.repository == 'bienosie/staurus-foods' && github.event.repository.private == false
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Parse the owner script under Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $tokens = $null
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'crm/recovery-test/Test-Foods-Recovery.ps1'), [ref]$tokens, [ref]$errors)
+          if ($errors.Count) { $errors; throw 'Owner script has syntax errors' }
