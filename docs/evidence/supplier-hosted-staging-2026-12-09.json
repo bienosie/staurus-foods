@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-09",
+  "project_ref": "fpseihhfrkhpbmpahqgm",
+  "source_sha": "9a41a2d4afebb1edb229aa0d0f518e040f42e20f",
+  "preview_url": "https://preview.staurusfoods.com/crm-9a41a2d4afebb1edb229aa0d0f518e040f42e20f/",
+  "ci_run": 48260247231,
+  "commissioning_run": 48260247294,
+  "migration": "20261209070000_supplier_desk",
+  "migration_sha256": "770f24a70f94f0b4a7b3548d5cd0616c65a308b9e578c00e123a779b12883420",
+  "pre_migration_backup": {
+    "encrypted_bytes": 433620,
+    "sha256": "6b32230f025dc64bd5387b77d6b8d53740d41887a324c4942a8d349bd0734b14",
+    "remote_checksum_verified": true,
+    "additional_service_cost_usd": 0,
+    "restore_verified": false
+  },
+  "hosted_database_checks": {
+    "rls_and_grants": true,
+    "scoped_evidence": true,
+    "duplicate_retry": true,
+    "stale_writes_denied": true,
+    "viewer_and_disabled_denial": true,
+    "rehearsal_rolled_back": true,
+    "owner_admin_preserved": true,
+    "buyer_count_unchanged": true,
+    "anonymous_supplier_rest_reads_denied": true
+  },
+  "protected_http": {
+    "file_parity": true,
+    "anonymous_denied": true,
+    "authenticated_http_access": true,
+    "required_headers": true,
+    "apache_configuration_hidden": true
+  },
+  "payment_process": "manual discussions and staff decisions; no automated payment integration",
+  "not_verified": [
+    "New preview signed-in Supabase Auth/browser workflow",
+    "Actual hosted-backup restore",
+    "Public supplier application or live CRM intake"
+  ]
+}

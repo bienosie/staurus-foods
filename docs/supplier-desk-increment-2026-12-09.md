@@ -37,8 +37,16 @@ This execution environment cannot start its GPG agent and its Chromium wrapper h
 
 The migration is `supabase/migrations/20261209070000_supplier_desk.sql`. Apply only this new file to an existing commissioned buyer database, once, after successful isolated tests and a verified pre-migration backup. Do not rerun the original schema. It uses a transaction, preserves existing buyer tables and adds role backfill plus a trigger for new buyer enquiries. Notify PostgREST to reload schema is included.
 
-No hosted migration or new staff UI deployment has been performed by this source increment. The existing protected Buyer desk remains the deployed version. Before a hosted migration: review any current live changes, verify the backup, apply the additive migration, then rehearse staff read/write/role controls on synthetic records and deploy a new immutable protected preview. Back out the interface by returning to the previous protected bundle; retain new data rather than dropping supplier tables.
+Hosted commissioning is now complete for source `9a41a2d4afebb1edb229aa0d0f518e040f42e20f`. [Commissioning run 48260247294](https://github.com/bienosie/staurus-foods/actions/runs/48260247294) passed after [full source CI 48260247231](https://github.com/bienosie/staurus-foods/actions/runs/48260247231). [Open the protected Trading desk](https://preview.staurusfoods.com/crm-9a41a2d4afebb1edb229aa0d0f518e040f42e20f/).
+
+A fresh 433,620-byte encrypted export was stored privately and checksum-verified before the pinned supplier migration was applied. Hosted SQL checks passed for RLS/grants, scoped qualification, duplicate requests, stale writes and viewer/disabled denial. All synthetic changes and temporary role changes were rolled back, the owner remains Admin and the buyer count was unchanged. Separate anonymous REST requests to the supplier directory/offers/evidence returned HTTP 401 with permission denial. These SQL identity checks are not a signed-in Supabase Auth browser rehearsal.
+
+The new immutable preview passed anonymous denial, authenticated HTTP access, exact file checksums and security headers. The older preview remains available. The password-reset link reuses the already allowed protected recovery destination. No new Auth redirect wildcard was added. The [machine-readable receipt](evidence/supplier-hosted-staging-2026-12-09.json) records scope and limits. Back out the interface by returning to the previous protected bundle; retain new data rather than dropping supplier tables.
 
 The next product capability is the short mobile supplier application feeding a controlled review queue, with retry protection, spam controls and accurate consent/source handling. Marketing publication follows validation of that journey. Structured buyer demand and filtered offer shortlists can then build on the supplier records.
 
 Remaining limits: no evidence uploads, contact reconciliation UI, allocation or automated matching, cleared-funds/procurement gate, landed-cost calculation or public intake. No genuine supplier record, outreach, advertising spend or production website release has been created by these tests. The full hosted restore remains deferred as agreed.
+
+## Current product direction
+
+Payments remain manual and subject to discussion, as confirmed by Stephen. The next product work is genuine supplier/buyer onboarding, not payment processing. See [the onboarding priority](onboarding-priority-2026-12-09.md). Public registration is still pending, including a phone-only contact route.

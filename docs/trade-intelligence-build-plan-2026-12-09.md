@@ -25,7 +25,7 @@ This is a source/evidence review, not a fresh end-to-end live-site test. Remote 
 | Access controls | Existing real session tested sequentially as Editor, Viewer and disabled; Admin restored | Independent identities and full Auth-session checks remain; new access-refresh UI needs signed-in recheck |
 | Application checks | [CRM run 48201327404](https://github.com/bienosie/staurus-foods/actions/runs/48201327404) passed | Technical checks do not establish market or trading suitability |
 | Backup | Real export encrypted, downloaded, checksum-verified, copied to private hosting; owner reported successful decryption and supplied archive inventory | Daily encrypted capture and three daily health checks commissioned at $0 incremental service cost; actual hosted restore remains unverified, automatic retention deletion is not enabled |
-| Supplier registration and verification | Private manual supplier desk source implemented; isolated acceptance checks added | Hosted migration and staff rehearsal pending; public intake remains unbuilt |
+| Supplier registration and verification | Private manual supplier desk source implemented and supplier migration applied to Foods; isolated and hosted SQL controls passed | Protected Trading desk deployed; new signed-in browser rehearsal and public intake remain pending |
 | Structured buyer requirements | Quantity/unit/specification and destination exist, largely free text | Not yet reliable matching inputs |
 | Matching and commercial safeguards | Not implemented | No automated supplier recommendation, margin or cleared-funds gate |
 | Marketing attribution | Source/UTM fields exist in schema | End-to-end campaign capture, deduplication and quality reporting not demonstrated |
@@ -137,7 +137,7 @@ This plan defines the expanded product scope; it does not mark any unimplemented
 
 ## Supplier increment checkpoint
 
-The private manual supplier desk is implemented in source, with migration, scoped evidence, offer history and acceptance tests. See [the increment record](supplier-desk-increment-2026-12-09.md). This advances step 1 without adopting the later optional commercial-plan suggestions as mandatory scope. Public supplier intake and the end-to-end acquisition journey remain subsequent work.
+The private manual supplier desk is implemented in source, with migration, scoped evidence, offer history and acceptance tests. See [the increment record](supplier-desk-increment-2026-12-09.md) and [current onboarding direction](onboarding-priority-2026-12-09.md). This advances step 1 without adopting the later optional commercial-plan suggestions as mandatory scope. Public supplier intake and the end-to-end acquisition journey remain subsequent work.
 
 ## Owner direction: onboarding first, payments manual
 

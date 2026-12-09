@@ -18,7 +18,7 @@ The commercial stages follow the agreed brief. A stage marked `won` is an operat
 
 ## Private Supplier desk increment
 
-The source now includes manual supplier registration, deliberate organisation linking, buyer/supplier party roles, offers/lots, stock versus capacity, scoped evidence, qualification/follow-up and version history. See [the supplier increment record](../docs/supplier-desk-increment-2026-12-09.md) for acceptance coverage and deployment status. The supplier migration is additive and must be applied once after the buyer schema and shea migration. Do not expose the new interface against a database without it. Public registration, uploads, matching and commercial approval controls are subsequent increments.
+The protected Trading desk now includes manual supplier registration, deliberate organisation linking, buyer/supplier party roles, offers/lots, stock versus capacity, scoped evidence, qualification/follow-up and version history. The supplier migration is applied to the dedicated Foods project and hosted SQL controls passed. The new protected release passed HTTP access/header/file checks; a fresh signed-in browser rehearsal remains distinct. See [the supplier increment record](../docs/supplier-desk-increment-2026-12-09.md) for acceptance coverage and deployment status. The supplier migration is additive and must be applied once after the buyer schema and shea migration. Do not expose the new interface against a database without it. Public registration, uploads, matching and commercial approval controls are subsequent increments.
 
 ## Staging preparation
 
