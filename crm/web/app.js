@@ -1,4 +1,5 @@
 import { Api, validateConfig } from "./api.js";
+import { mountApplications } from "./applications.js";
 import { mountSupplierDesk } from "./suppliers.js";
 const $ = (id) => document.getElementById(id);
 const stages = [
@@ -73,6 +74,7 @@ function permissions() {
   document
     .querySelectorAll("[data-editor]")
     .forEach((node) => (node.hidden = !editor()));
+  applications.permissions();
 }
 async function refreshAccess() {
   const generation = sessionGeneration;
@@ -90,6 +92,7 @@ async function refreshAccess() {
 }
 function reset() {
   suppliers.reset();
+  applications.reset();
   sessionGeneration++;
   detailGeneration++;
   api?.clear();
@@ -144,6 +147,7 @@ async function run(button, task) {
   }
 }
 const suppliers = mountSupplierDesk({ api, run, refreshAccess, editor, notify });
+const applications = mountApplications({ api, run, refreshAccess, editor, notify });
 if (!api) {
   notify(
     "Setup pending: this CRM is not connected to a database. Configure the separate CRM deployment before signing in.",

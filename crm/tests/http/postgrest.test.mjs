@@ -391,3 +391,24 @@ test("revocation blocks a still-valid JWT on subsequent HTTP requests", async ()
     403,
   );
 });
+
+test('supplier application relay retries, private queue, phone conversion and optimistic HTTP conflicts', async()=>{
+  await client.query('update sf_private.staff set active=true where user_id=$1',[users.editor]);
+  try {
+    const p={company:'HTTP SYNTHETIC PHONE APPLICATION',country:'Nigeria',contact_name:'Test contact',contact_role:'Owner',email:'',telephone:'+2348000000000',supplier_type:'aggregator',sourcing_locations:'Test only',commodity:'Dried hibiscus flowers',quantity:'To confirm',availability:'To confirm',source:'supplier-website',utm:{utm_source:'http-fixture'},contact_permission:'application_follow_up',privacy_version:'2026-12-09'};
+    const body={p_request_id:randomUUID(),p_payload:p};
+    const retries=await Promise.all([request('/rpc/sf_submit_supplier_application','service',body),request('/rpc/sf_submit_supplier_application','service',body)]);
+    for(const r of retries){assert.equal(r.status,200);assert.equal(r.data,body.p_request_id);}
+    assert.equal((await request('/rpc/sf_submit_supplier_application','service',{...body,p_payload:{...p,quantity:'changed'}})).status,409);
+    assert.equal((await request('/sf_supplier_applications?select=id')).status,401);
+    assert.equal((await request('/sf_supplier_applications?select=id','service')).status,403);
+    assert.deepEqual((await request('/sf_supplier_applications?select=id','outsider')).data,[]);
+    const rows=await request('/sf_supplier_applications?select=*','editor');assert.equal(rows.status,200);assert.equal(rows.data.length,1);const a=rows.data[0];
+    const change={p_id:a.id,p_version:1,p_status:'contacting',p_note:'TEST ONLY checked identity/contact',p_next_action:'Request evidence',p_next_action_at:'2027-01-10T12:00:00Z'};
+    assert.equal((await request('/rpc/sf_review_supplier_application','viewer',change)).status,403);
+    const edits=await Promise.all([request('/rpc/sf_review_supplier_application','editor',change),request('/rpc/sf_review_supplier_application','editor',change)]);assert.deepEqual(edits.map(r=>r.status).sort(),[204,409]);
+    const converted=await request('/rpc/sf_convert_supplier_application','editor',{p_id:a.id,p_version:2,p_organisation_id:null,p_note:'TEST ONLY contacted',p_next_action:'Request evidence',p_next_action_at:'2027-01-10T12:00:00Z'});assert.equal(converted.status,200);
+    const supplier=(await request(`/sf_supplier_directory?id=eq.${converted.data}`,'editor')).data[0];assert.equal(supplier.business_email,null);assert.equal(supplier.status,'submitted');
+    assert.equal((await request('/sf_supplier_application_history?select=id','viewer')).data.length,3);
+  } finally {await client.query('update sf_private.staff set active=false where user_id=$1',[users.editor]);}
+});

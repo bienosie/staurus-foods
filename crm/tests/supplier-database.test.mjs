@@ -93,6 +93,7 @@ grant execute on function auth.uid(),auth.role() to anon,authenticated,service_r
     "../database/001_buyer_crm.sql",
     "../../supabase/migrations/20261119063327_add_shea_butter.sql",
     "../../supabase/migrations/20261209070000_supplier_desk.sql",
+    "../../supabase/migrations/20261209165051_supplier_applications.sql",
   ])
     await db.exec(await readFile(new URL(path, import.meta.url), "utf8"));
   for (const [role, id] of Object.entries(users)) {

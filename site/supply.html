@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Supply to Staurus Foods</title>
+    <link rel="stylesheet" href="assets/supplier-registration.css" />
+    <script type="module" src="assets/supplier-registration.js"></script>
+  </head>
+  <body>
+    <main>
+      <a href="index.html">STAURUS FOODS</a>
+      <h1>Tell us what you can supply.</h1>
+      <p>
+        We are building relationships with producers, aggregators, processors
+        and exporters of dry agricultural commodities. Start with one commodity.
+        We will discuss further products when we contact you.
+      </p>
+      <p>
+        Registration is free. It does not guarantee approval, an order or a
+        purchase. Please do not send bank details or identity documents here.
+      </p>
+      <form id="supplier-application" action="api/supplier.php" method="post">
+        <div class="pair">
+          <label
+            >Business or trading name<input
+              name="company"
+              maxlength="500"
+              autocomplete="organization"
+              required /></label
+          ><label
+            >Country<input
+              name="country"
+              maxlength="120"
+              autocomplete="country-name"
+              required
+          /></label>
+        </div>
+        <div class="pair">
+          <label
+            >Your name<input
+              name="contact_name"
+              maxlength="500"
+              autocomplete="name"
+              required /></label
+          ><label
+            >Your role in the business<input
+              name="contact_role"
+              maxlength="200"
+              placeholder="For example, owner or sales contact"
+              required
+          /></label>
+        </div>
+        <p>
+          Give at least one contact route. A company email address is not
+          required.
+        </p>
+        <div class="pair">
+          <label
+            >Email address<input
+              name="email"
+              type="email"
+              maxlength="254"
+              autocomplete="email" /></label
+          ><label
+            >Telephone or WhatsApp<input
+              name="telephone"
+              type="tel"
+              maxlength="40"
+              autocomplete="tel"
+              placeholder="+234…"
+            /><small>Include the country code.</small></label
+          >
+        </div>
+        <div class="pair">
+          <label
+            >Type of supplier<select name="supplier_type" required>
+              <option value="">Choose one</option>
+              <option value="producer">Producer</option>
+              <option value="aggregator">Aggregator</option>
+              <option value="processor">Processor</option>
+              <option value="exporter">Exporter</option>
+              <option value="other">Other</option>
+            </select></label
+          ><label
+            >Sourcing location<input
+              name="sourcing_locations"
+              maxlength="500"
+              placeholder="Town or state where the crop is sourced"
+              required
+          /></label>
+        </div>
+        <label
+          >Commodity<select name="commodity" required>
+            <option value="">Choose one</option>
+            <option>Dried hibiscus flowers</option>
+            <option>Sesame seeds</option>
+            <option>Soya beans</option>
+            <option>Raw cashew nuts</option>
+            <option>Cocoa beans</option>
+            <option>Shea butter</option>
+            <option>Other dry agricultural commodity</option>
+          </select></label
+        ><label
+          >Indicative quantity and unit<input
+            name="quantity"
+            maxlength="500"
+            placeholder="For example, 2 tonnes available; or quantity to confirm"
+            required
+          /><small
+            >Please distinguish stock available now from ongoing supply
+            capacity.</small
+          ></label
+        ><label
+          >When is it available?<input
+            name="availability"
+            maxlength="500"
+            placeholder="For example, January 2027; or to confirm"
+            required
+        /></label>
+        <div class="trap" aria-hidden="true">
+          <label
+            >Leave this empty<input
+              name="website"
+              tabindex="-1"
+              autocomplete="off"
+          /></label>
+        </div>
+        <label class="permission"
+          ><input
+            name="contact_permission"
+            type="checkbox"
+            value="application_follow_up"
+            required
+          /><span
+            >I have read the
+            <a href="supplier-privacy.html" target="_blank" rel="noopener"
+              >supplier privacy notice</a
+            >
+            and agree that Staurus Foods may contact me about this application
+            using the details provided. This is not a marketing
+            subscription.</span
+          ></label
+        ><button type="submit">Send supplier application</button>
+      </form>
+      <p id="application-result" role="status" aria-live="polite"></p>
+      <footer>
+        Staurus Foods Limited · RC 1685542<br />Need help?
+        <a href="mailto:info@staurusfoods.com">info@staurusfoods.com</a>
+      </footer>
+    </main>
+  </body>
+</html>

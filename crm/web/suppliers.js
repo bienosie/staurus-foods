@@ -206,12 +206,12 @@ export function mountSupplierDesk({ api, run, refreshAccess, editor, notify }) {
     }),
   );
   field(create, "contact_name", "Contact name", { required: true, max: 500 });
-  field(create, "email", "Business email", {
+  field(create, "email", "Email (or provide telephone)", {
     type: "email",
-    required: true,
+    required: false,
     max: 254,
   });
-  field(create, "telephone", "Telephone (optional)", { max: 80 });
+  field(create, "telephone", "Telephone with country code (or provide email)", { max: 80 });
   field(create, "supplier_type", "Supplier type", {
     values: [["", "Select supplier type"], ...types],
     required: true,
@@ -712,7 +712,7 @@ export function mountSupplierDesk({ api, run, refreshAccess, editor, notify }) {
           country.readOnly = true;
           if (contact) {
             create.elements.contact_name.value = contact.name;
-            create.elements.email.value = contact.business_email;
+            create.elements.email.value = contact.business_email || "";
             create.elements.telephone.value = contact.telephone;
           }
         };

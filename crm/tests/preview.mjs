@@ -9,10 +9,11 @@ const fixture = await readFile(
   "utf8",
 );
 const supplierFixture = await readFile(new URL('./supplier-fixtures.mjs', import.meta.url), 'utf8');
+const applicationFixture = await readFile(new URL("./application-fixtures.mjs", import.meta.url), "utf8");
 const html = (await readFile(resolve(root, "index.html"), "utf8"))
   .replace(
     '<script src="config.js" defer></script>',
-    `<script type="module">${fixture}\n${supplierFixture}\ninstallFixture(window); installSupplierFixture(window);</script>`,
+    `<script type="module">${fixture}\n${supplierFixture}\n${applicationFixture}\ninstallFixture(window); installSupplierFixture(window); installApplicationFixture(window);</script>`,
   )
   .replace(
     "<main>",
@@ -31,7 +32,13 @@ createServer(async (req, res) => {
       res.end(html);
       return;
     }
-    if (!["/app.js", "/api.js", "/suppliers.js", "/styles.css"].includes(path)) {
+    const registrationFiles = ["/supply.html", "/supplier-privacy.html", "/assets/supplier-registration.css", "/assets/supplier-registration.js"];
+    if (registrationFiles.includes(path)) {
+      res.setHeader("Content-Type", types[extname(path)]);
+      res.end(await readFile(new URL("../../site" + path, import.meta.url)));
+      return;
+    }
+    if (!["/app.js", "/api.js", "/suppliers.js", "/applications.js", "/styles.css"].includes(path)) {
       res.writeHead(404);
       res.end();
       return;

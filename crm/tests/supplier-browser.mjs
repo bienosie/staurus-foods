@@ -77,9 +77,45 @@ try {
   await page
     .getByText("TEST ONLY: supplier statement", { exact: false })
     .waitFor();
+  await page.locator('#show-applications').click();
+  await page.locator('#applications-list button').click();
+  await page.locator('#application-detail').waitFor({state:'visible'});
+  assert.match(await page.locator('#application-facts').textContent(), /Telephone\/WhatsApp: \+2348000000000/);
+  assert.equal(await page.locator('#application-facts img').count(), 0);
+  await page.locator('#application-review [name=note]').fill('SYNTHETIC: contact and identity checked');
+  await page.locator('#application-review button').click();
+  await page.getByText('State: contacting', {exact:false}).waitFor();
+  await page.locator('#application-lookup').click();
+  await page.getByRole('button',{name:'Create a distinct company identity'}).click();
+  await page.locator('#application-confirm').check();
+  await page.locator('#application-create').click();
+  await page.getByText('State: converted', {exact:false}).waitFor();
+  assert.equal(await page.locator('#application-review').isVisible(), false);
+  await page.setViewportSize({width:390,height:844});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.locator("#logout").click();
   await page.locator("#login-panel").waitFor({ state: "visible" });
   assert.equal(await page.locator("#supplier-meta").textContent(), "");
+  assert.equal(await page.locator("#application-facts").textContent(), "");
+  const submissions=[];
+  await page.route('**/api/supplier.php', async route=>{
+    const body=new URLSearchParams(route.request().postData()); submissions.push(Object.fromEntries(body));
+    await route.fulfill({status:submissions.length===1?503:200,contentType:'application/json',body:JSON.stringify({success:submissions.length>1,reference:body.get('request_id'),message:submissions.length===1?'Receipt is unconfirmed. Retry the same details.':'Recorded for review. Registration is not approval.'})});
+  });
+  await page.goto('http://127.0.0.1:3082/supply.html?utm_source=synthetic-browser');
+  for(const [name,value] of Object.entries({company:'SYNTHETIC',country:'Nigeria',contact_name:'Synthetic contact',contact_role:'Owner',telephone:'+2348000000000',sourcing_locations:'Test only',quantity:'To confirm',availability:'To confirm'}))await page.locator(`[name=${name}]`).fill(value);
+  await page.locator('[name=supplier_type]').selectOption('producer');
+  await page.locator('[name=commodity]').selectOption('Dried hibiscus flowers');
+  await page.locator('[name=contact_permission]').check();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await page.locator('#supplier-application button').click();
+  await page.getByText('Receipt is unconfirmed. Retry the same details.',{exact:true}).waitFor();
+  await page.locator('#supplier-application button').click();
+  await page.locator('#supplier-application').waitFor({state:'hidden'});
+  assert.equal(submissions.length,2); assert.equal(submissions[0].request_id,submissions[1].request_id);
+  assert.equal(submissions[1].email,'');assert.equal(submissions[1].utm_source,'synthetic-browser');
+  await page.setViewportSize({width:1440,height:1000});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   assert.deepEqual(errors, []);
   console.log(
     JSON.stringify({

@@ -11,9 +11,9 @@ on:
         type: boolean
         default: false
   push:
-    paths: ['crm/**', 'supabase/migrations/**', 'site/api/**', 'site/assets/main.js', 'tests/**', '.github/workflows/crm-check.yml']
+    paths: ['crm/**', 'supabase/migrations/**', 'site/api/**', 'site/assets/main.js', 'site/assets/supplier-*', 'site/supply.html', 'site/supplier-privacy.html', 'tests/**', '.github/workflows/crm-check.yml', '.github/workflows/foods-application-staging.yml']
   pull_request:
-    paths: ['crm/**', 'supabase/migrations/**', 'site/api/**', 'site/assets/main.js', 'tests/**', '.github/workflows/crm-check.yml']
+    paths: ['crm/**', 'supabase/migrations/**', 'site/api/**', 'site/assets/main.js', 'site/assets/supplier-*', 'site/supply.html', 'site/supplier-privacy.html', 'tests/**', '.github/workflows/crm-check.yml', '.github/workflows/foods-application-staging.yml']
 permissions:
   contents: read
 jobs:
@@ -123,6 +123,7 @@ jobs:
         run: |
           php -l site/api/enquiry.php
           php -l site/api/crm.php
+          php -l site/api/supplier.php
           python -m unittest discover -s tests -v
       - name: Verify unchanged release packaging controls
         run: |

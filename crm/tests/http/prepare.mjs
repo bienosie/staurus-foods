@@ -37,6 +37,7 @@ if (process.argv.includes("--prepare")) {
     );
     await client.query(await readFile(new URL("../../../supabase/migrations/20261119063327_add_shea_butter.sql", import.meta.url), "utf8"));
     await client.query(await readFile(new URL("../../../supabase/migrations/20261209070000_supplier_desk.sql", import.meta.url), "utf8"));
+    await client.query(await readFile(new URL("../../../supabase/migrations/20261209165051_supplier_applications.sql", import.meta.url), "utf8"));
     for (const [role, id] of Object.entries(users)) {
       await client.query("insert into auth.users values($1)", [id]);
       if (role !== "outsider")

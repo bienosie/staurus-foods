@@ -65,8 +65,8 @@ try {
   const before = await snapshot(source);
   const copy = await snapshot(restored);
   assert.deepEqual(copy, before, 'Restored rows and database access controls must match');
-  assert.equal(copy.tables.length, 16, 'Expected buyer and supplier tables, private replay/audit/staff tables and synthetic auth users');
-  for (const name of ['sf_organisations','sf_contacts','sf_enquiries','sf_samples','sf_quotes','sf_activities','sf_party_roles','sf_suppliers','sf_supplier_offers','sf_supplier_evidence','sf_supplier_history']) {
+  assert.equal(copy.tables.length, 18, 'Expected buyer and supplier tables, private replay/audit/staff tables and synthetic auth users');
+  for (const name of ['sf_organisations','sf_contacts','sf_enquiries','sf_samples','sf_quotes','sf_activities','sf_party_roles','sf_suppliers','sf_supplier_offers','sf_supplier_evidence','sf_supplier_history','sf_supplier_applications','sf_supplier_application_history']) {
     assert.ok(copy.rows['public.'+name].count > 0, 'Restore must test populated tables');
     assert.equal(copy.tables.find(t=>t.name===name).relrowsecurity, true);
   }

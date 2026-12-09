@@ -5,7 +5,7 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { validateConfig } from "../web/api.js";
 
-export const webFiles = ["index.html", "styles.css", "app.js", "api.js", "suppliers.js", "recovery.html", "recovery.js"];
+export const webFiles = ["index.html", "styles.css", "app.js", "api.js", "suppliers.js", "applications.js", "recovery.html", "recovery.js"];
 export function validateSettings({ url, publishableKey, authFile, sourceSha }) {
   if (
     !validateConfig({ url, publishableKey }) ||
@@ -41,6 +41,21 @@ export async function buildStaging({
     if (!(await lstat(file)).isFile())
       throw new Error("Only regular source files are permitted.");
     files[name] = await readFile(file);
+  }
+  // The public journey is a non-submitting demonstration inside the protected bundle.
+  const registration = resolve(sourceDir, "../../site");
+  for (const [target, origin] of Object.entries({
+    "supply.html": "supply.html", "supplier-privacy.html": "supplier-privacy.html",
+    "supplier-registration.css": "assets/supplier-registration.css",
+    "supplier-registration.js": "assets/supplier-registration.js",
+  })) {
+    const path = resolve(registration, origin);
+    if (!(await lstat(path)).isFile()) throw new Error("Only regular registration sources are permitted.");
+    let text = await readFile(path, "utf8");
+    if (target.endsWith(".html")) text = text.replaceAll('assets/supplier-registration', 'supplier-registration');
+    if (target === "supply.html") text = text.replace('<h1>', '<p>PROTECTED PREVIEW. Submissions are disabled.</p><h1>');
+    if (target === "supplier-registration.js") text = "window.SF_SUPPLIER_PREVIEW = true;\n" + text;
+    files[target] = Buffer.from(text);
   }
   // Reuse the already allowed recovery destination until a new Auth redirect is commissioned.
   files["index.html"] = Buffer.from(files["index.html"].toString().replace('href="recovery.html"',
@@ -103,6 +118,7 @@ async function main() {
       "--",
       "crm/web",
       "crm/scripts/build-staging.mjs",
+      "site/supply.html", "site/supplier-privacy.html", "site/assets/supplier-registration.js", "site/assets/supplier-registration.css",
     ],
     { cwd: repo, stdio: "ignore" },
   );
