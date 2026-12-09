@@ -1,0 +1,45 @@
+name: Foods first encrypted database backup
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feature/phase-2-buyer-crm']
+    paths: ['.github/workflows/foods-first-backup.yml']
+permissions:
+  contents: read
+jobs:
+  encrypted-export:
+    if: github.ref == 'refs/heads/feature/phase-2-buyer-crm' && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[foods-first-backup]'))
+    environment: foods-backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: foods-encrypted-backup
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test the encryption pipeline and connection guardrails without credentials
+        run: |
+          python -m unittest discover -s crm/tests -p 'test_encrypted_backup.py' -v
+          python -m unittest discover -s crm/tests -p 'test_backup_preflight.py' -v
+          python -m unittest discover -s crm/tests -p 'test_hosted_backup.py' -v
+      - name: Prepare pinned-major PostgreSQL client
+        run: docker pull postgres:17
+      - name: Stream the complete accessible database into owner-key encryption
+        env:
+          FOODS_BACKUP_DATABASE_PASSWORD: ${{ secrets.FOODS_BACKUP_DATABASE_PASSWORD }}
+          FOODS_BACKUP_OUTPUT_DIR: ${{ runner.temp }}/foods-encrypted-export
+        run: |
+          mkdir -m 700 "$FOODS_BACKUP_OUTPUT_DIR"
+          python crm/scripts/hosted-backup.py
+      - name: Preserve ciphertext and non-sensitive receipt for commissioning
+        uses: actions/upload-artifact@v4
+        with:
+          name: foods-encrypted-backup-${{ github.run_id }}
+          path: ${{ runner.temp }}/foods-encrypted-export/*
+          if-no-files-found: error
+          retention-days: 7
+      - name: Remove runner copy of encrypted output
+        if: always()
+        run: rm -rf -- "$RUNNER_TEMP/foods-encrypted-export"
