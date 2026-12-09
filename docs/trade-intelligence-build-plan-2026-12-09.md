@@ -142,3 +142,7 @@ The private manual supplier desk is implemented in source, with migration, scope
 ## Owner direction: onboarding first, payments manual
 
 Stephen confirmed on 9 December 2026 that payment arrangements remain manual and subject to conversation with each counterparty. The current build priority is onboarding genuine suppliers and buyers: identity, contactability, source, evidence, commodity availability/requirements and a named next action. No payment processor, automated collection, escrow integration or automated procurement approval is in scope for this stage. Commercial terms can be noted manually after discussion; registration, qualification and Won do not establish receipt of money or authority to procure. The later transaction controls are a future proposal, not a prerequisite to building these onboarding journeys.
+
+## Supplier application increment, 9 December 2026
+
+The short supplier form and staff application queue are now implemented in protected preview, including phone-only applications, preserved source/permission, review history and deliberate conversion to an unqualified supplier. Public submissions remain disabled. Payment arrangements remain manual. See [implementation and deployment evidence](supplier-application-increment-2026-12-09.md) for exact tested source, scope and remaining activation checks.

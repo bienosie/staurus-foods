@@ -11,14 +11,16 @@ Owner direction, 9 December 2026: payment arrangements stay manual, subject to d
 - Capture source from the first record. Permission to discuss an application/enquiry remains separate from permission for ongoing marketing.
 - Payment terms and commercial arrangements are discussed manually and recorded in operational notes where relevant. No payment processor, automated collection, escrow integration, automated procurement approval or compulsory finance workflow is part of this onboarding increment.
 
-## Next registration journey
+## Registration journey
 
-The next public form should be short and usable on a phone. Start with company/contact, location, buyer or supplier role, commodity, indicative quantity and unit, availability or requirement, and permission to follow up. Allow a usable email or telephone/WhatsApp route; do not assume a genuine Nigerian supplier has a corporate email address. The current private staff-entry schema still requires email, so telephone-only reconciliation is an explicit follow-on schema task, not a capability already delivered.
+The supplier registration form is short and usable on a phone; its protected preview does not submit. The supplier form collects company/contact, country and sourcing location, contact role and supplier type, commodity, indicative quantity/unit, availability and permission to follow up. Allow a usable email or telephone/WhatsApp route; do not assume a genuine Nigerian supplier has a corporate email address. The supplier application increment now implements phone-only applications and contact creation, while preserving deliberate staff identity reconciliation. Existing buyer intake still requires email.
 
-Applications should enter an unqualified review queue, not receive automatic verified status or dashboard access. Include exact-request retry protection, validation, abuse controls and source tracking. Ask for detailed documents during qualification, with private access controls before uploads are enabled. No bank details or identity-document upload is needed simply to express interest.
+Applications enter an unqualified review queue and do not receive automatic verified status or dashboard access. The implemented relay has exact-request retry protection, validation, abuse controls and source tracking. Ask for detailed documents during qualification, with private access controls before uploads are enabled. No bank details or identity-document upload is needed simply to express interest.
 
 ## Completion evidence
 
 For each enabled journey, demonstrate that a labelled test reaches the correct review queue once, can be found by staff, retains its source, supports a follow-up and cannot expose anyone else's information. Keep synthetic fixtures out of operational prospect counts. Record hosted deployment and access checks separately from local or disposable test results.
 
 Actual hosted-backup restore remains deferred while the build is perfected. This document changes the product priority; it does not claim that public onboarding has been activated or that genuine counterparties have already been verified.
+
+Implementation and commissioning evidence: [supplier application increment](supplier-application-increment-2026-12-09.md). The public relay remains disabled until activation checks are complete.

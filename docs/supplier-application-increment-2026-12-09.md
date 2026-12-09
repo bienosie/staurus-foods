@@ -28,4 +28,10 @@ Unresolved contact identity differences are deliberately left for staff reconcil
 
 ## Deployment evidence
 
-Pending full CI and protected hosted commissioning. Record the exact tested/deployed source and checks here after the workflow completes. Preserve failures and corrections accurately; do not describe a local test or fixture as a hosted owner-session test.
+Deployed source: `b0a030e83aabf5d690d1b19d827ed53cfcee9fc6`. [Full CI 48357026621](https://github.com/bienosie/staurus-foods/actions/runs/48357026621) and [hosted commissioning 48357026645](https://github.com/bienosie/staurus-foods/actions/runs/48357026645) passed on 9 December 2026. [Open the protected form preview](https://preview.staurusfoods.com/crm-b0a030e83aabf5d690d1b19d827ed53cfcee9fc6/supply.html) or [Trading desk](https://preview.staurusfoods.com/crm-b0a030e83aabf5d690d1b19d827ed53cfcee9fc6/).
+
+Validation passed: 48 Node/PGlite/DOM tests, 42 CRM Python tests, 31 site/transport Python tests, eight actual PostgreSQL/PostgREST tests, Chromium mobile/desktop journeys, and an exact disposable restore across 18 tables. The initial CI run caught a test-harness guard that detected its own curl stub; it was corrected to check the loaded extension. The deployment gate stopped that failed source before any hosted change.
+
+A fresh 485,143-byte owner-key-encrypted archive was saved privately and checksum-verified before migration. Hosted SQL rehearsal passed relay-only intake, phone-only conversion, duplicate replay, stale edits, viewer/disabled denial and unchanged Admin access. Synthetic writes and role changes rolled back; buyer/supplier counts were unchanged. The new 15-file protected bundle passed anonymous denial, authenticated HTTP access, exact bytes and security headers. No production website deployment or public relay activation occurred.
+
+The connected Edge browser was unavailable when opening the final preview. This is not a claim of a new owner-session walkthrough. [Machine-readable evidence](evidence/supplier-application-staging-2026-12-09.json) separates hosted SQL, protected HTTP, disposable CI and still-pending public/owner-session checks.
