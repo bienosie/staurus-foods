@@ -37,5 +37,11 @@
     "directory_mode": "0700",
     "host_identity": "provider-confirmed RSA with SHA-2 signatures",
     "restore_verified": false
+  },
+  "owner_decryption": {
+    "reported_success": true,
+    "reported_date": "2026-12-09",
+    "method": "Owner replied done to the request to decrypt the actual archive in Kleopatra; plaintext and private key retained by owner.",
+    "independently_observed": false
   }
 }
