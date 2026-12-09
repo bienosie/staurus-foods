@@ -219,6 +219,153 @@ test("sample and quote writes round-trip through the actual API", async () => {
   );
   assert.equal(audit.rows[0].n, 4);
 });
+test("supplier HTTP contract: concurrent replay, scoped evidence, stale updates and denied writes", async () => {
+  const body = {
+    p_request_id: randomUUID(),
+    p_payload: {
+      company: "HTTP SYNTHETIC SUPPLIER",
+      country: "Nigeria",
+      contact_name: "HTTP test",
+      email: "supplier@example.invalid",
+      supplier_type: "aggregator",
+      sourcing_locations: "TEST ONLY",
+      source: "test",
+      next_action: "Request evidence",
+      next_action_at: "2027-01-10",
+      contact_permission: "application_follow_up",
+    },
+  };
+  const retries = await Promise.all([
+    request("/rpc/sf_create_supplier", "editor", body),
+    request("/rpc/sf_create_supplier", "editor", body),
+  ]);
+  assert.equal(retries[0].status, 200);
+  assert.equal(retries[1].data, retries[0].data);
+  const supplier = retries[0].data;
+  assert.equal(
+    (
+      await request("/rpc/sf_create_supplier", "viewer", {
+        ...body,
+        p_request_id: randomUUID(),
+      })
+    ).status,
+    403,
+  );
+  const lookup = await request(
+    "/rpc/sf_find_supplier_organisations",
+    "editor",
+    { p_search: "HTTP SYNTHETIC SUPPLIER" },
+  );
+  assert.equal(lookup.status, 200);
+  assert.equal(lookup.data[0].supplier_id, supplier);
+  const offer = {
+    p_id: randomUUID(),
+    p_supplier_id: supplier,
+    p_version: 0,
+    p_payload: {
+      lot_reference: "HTTP-LOT-A",
+      commodity: "Dried hibiscus flowers",
+      quantity_unit: "tonne",
+      available_quantity: 2,
+      capacity_quantity: 20,
+      capacity_period: "month",
+    },
+  };
+  assert.equal(
+    (await request("/rpc/sf_save_supplier_offer", "editor", offer)).status,
+    200,
+  );
+  const competing = await Promise.all([
+    request("/rpc/sf_save_supplier_offer", "editor", {
+      ...offer,
+      p_version: 1,
+      p_payload: { ...offer.p_payload, available_quantity: 1 },
+    }),
+    request("/rpc/sf_save_supplier_offer", "editor", {
+      ...offer,
+      p_version: 1,
+      p_payload: { ...offer.p_payload, available_quantity: 3 },
+    }),
+  ]);
+  assert.deepEqual(competing.map((x) => x.status).sort(), [200, 409]);
+  const proof = {
+    p_id: randomUUID(),
+    p_supplier_id: supplier,
+    p_version: 0,
+    p_payload: {
+      assertion: "Synthetic identity check",
+      evidence_level: "document_seen",
+      source_reference: "TEST reference",
+      checked_on: new Date().toISOString().slice(0, 10),
+      outcome: "supported",
+      limits: "Identity only",
+    },
+  };
+  assert.equal(
+    (await request("/rpc/sf_save_supplier_evidence", "editor", proof)).status,
+    200,
+  );
+  const review = {
+    p_id: supplier,
+    p_version: 1,
+    p_payload: {
+      status: "qualified",
+      qualification_scope: "Identity only",
+      qualification_evidence_id: proof.p_id,
+      next_action: "Verify a lot",
+      next_action_at: "2027-01-10",
+    },
+  };
+  assert.equal(
+    (await request("/rpc/sf_review_supplier", "editor", review)).status,
+    204,
+  );
+  assert.equal(
+    (await request(`/sf_supplier_directory?id=eq.${supplier}`, "viewer"))
+      .data[0].effective_status,
+    "qualified",
+  );
+  assert.equal(
+    (
+      await request("/rpc/sf_save_supplier_evidence", "editor", {
+        ...proof,
+        p_version: 1,
+        p_payload: { ...proof.p_payload, outcome: "contradicted" },
+      })
+    ).status,
+    200,
+  );
+  assert.equal(
+    (await request(`/sf_supplier_directory?id=eq.${supplier}`, "viewer"))
+      .data[0].effective_status,
+    "review_required",
+  );
+  assert.equal((await request("/sf_supplier_directory")).status, 401);
+  assert.deepEqual(
+    (await request("/sf_supplier_directory", "outsider")).data,
+    [],
+  );
+  assert.equal(
+    (
+      await request(
+        `/sf_supplier_offers?id=eq.${offer.p_id}`,
+        "editor",
+        { available_quantity: 1000 },
+        "PATCH",
+      )
+    ).status,
+    403,
+  );
+  assert.equal(
+    (await request("/rpc/sf_save_supplier_evidence", "viewer", proof)).status,
+    403,
+  );
+  const history = await request(
+    `/sf_supplier_history?supplier_id=eq.${supplier}`,
+    "viewer",
+  );
+  assert.ok(history.data.length >= 6);
+});
 test("revocation blocks a still-valid JWT on subsequent HTTP requests", async () => {
   await client.query(
     "update sf_private.staff set active=false where user_id=$1",
@@ -229,6 +376,10 @@ test("revocation blocks a still-valid JWT on subsequent HTTP requests", async ()
     [],
   );
   assert.equal((await request("/rpc/sf_access_role", "editor", {})).data, null);
+  assert.deepEqual(
+    (await request("/sf_supplier_directory", "editor")).data,
+    [],
+  );
   assert.equal(
     (
       await request("/rpc/sf_create_enquiry", "editor", {

@@ -43,11 +43,11 @@ export class Api {
     if (!response.ok) {
       const failure = await response.json().catch(() => ({}));
       const messages = {
-        23505: "This reference already exists. Use a unique reference.",
+        23505: "This company or reference already exists. Check existing records before adding another.",
         40001:
-          "Another staff member changed this enquiry. Refresh before saving.",
+          "This record changed or is unavailable. Refresh before saving.",
         42501: "Your account does not have permission for this action.",
-        22023: "Check the enquiry details and privacy acknowledgement.",
+        22023: "Check the details, evidence scope, identity selection and contact permission.",
         23514: "Check required fields, amounts and allowed values.",
         23502: "Complete all required fields.",
       };

@@ -20,7 +20,7 @@ jobs:
   deploy-recovery-preview:
     # Only the authorised Foods commissioning branch can deploy a new private preview.
     if: github.event_name == 'workflow_dispatch' && inputs.deploy_preview && inputs.verify_staging && github.ref == 'refs/heads/feature/phase-2-buyer-crm'
-    needs: [isolated-crm, postgres-http, protected-staging-http]
+    needs: [isolated-crm, postgres-http, protected-staging-http, supplier-browser]
     environment: preview
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -128,6 +128,20 @@ jobs:
         run: |
           python scripts/build.py --output dist/preview --sha "$GITHUB_SHA" --preview
           python scripts/build.py --output dist/production --sha "$GITHUB_SHA"
+  supplier-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+        working-directory: crm
+      - name: Check mobile and desktop supplier flow in real Chromium
+        run: CHROME_BIN="$(command -v google-chrome)" node crm/tests/supplier-browser.mjs
   postgres-http:
     runs-on: ubuntu-latest
     services:

@@ -1,0 +1,100 @@
+// Real Chromium, synthetic fixture server only. No managed Supabase or hosted UI.
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { chromium } from "playwright-core";
+const server = spawn(
+  process.execPath,
+  [new URL("./preview.mjs", import.meta.url).pathname, "--port", "3082"],
+  { stdio: "ignore" },
+);
+let browser;
+try {
+  let ready = false;
+  for (let i = 0; i < 50; i++) {
+    try {
+      if ((await fetch("http://127.0.0.1:3082")).ok) {
+        ready = true;
+        break;
+      }
+    } catch {}
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  assert.ok(ready, "Isolated fixture server must start");
+  browser = await chromium.launch({
+    executablePath: process.env.CHROME_BIN || undefined,
+    channel: process.env.CHROME_BIN ? undefined : "chrome",
+    headless: true,
+  });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } }),
+    errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("http://127.0.0.1:3082");
+  await page
+    .locator("#login-form input[name=email]")
+    .fill("fixture@example.invalid");
+  await page.locator("#login-form input[name=password]").fill("synthetic");
+  await page.locator("#login-form button").click();
+  await page.locator("#enquiry-rows button").waitFor();
+  await page.locator("#show-suppliers").click();
+  await page.locator("#supplier-list button").first().click();
+  await page.locator("#supplier-detail").waitFor({ state: "visible" });
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > innerWidth,
+    ),
+    false,
+    "390px page must not overflow horizontally",
+  );
+  await page.locator("#supplier-offers button").first().click();
+  await page
+    .locator("#supplier-offer-form input[name=available_quantity]")
+    .fill("1");
+  assert.equal(
+    await page
+      .locator("#supplier-offer-form")
+      .evaluate((f) => f.reportValidity()),
+    true,
+    "Real browser must accept whole tonnes with fractional step",
+  );
+  await page.locator("#supplier-offer-form button[type=submit]").click();
+  await page.locator("#supplier-offer").waitFor({ state: "hidden" });
+  await page.getByText("Available now: 1 tonne", { exact: false }).waitFor();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > innerWidth,
+    ),
+    false,
+    "Desktop page must not overflow horizontally",
+  );
+  await page.locator("#supplier-add-evidence").click();
+  const form = page.locator("#supplier-proof-form");
+  await form.locator("[name=assertion]").fill("TEST ONLY: supplier statement");
+  await form.locator("[name=source_reference]").fill("Synthetic call record");
+  await form.locator("[name=limits]").fill("Unverified declaration only");
+  await form.locator("button[type=submit]").click();
+  await page.locator("#supplier-proof").waitFor({ state: "hidden" });
+  await page
+    .getByText("TEST ONLY: supplier statement", { exact: false })
+    .waitFor();
+  await page.locator("#logout").click();
+  await page.locator("#login-panel").waitFor({ state: "visible" });
+  assert.equal(await page.locator("#supplier-meta").textContent(), "");
+  assert.deepEqual(errors, []);
+  console.log(
+    JSON.stringify({
+      scope: "synthetic-browser-only",
+      mobile_width: 390,
+      desktop_width: 1440,
+      horizontal_overflow: false,
+      real_browser_number_validation: true,
+      stock_edit_readback: true,
+      evidence_create_readback: true,
+      logout_clears_private_content: true,
+      page_errors: errors,
+    }),
+  );
+} finally {
+  await browser?.close();
+  server.kill();
+}

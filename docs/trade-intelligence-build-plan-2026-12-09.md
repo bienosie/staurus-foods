@@ -14,7 +14,7 @@ Marketing feeds qualified records into the database. The database shows suitable
 
 ## Verified position
 
-This is a source/evidence review, not a fresh end-to-end live-site test. Remote branch inventory contains main, the CRM feature branch and the historical shea website release branch. No supplier implementation was found in the reviewed repository source.
+This is a source/evidence review, not a fresh end-to-end live-site test. Remote branch inventory contains main, the CRM feature branch and the historical shea website release branch. The initial review found no supplier implementation. The subsequent private Supplier desk source increment is recorded below and in its linked acceptance record.
 
 | Capability | Evidence and present status | Important limit |
 | --- | --- | --- |
@@ -24,8 +24,8 @@ This is a source/evidence review, not a fresh end-to-end live-site test. Remote 
 | Hosted buyer workflow | Owner signed in; synthetic enquiry, sample and draft quote saved and read back | Synthetic fixture is not commercial activity |
 | Access controls | Existing real session tested sequentially as Editor, Viewer and disabled; Admin restored | Independent identities and full Auth-session checks remain; new access-refresh UI needs signed-in recheck |
 | Application checks | [CRM run 48201327404](https://github.com/bienosie/staurus-foods/actions/runs/48201327404) passed | Technical checks do not establish market or trading suitability |
-| Backup | Real export encrypted, downloaded, checksum-verified, copied to private hosting; owner reported successful decryption and supplied archive inventory | Actual hosted archive restore remains unverified; schedule, monitoring and retention not commissioned |
-| Supplier registration and verification | Not implemented in reviewed source | Next build priority |
+| Backup | Real export encrypted, downloaded, checksum-verified, copied to private hosting; owner reported successful decryption and supplied archive inventory | Daily encrypted capture and three daily health checks commissioned at $0 incremental service cost; actual hosted restore remains unverified, automatic retention deletion is not enabled |
+| Supplier registration and verification | Private manual supplier desk source implemented; isolated acceptance checks added | Hosted migration and staff rehearsal pending; public intake remains unbuilt |
 | Structured buyer requirements | Quantity/unit/specification and destination exist, largely free text | Not yet reliable matching inputs |
 | Matching and commercial safeguards | Not implemented | No automated supplier recommendation, margin or cleared-funds gate |
 | Marketing attribution | Source/UTM fields exist in schema | End-to-end campaign capture, deduplication and quality reporting not demonstrated |
@@ -134,3 +134,7 @@ During the first pilot establish real baselines before inventing performance tar
 Implement supplier data contracts and the private Supplier desk with manual entry, multiple commodity offers, evidence references and review/follow-up states. Reuse existing staff access and audit patterns. Start with synthetic hibiscus examples and S01–S05, S17–S18. Then build the public supplier intake and validate its mobile journey. Do not begin campaign publication before the intake destination and review process are fit for use.
 
 This plan defines the expanded product scope; it does not mark any unimplemented module complete or authorise paid campaigns, bulk messages, new paid infrastructure or live deployment by itself.
+
+## Supplier increment checkpoint
+
+The private manual supplier desk is implemented in source, with migration, scoped evidence, offer history and acceptance tests. See [the increment record](supplier-desk-increment-2026-12-09.md). This advances step 1 without adopting the later optional commercial-plan suggestions as mandatory scope. Public supplier intake and the end-to-end acquisition journey remain subsequent work.

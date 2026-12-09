@@ -45,7 +45,10 @@ async function snapshot(client) {
   const triggers = (await client.query(`select n.nspname,c.relname,t.tgname,pg_get_triggerdef(t.oid) as definition
     from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_namespace n on n.oid=c.relnamespace
     where n.nspname=any($1) and not t.tgisinternal order by 1,2,3`, [schemas])).rows;
-  return {tables, rows, policies, namespaces, indexes, sequences, functions, constraints, triggers};
+  const views=(await client.query(`select n.nspname,c.relname,c.reloptions,pg_get_viewdef(c.oid) as definition,
+    array(select a::text from unnest(coalesce(c.relacl,acldefault('r',c.relowner))) a order by 1) as acl
+    from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname=any($1) and c.relkind='v' order by 1,2`,[schemas])).rows;
+  return {tables, rows, policies, namespaces, indexes, sequences, functions, constraints, triggers, views};
 }
 
 async function asUser(user, operation) {
@@ -62,12 +65,14 @@ try {
   const before = await snapshot(source);
   const copy = await snapshot(restored);
   assert.deepEqual(copy, before, 'Restored rows and database access controls must match');
-  assert.equal(copy.tables.length, 10, 'Expected six business tables, three private tables and synthetic auth users');
-  for (const name of ['sf_organisations','sf_contacts','sf_enquiries','sf_samples','sf_quotes','sf_activities']) {
+  assert.equal(copy.tables.length, 16, 'Expected buyer and supplier tables, private replay/audit/staff tables and synthetic auth users');
+  for (const name of ['sf_organisations','sf_contacts','sf_enquiries','sf_samples','sf_quotes','sf_activities','sf_party_roles','sf_suppliers','sf_supplier_offers','sf_supplier_evidence','sf_supplier_history']) {
     assert.ok(copy.rows['public.'+name].count > 0, 'Restore must test populated tables');
     assert.equal(copy.tables.find(t=>t.name===name).relrowsecurity, true);
   }
   assert.ok(copy.rows['sf_private.intake_requests'].count > 0);
+  assert.ok(copy.rows['sf_private.supplier_requests'].count > 0);
+  assert.equal((await restored.query('select effective_status from public.sf_supplier_directory')).rows[0].effective_status,'review_required');
   assert.ok(copy.rows['sf_private.audit_events'].count > 0);
   await asUser(users.viewer, async()=>{
     assert.equal((await restored.query('select count(*)::int n from public.sf_enquiries')).rows[0].n, copy.rows['public.sf_enquiries'].count);

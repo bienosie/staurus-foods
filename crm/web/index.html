@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex,nofollow,noarchive" />
     <meta name="referrer" content="no-referrer" />
-    <title>Buyer desk | Staurus Foods</title>
+    <title>Trading desk | Staurus Foods</title>
     <link rel="stylesheet" href="styles.css" />
     <script src="config.js" defer></script>
     <script type="module" src="app.js"></script>
@@ -14,7 +14,7 @@
     <header>
       <div>
         <span class="eyebrow">STAURUS FOODS</span>
-        <h1>Buyer desk</h1>
+        <h1>Trading desk</h1>
       </div>
       <div id="session">
         <span id="role-label">Private workspace</span
@@ -28,7 +28,7 @@
         <h2>From first enquiry to repeat order.</h2>
         <p>
           Sign in with your assigned staff account to manage buyer requirements,
-          samples and quotations.
+          samples, quotations and supplier evidence.
         </p>
         <form id="login-form">
           <label
@@ -52,6 +52,11 @@
         </p>
       </section>
       <section id="workspace" hidden>
+        <nav class="desk-nav" aria-label="Trading workspace">
+          <button id="show-buyers" aria-pressed="true">Buyer desk</button>
+          <button id="show-suppliers" class="secondary" aria-pressed="false">Supplier desk</button>
+        </nav>
+        <div id="buyer-pane">
         <div class="metrics">
           <article class="card">
             <span>Open enquiries</span><strong id="metric-open">0</strong>
@@ -252,6 +257,8 @@
             </section>
           </div>
         </section>
+        </div>
+        <section id="supplier-pane" hidden aria-label="Supplier desk"></section>
       </section>
       <dialog id="create-dialog">
         <form id="create-form">

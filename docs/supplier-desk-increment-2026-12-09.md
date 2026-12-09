@@ -1,0 +1,34 @@
+# Private Supplier desk: 9 December 2026
+
+This increment turns a supplier contact into a follow-up record with separate commodity offers and explicit evidence. It is part of the existing Foods database and staff workspace, with no new service subscription. It does not establish a real prospect, verified commercial lot or profitable trade.
+
+## Delivered source
+
+- Manual application with company/contact, sourcing role/location, storage notes, lead source, application follow-up permission and a dated next action. Public registration is not yet enabled.
+- Shared buyer/supplier organisation identity. Existing companies are deliberately selected after a company/email search. Name/country collisions are refused instead of silently merged. Shared email addresses do not collapse different legal companies. Existing contact differences require reconciliation.
+- Multiple offers per supplier: commodity, grade, specification/units, current stock, separate ongoing capacity and period, MOQ, availability, packaging and lead time. Unknown quantities remain null, not zero or inferred capacity.
+- Optional indicative supplier price with currency, kg/tonne basis, Incoterm, named place, quote date and validity. Partial price context is rejected. This is not a buyer quote or margin calculation.
+- Evidence per organisation or specific offer: assertion, source reference, self-declared/document-seen/issuer-confirmed/physically-inspected level, dates, outcome, limitations and server-assigned reviewer.
+- Qualification requires current supporting non-self-declared organisation evidence and a scope. Lot evidence cannot qualify the whole company. Revising or expiring the referenced evidence changes displayed qualification to review required. Company qualification does not verify individual lots.
+- Follow-up and review states, including suspension/rejection, version checks for profile reviews, offers and evidence, and immutable operational snapshots. Audit metadata remains separate from those snapshots.
+- Staff-only RLS, RPC-only writes, private replay receipts and no public supplier access. Supplier registration never grants a login. Search/list counts explicitly cover loaded records. Lists page at 100; offer/evidence detail lists and recent history are explicitly capped at 100.
+
+## Acceptance evidence
+
+Source commit and hosted CI receipts are recorded after the reviewed change is pushed.
+
+Local Node suite: 41 tests passed, including six supplier database scenarios and three Supplier desk DOM scenarios. The database tests cover manual parts of S01-S05, S17-S18: exact replay, rollback, deliberate identity reuse, shared-email separation, dual party roles, separate lots, stock versus capacity, price requirements, scoped/expired/revised evidence, stale writes and denied mutation paths. Matching-related parts of those scenarios are still pending because matching is not implemented.
+
+The UI tests check unknown quantities, separate lots, safe rendering of untrusted text, duplicate-company lookup, edit readback, stale edit feedback, viewer downgrade and revoked-session clearing. The real PostgreSQL/PostgREST job additionally tests simultaneous retries and competing updates. The disposable encrypted restore verifier now includes the supplier tables and the security-invoker directory view. This is synthetic CI recovery, not the deferred restore of the actual hosted backup.
+
+This execution environment cannot start its GPG agent and its Chromium wrapper has no browser binary. The full encryption regression and actual Chromium mobile/desktop checks therefore run on the existing public GitHub Actions runners. Local DOM success is not described as a browser visual inspection.
+
+## Deployment and next work
+
+The migration is `supabase/migrations/20261209070000_supplier_desk.sql`. Apply only this new file to an existing commissioned buyer database, once, after successful isolated tests and a verified pre-migration backup. Do not rerun the original schema. It uses a transaction, preserves existing buyer tables and adds role backfill plus a trigger for new buyer enquiries. Notify PostgREST to reload schema is included.
+
+No hosted migration or new staff UI deployment has been performed by this source increment. The existing protected Buyer desk remains the deployed version. Before a hosted migration: review any current live changes, verify the backup, apply the additive migration, then rehearse staff read/write/role controls on synthetic records and deploy a new immutable protected preview. Back out the interface by returning to the previous protected bundle; retain new data rather than dropping supplier tables.
+
+The next product capability is the short mobile supplier application feeding a controlled review queue, with retry protection, spam controls and accurate consent/source handling. Marketing publication follows validation of that journey. Structured buyer demand and filtered offer shortlists can then build on the supplier records.
+
+Remaining limits: no evidence uploads, contact reconciliation UI, allocation or automated matching, cleared-funds/procurement gate, landed-cost calculation or public intake. No genuine supplier record, outreach, advertising spend or production website release has been created by these tests. The full hosted restore remains deferred as agreed.

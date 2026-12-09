@@ -57,7 +57,7 @@ class CRMDeployment(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.bundle = Path(self.temp.name)
         self.manifest = {'mode': 'crm-staging', 'source_sha': 'a' * 40, 'files': {}}
-        for name in deployment.http_check.FILES | deployment.http_check.RECOVERY_FILES:
+        for name in deployment.http_check.FILES | deployment.http_check.RECOVERY_FILES | deployment.http_check.SUPPLIER_FILES:
             data = (f'AuthUserFile {deployment.AUTH_FILE}\nRequire valid-user\n' if name == '.htaccess' else 'fixture ' + name).encode()
             (self.bundle / name).write_bytes(data)
             self.manifest['files'][name] = hashlib.sha256(data).hexdigest()

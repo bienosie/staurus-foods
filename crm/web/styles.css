@@ -359,3 +359,15 @@ footer {
     min-height: 42px;
   }
 }
+
+.desk-nav { display:flex; gap:12px; margin-bottom:24px; flex-wrap:wrap; }
+.desk-nav button[aria-pressed="true"] { background:var(--green); color:white; }
+.supplier-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px; }
+.supplier-list h3 { margin-top:0; }
+#supplier-detail { margin-top:24px; }
+#supplier-review { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#supplier-candidates button { margin:4px; }
+#supplier-history details { padding:12px 0; border-bottom:1px solid var(--line); }
+#supplier-history summary { cursor:pointer; font-size:13px; }
+#supplier-pane pre { font-size:12px; }
+@media(max-width:540px) { #supplier-review { grid-template-columns:1fr; } }

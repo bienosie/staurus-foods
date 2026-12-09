@@ -1,6 +1,6 @@
-# Staurus Foods buyer CRM, Phase 2A
+# Staurus Foods trading desk, buyer CRM and supplier increment
 
-Encrypted export tooling and the operator recovery procedure are in [RECOVERY.md](RECOVERY.md). This prepares backups; it does not mean a hosted backup schedule or verified recovery is operational.
+Encrypted export tooling and the operator recovery procedure are in [RECOVERY.md](RECOVERY.md). Daily encrypted capture and three daily health checks are commissioned at $0 incremental service cost. See [operations policy](../docs/foods-free-operations.md). Actual hosted archive restoration remains deferred and unverified.
 
 This implements the first buyer CRM described in `docs/release-2-buyer-crm.md`. A dedicated London Supabase staging database and the owner's application account are provisioned on the Free plan. The CRM is deployed to a password-protected staging URL; administrator enquiry, sample and draft quotation save/readback and sequential Editor/Viewer/disabled-role enforcement have been verified through the managed service; live capture remains disabled. See the [8 December commissioning receipt](../docs/phase-2-recovery-access-2026-12-08.md) for evidence and remaining gates. See [the managed staging receipt](../docs/phase-2-managed-staging-receipt-2026-11-17.md) and [staging deployment receipt](../docs/phase-2-staging-deployment-2026-11-18.md) for completed checks and commissioning limits. All fixtures use synthetic, isolated data and are excluded from the deployable `web/` folder.
 
@@ -15,6 +15,10 @@ This implements the first buyer CRM described in `docs/release-2-buyer-crm.md`. 
 - Audit metadata records entity, action, actor and timestamp. It does not duplicate free-text notes or buyer details. Activities carry operational history.
 
 The commercial stages follow the agreed brief. A stage marked `won` is an operational label, not evidence that money has cleared, margin is validated or stock can be purchased. Quotation amounts retain currency, price basis and named Incoterm location; the interface does not add incompatible monetary amounts.
+
+## Private Supplier desk increment
+
+The source now includes manual supplier registration, deliberate organisation linking, buyer/supplier party roles, offers/lots, stock versus capacity, scoped evidence, qualification/follow-up and version history. See [the supplier increment record](../docs/supplier-desk-increment-2026-12-09.md) for acceptance coverage and deployment status. The supplier migration is additive and must be applied once after the buyer schema and shea migration. Do not expose the new interface against a database without it. Public registration, uploads, matching and commercial approval controls are subsequent increments.
 
 ## Staging preparation
 

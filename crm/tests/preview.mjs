@@ -8,10 +8,11 @@ const fixture = await readFile(
   new URL("./fixtures.mjs", import.meta.url),
   "utf8",
 );
+const supplierFixture = await readFile(new URL('./supplier-fixtures.mjs', import.meta.url), 'utf8');
 const html = (await readFile(resolve(root, "index.html"), "utf8"))
   .replace(
     '<script src="config.js" defer></script>',
-    `<script type="module">${fixture}\ninstallFixture(window);</script>`,
+    `<script type="module">${fixture}\n${supplierFixture}\ninstallFixture(window); installSupplierFixture(window);</script>`,
   )
   .replace(
     "<main>",
@@ -30,7 +31,7 @@ createServer(async (req, res) => {
       res.end(html);
       return;
     }
-    if (!["/app.js", "/api.js", "/styles.css"].includes(path)) {
+    if (!["/app.js", "/api.js", "/suppliers.js", "/styles.css"].includes(path)) {
       res.writeHead(404);
       res.end();
       return;
