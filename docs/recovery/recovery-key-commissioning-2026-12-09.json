@@ -8,8 +8,9 @@
   "expires_utc": "2029-12-09T12:00:00Z",
   "confirmation_code_sha256": "09c4e68c8749e937b198d29c10799ad6349c32014efe06aaf34fdf689e097406",
   "test_file_library_id": "libfile_fde3_f-17c40e6254e08191aae01269cae42c5b_69facf76df7481918fd7b1e0c54c4fec",
-  "private_key_backup_confirmed": false,
+  "private_key_backup_confirmed": true,
   "hosted_backup_created": false,
   "decryption_verified_date": "2026-12-09",
-  "verification_method": "Owner decrypted the harmless challenge in Kleopatra and returned the exact confirmation code; SHA-256 matched. This is not a database restore test."
+  "verification_method": "Owner decrypted the harmless challenge in Kleopatra and returned the exact confirmation code; SHA-256 matched. This is not a database restore test.",
+  "private_key_backup_confirmed_date": "2026-12-09"
 }

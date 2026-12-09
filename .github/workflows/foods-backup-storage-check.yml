@@ -1,0 +1,42 @@
+name: Foods private backup storage check
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feature/phase-2-buyer-crm']
+    paths: ['.github/workflows/foods-backup-storage-check.yml']
+permissions:
+  contents: read
+jobs:
+  storage:
+    if: github.ref == 'refs/heads/feature/phase-2-buyer-crm'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: foods-backup
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install -r requirements-deploy.txt
+      - name: Verify the provider-confirmed RSA key before authentication
+        shell: bash
+        run: |
+          set -euo pipefail
+          ssh-keyscan -T 15 -p 22 -t rsa ssh.gb.stackcp.com > "$RUNNER_TEMP/foods-host-key"
+          observed="$(ssh-keygen -lf "$RUNNER_TEMP/foods-host-key" -E sha256 | awk '{print $2}')"
+          test "$observed" = 'SHA256:KlbVjzb5BI2vyBtX3kK0ZDSCdHAQLWZpIC15HD+26xU'
+          echo 'Provider-confirmed RSA host identity matched.'
+      - name: Inspect existing non-web backup directory without writes
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: '22'
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+          INSPECT_DIRECTORY: /home/sites/10b/f/ffe8ba666a/private-backups
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$SFTP_HOST" = 'ssh.gb.stackcp.com'
+          test "$SFTP_USER" = 'staurusfoods.com'
+          export SFTP_KNOWN_HOSTS="$(cat "$RUNNER_TEMP/foods-host-key")"
+          python scripts/sftp_preflight.py
