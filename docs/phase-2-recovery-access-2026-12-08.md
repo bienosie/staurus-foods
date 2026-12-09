@@ -133,3 +133,14 @@ The public Supabase Root 2021 CA was obtained from the certificate link in the s
 [Hosted preflight #5](https://github.com/bienosie/staurus-foods/actions/runs/48182738368), source `7c2cd83b17b24c45e0e2e5bbb5962e5d07fd7799`, successfully read the password file and progressed beyond TLS validation, but returned the sanitised result **saved password rejected by Supabase**. No raw database diagnostics, passwords or buyer records were printed. The owner must check/update the stored database password privately before another authentication attempt. Do not reset the database password without checking dependent uses. No hosted dump or restore has been made.
 
 [CRM checks #58](https://github.com/bienosie/staurus-foods/actions/runs/48182738479) passed: protected hosted files, application/PHP tests, PostgreSQL HTTP contracts and disposable encrypted restore. Automated deployment remained skipped. These successful tests do not override the failed hosted credential check.
+
+
+## First actual hosted encrypted backup, 9 December 2026
+
+This checkpoint supersedes the earlier rejected-password and unconfigured-export status. The owner updated the actual database password privately. Hosted preflight succeeded with full TLS verification and all ten required tables readable. The owner independently confirmed the recovery-key fingerprint, decrypted the harmless challenge successfully, and confirmed a separate protected secret-key backup. Only the public recovery key is in this repository.
+
+[First hosted export](https://github.com/bienosie/staurus-foods/actions/runs/48199896468) succeeded at 00:53 UTC. PostgreSQL 17 pg_dump streamed all schemas accessible to postgres directly into encryption for the confirmed owner key. No plaintext archive was saved. The downloaded ciphertext is 433,620 bytes; its SHA-256 matches the runner receipt. A durable encrypted copy has been saved for the owner; the GitHub commissioning artifact expires after seven days. Exact evidence is in `recovery/hosted-backup-2026-12-09.json`.
+
+This is a successful real database export, not yet a verified restore. Global roles/passwords, hosted service settings and Storage object files are outside the archive. The harmless key challenge and disposable fixture restore do not establish recovery of this hosted archive. No backup schedule or website-to-CRM capture has been enabled.
+
+The hosting check found that Paramiko selected an Ed25519 server key although the provider-confirmed pin is RSA. RSA/SHA-2-only negotiation now enforces that existing confirmed identity without accepting a new key or SHA-1 signatures. The next check progressed to FileNotFoundError for the proposed private directory; the SFTP account home is being inspected read-only to locate the correct path. No archive has been uploaded to hosting yet.

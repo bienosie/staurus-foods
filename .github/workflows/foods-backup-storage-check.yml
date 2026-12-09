@@ -25,7 +25,7 @@ jobs:
           observed="$(ssh-keygen -lf "$RUNNER_TEMP/foods-host-key" -E sha256 | awk '{print $2}')"
           test "$observed" = 'SHA256:KlbVjzb5BI2vyBtX3kK0ZDSCdHAQLWZpIC15HD+26xU'
           echo 'Provider-confirmed RSA host identity matched.'
-      - name: Inspect existing non-web backup directory without writes
+      - name: Locate the account home without writes
         env:
           SFTP_HOST: ${{ secrets.SFTP_HOST }}
           SFTP_PORT: '22'
@@ -33,7 +33,7 @@ jobs:
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
           SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
           SFTP_VERIFIED_RSA_ONLY: 'true'
-          INSPECT_DIRECTORY: /home/sites/10b/f/ffe8ba666a/private-backups
+          INSPECT_DIRECTORY: '.'
         shell: bash
         run: |
           set -euo pipefail
