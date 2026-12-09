@@ -32,6 +32,7 @@ jobs:
           SFTP_USER: ${{ secrets.SFTP_USER }}
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
           SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+          SFTP_VERIFIED_RSA_ONLY: 'true'
           INSPECT_DIRECTORY: /home/sites/10b/f/ffe8ba666a/private-backups
         shell: bash
         run: |
