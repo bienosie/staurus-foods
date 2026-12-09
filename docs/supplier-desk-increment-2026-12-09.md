@@ -15,7 +15,15 @@ This increment turns a supplier contact into a follow-up record with separate co
 
 ## Acceptance evidence
 
-Initial source: `dcd1de4b33f272cf54a6559ac66a6210adc161e5`. [CI run 48258153660](https://github.com/bienosie/staurus-foods/actions/runs/48258153660) passed the isolated Node/Python/PHP suites, protected existing preview checks and actual Chromium mobile/desktop flow. Its PostgreSQL concurrency check correctly blocked the second update but exposed HTTP 500 for SQLSTATE 40001. The correction changes deliberate version conflicts to PT409 in the supplier RPCs and existing buyer progress RPC; it preserves the version guard and activity transaction. API/UI checks recognise the explicit conflict response. Final rerun evidence follows after this correction.
+Initial source: `dcd1de4b33f272cf54a6559ac66a6210adc161e5`. [CI run 48258153660](https://github.com/bienosie/staurus-foods/actions/runs/48258153660) passed the isolated Node/Python/PHP suites, protected existing preview checks and actual Chromium mobile/desktop flow. Its PostgreSQL concurrency check correctly blocked the second update but exposed HTTP 500 for SQLSTATE 40001. The correction changes deliberate version conflicts to PT409 in the supplier RPCs and existing buyer progress RPC; it preserves the version guard and activity transaction. API/UI checks recognise the explicit conflict response. Final tested source: `99c3ea7bd28ea46a5cef2ee81fdf7655c7bee774`. [CI run 48258616043](https://github.com/bienosie/staurus-foods/actions/runs/48258616043) passed on 9 December 2026 at approximately 08:12 UTC:
+- 41 Node tests passed, including Supplier desk database and DOM acceptance.
+- 7 real PostgreSQL/PostgREST tests passed, including concurrent duplicate requests, explicit HTTP 409 version conflicts, evidence scope and denied mutation paths.
+- 39 CRM Python tests and 26 site/transport tests passed, with no skips.
+- Real Chromium passed at 390px mobile and 1440px desktop widths: no horizontal overflow, valid numeric inputs accepted, stock edits and evidence creation read back, private content cleared on logout, zero page errors.
+- Disposable PostgreSQL 17 encryption/decryption/restore passed for all 16 tables, with rows, policies, functions, grants, triggers and supplier directory view compared.
+- The existing protected hosted Buyer desk's file/security checks passed. New preview deployment was skipped by design; the supplier migration has not been applied to the hosted database.
+
+The earlier restore assertion was also aligned with PT409. No business-version conflict test was relaxed to accept a generic server error.
 
 This follows [PostgREST custom HTTP error mapping](https://docs.postgrest.org/en/stable/references/errors.html#raise-errors-with-http-status-codes) and [Supabase guidance on avoiding intentional 40001 retry loops](https://supabase.com/kb/troubleshooting/high-cpu-and-infinite-transaction-retries-when-using-custom-error-codes-in-rpc-functions-77326b). No hosted retry loop was observed or claimed.
 
