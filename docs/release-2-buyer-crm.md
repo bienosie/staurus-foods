@@ -1,5 +1,7 @@
 # Release 2: Staurus Foods buyer enquiry CRM (not a launch dependency)
 
+> Current direction, 9 December 2026: this original buyer-only brief is extended by [the supplier and buyer intelligence build plan](trade-intelligence-build-plan-2026-12-09.md). Historical status notes below are retained for traceability; use the current plan and commissioning receipts for readiness.
+
 ## Build status, 16 November 2026
 The owner requested the Phase 2 build. The first implementation is in `crm/`,
 with an optional, disabled-by-default website relay in `site/api/crm.php`.

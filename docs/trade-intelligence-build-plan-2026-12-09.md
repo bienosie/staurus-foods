@@ -1,0 +1,136 @@
+# Staurus Foods: supplier and buyer intelligence build plan
+
+Owner: Stephen. Checkpoint: 9 December 2026. Working branch: `feature/phase-2-buyer-crm`.
+
+## Purpose and boundaries
+
+Build a private operating system that turns supplier evidence and buyer requirements into qualified trading opportunities, with a clear next action and accountable human decisions. Registration totals, social engagement and an attractive dashboard are not proof of commercial readiness.
+
+Start with dry, storable Nigerian commodities, prioritising hibiscus, sesame and soya beans. Retain the broader existing product catalogue. Support overseas demand without assuming that a country or regional label establishes import eligibility. Start small, source against confirmed orders and cleared available buyer funds, and scale from successful transactions. The system must never interpret a Won stage, payment promise or uploaded payment screenshot as permission to purchase stock.
+
+Use the existing dedicated Foods Supabase project, subject to measured capacity. Do not create another database, reuse property infrastructure or incur an upgrade by default. Keep one organisation identity with explicit buyer/supplier roles; a business can have both. Supplier applications do not require public staff-account creation or grant dashboard access.
+
+Marketing feeds qualified records into the database. The database shows suitable opportunities, missing evidence, next actions and commercial outcomes. Human staff control verification, quotation, outreach and procurement decisions. Initially use transparent matching rules. AI may later assist extraction and summaries, but it must show its sources, distinguish inference and never invent grades, stock, certificates, prices or buyers.
+
+## Verified position
+
+This is a source/evidence review, not a fresh end-to-end live-site test. Remote branch inventory contains main, the CRM feature branch and the historical shea website release branch. No supplier implementation was found in the reviewed repository source.
+
+| Capability | Evidence and present status | Important limit |
+| --- | --- | --- |
+| Public website and enquiry delivery | Published site; one authorised submission confirmed delivered to the company mailbox on 8 December | Website-to-CRM capture remains disabled |
+| Dedicated Foods database | Separate Free-plan Foods project, `fpseihhfrkhpbmpahqgm` | No property database reuse; no upgrade made |
+| Buyer desk | Protected staging: organisations, contacts, enquiries, follow-ups, samples, draft quotes and activities | Not a complete supplier/buyer intelligence system |
+| Hosted buyer workflow | Owner signed in; synthetic enquiry, sample and draft quote saved and read back | Synthetic fixture is not commercial activity |
+| Access controls | Existing real session tested sequentially as Editor, Viewer and disabled; Admin restored | Independent identities and full Auth-session checks remain; new access-refresh UI needs signed-in recheck |
+| Application checks | [CRM run 48201327404](https://github.com/bienosie/staurus-foods/actions/runs/48201327404) passed | Technical checks do not establish market or trading suitability |
+| Backup | Real export encrypted, downloaded, checksum-verified, copied to private hosting; owner reported successful decryption and supplied archive inventory | Actual hosted archive restore remains unverified; schedule, monitoring and retention not commissioned |
+| Supplier registration and verification | Not implemented in reviewed source | Next build priority |
+| Structured buyer requirements | Quantity/unit/specification and destination exist, largely free text | Not yet reliable matching inputs |
+| Matching and commercial safeguards | Not implemented | No automated supplier recommendation, margin or cleared-funds gate |
+| Marketing attribution | Source/UTM fields exist in schema | End-to-end campaign capture, deduplication and quality reporting not demonstrated |
+
+Evidence: [commissioning history](phase-2-recovery-access-2026-12-08.md), [hosted backup receipt](recovery/hosted-backup-2026-12-09.json), [current implementation and limits](../crm/README.md), [draft PR #2](https://github.com/bienosie/staurus-foods/pull/2).
+
+The owner has explicitly deferred further restore work while product development continues. No recovery commands are needed from the owner now. Incomplete local recovery-package work has been parked outside the deployable repository paths; its unfinished workflow is not committed or dispatched. This deferral permits staging development, not live intake activation.
+
+## Build order and acceptance criteria
+
+### 1. Supplier desk and progressive registration
+
+Deliver a short mobile-friendly supplier application and a private supplier desk. Collect the minimum needed to follow up, then request detailed evidence during qualification. The initial form should ask company/contact, producer/aggregator/exporter role, location, commodity, indicative quantity/unit, availability and contact permission for the application. It must not require banking details, ID documents or certificates simply to register interest.
+
+Use separate records for:
+
+- Organisation/contact identity and party roles, reusing the existing identity layer after deliberate reconciliation.
+- Supplier profile: sourcing locations, supplier type, handling/storage capability and commercial contact.
+- Commodity offer or lot: commodity/grade, specification with units, quantity basis, current available quantity versus ongoing capacity, season/window, MOQ, packaging, lead time and price context.
+- Evidence: what assertion is supported, document/source reference, issue/expiry dates where relevant, checked date, reviewer, outcome and limits. Evidence files require private access and an upload policy before uploads are enabled; initially a controlled reference can suffice.
+- Qualification/history: submitted, under review, evidence requested, qualified for specified scope, suspended or rejected. Record reasons, reviewer, next action and review date. A verified business does not make every lot verified.
+
+Price context includes currency, quantity basis, Incoterm/named place where relevant, quote date and validity. Unknown stays unknown. Preserve history when capacity, evidence or availability changes.
+
+Pass when a staff member can register, find, qualify and follow up a supplier; distinguish two offers from that supplier; see exactly what is verified; and detect an obvious duplicate without silently merging different companies. Public registrants cannot see supplier or buyer records. A repeated request creates one application. Supplier permissions and audit behaviour pass isolated tests before any hosted migration is applied.
+
+### 2. Structured buyer demand
+
+Extend the existing enquiry rather than replacing its tested workflow. Capture commodity/use, required grade, specification thresholds and units, volume/unit, order frequency, destination country/port, delivery window, packaging, documentation and payment expectations. Store mandatory requirements separately from preferences. Make incomplete requirements visible and attach a follow-up task.
+
+Pass when a staff member can turn a vague enquiry into a specific requirement without inventing missing values; distinguish a one-off order from recurring demand; and record the buyer's verification scope and source. Keep company country separate from shipment destination. Enquiry contact permission is not blanket marketing permission.
+
+### 3. Explainable matching
+
+For a selected demand, show candidate offers with reasons, evidence dates and next action. Keep three distinct outcomes: eligible for human review, conditional/information needed, and incompatible. A confirmed hard mismatch cannot be offset by a good overall score. Unknown or stale evidence cannot become an unconditional match.
+
+Check commodity/grade, required quality parameters, available quantity, MOQ, timing, packaging, origin and relevant documentation. Compare money only after currency, units, Incoterm, named place and dates align. Do not equate monthly sourcing capacity with stock available now or allocate the same lot twice. Multi-supplier fulfilment requires explicit review of combined capacity, lot consistency and logistics.
+
+Pass when every recommendation explains its basis and unresolved conditions, all hard-mismatch fixtures are excluded, and changing an offer or evidence status invalidates an outdated recommendation. Recommendations do not automatically contact a buyer or commit stock.
+
+### 4. Marketing and acquisition integration
+
+Prepare distinct supplier and buyer landing journeys. Map website forms, trade-platform profiles, organic social, approved advertising, WhatsApp/manual enquiries and referrals to one controlled intake model. Campaign and creative identifiers should survive capture where supplied; preserve first-touch and enquiry-touch attribution separately. An unknown source remains unknown.
+
+Implement validation, spam/rate controls, exact-request retry protection and staff duplicate review. Maintain channel-appropriate permission, objection/unsubscribe state and provenance. Do not send automated outreach or launch ad spend merely because records exist. The publishing system should remain separate from private commercial data, receiving only the approved content and aggregates it needs.
+
+Pass when a labelled test from each enabled route reaches the intended supplier/buyer queue exactly once under a repeated request, attribution is retained, channel permission is accurate, and outages have a visible reconciliation path. Relevant public publishing and real-message tests require their existing action authorisation.
+
+### 5. Opportunity and transaction controls
+
+Connect demand, selected supplier offer(s), sample outcome and quotation in one opportunity. Track costs by currency/basis and dated assumptions: procurement, inland movement, inspection/testing, packaging, documents, freight, payment/FX charges and applicable other costs. Unknown costs prevent a claim of confirmed profit. Keep forecast contribution separate from realised results.
+
+Track buyer acceptance/order, payment arrangement, funds clearance evidence and procurement approval separately from sales stage. Staff must verify cleared available funds before procurement under the current model. An escrow commitment, letter of credit, transfer screenshot or accepted quotation is not automatically usable procurement cash. Changes to the financing model need explicit owner review.
+
+Pass when an accepted quote with no cleared funds cannot be treated as purchase-ready, negative/unknown contribution is visible, failed samples block the affected lot, expired quotes require review, and supplier substitution leaves a clear audit trail.
+
+### 6. Controlled pilot and release readiness
+
+Rehearse the complete process with labelled synthetic records before importing verified real records. Suggested pilot shape, not a claim of existing prospects: one commodity (hibiscus), ten supplier scenarios and five buyer-demand scenarios, covering the failures below. Do not measure success by the size of the contact list.
+
+After scenario acceptance, complete the deferred actual restore and remaining hosted, privacy, intake, failure-monitoring and rollback checks. Record owner/alternate, backup retention/frequency and reconciliation responsibilities. Remove or explicitly exclude synthetic fixtures. Then review an initial small live pilot before expanding commodities, channels, automation or volume.
+
+## Stress-test matrix
+
+All supplier/matching/marketing scenarios below are pending implementation or execution. They are acceptance targets, not passed results.
+
+| ID | Scenario | Required result |
+| --- | --- | --- |
+| S01 | Same supplier submits twice; a retry uses the same request ID | One application for the retry; possible separate duplicates enter staff review |
+| S02 | Two different companies share a contact email, or one firm buys and sells | Preserve legal identities; support dual roles without overwriting history |
+| S03 | Supplier claims a certificate but supplies no evidence | Unverified claim, visible follow-up; no certification badge |
+| S04 | Evidence expires or supplier is suspended after a match | Recommendation becomes conditional/ineligible; reviewer sees why |
+| S05 | Supplier states 20 tonnes/month capacity but only 2 tonnes available | Current availability controls the order match; capacity remains separate |
+| S06 | Buyer needs a specification the offer fails; other fields match | Hard mismatch excludes that offer from eligible recommendations |
+| S07 | Mandatory buyer specification or supplier result is missing | Conditional result with the precise missing field and next action |
+| S08 | Prices use kg versus tonnes, different currencies or EXW versus CIF | No direct cheapest/profit comparison until normalised with dated assumptions |
+| S09 | Two opportunities use the same available lot | No silent double allocation; explicit hold/availability review |
+| S10 | Required date cannot be met, MOQ exceeds demand or packaging differs | Incompatible or explicitly conditional; no automatic match |
+| S11 | Sample fails, then supplier substitutes another lot | Failed lot remains blocked; replacement needs its own evidence/sample decision |
+| S12 | Buyer accepts a quote but has not provided cleared funds | Not purchase-ready; no procurement commitment implied |
+| S13 | Freight/FX changes erase forecast contribution | Outdated calculation is flagged; quote/approval is reassessed |
+| S14 | Same lead arrives through a platform and WhatsApp | Source history retained; identity review avoids duplicated commercial opportunity |
+| S15 | Spam or malicious/free-text input is submitted | Validation/rate limits apply; escaped display; no script execution or staff authority |
+| S16 | CRM or notification transport fails during submission | Accurate acknowledgement, durable handling where available and visible reconciliation |
+| S17 | Viewer/disabled user tries to change verification, export or allocate an offer | Access denied; no stale private data or misleading success |
+| S18 | Two staff change the same supplier evidence/offer simultaneously | Stale updates are rejected or explicitly reconciled; no silent overwrite |
+| S19 | User objects to marketing but has an active enquiry | Marketing suppression respected; operational enquiry handling remains distinguishable |
+| S20 | More than 100 records exist and staff filters/exports | Totals and coverage are explicit; no partial dashboard described as whole database |
+| S21 | Database is lost and only retained ciphertext plus recovery material remain | Actual isolated restore verified before live intake; not satisfied by listing/decryption alone |
+
+Use deterministic synthetic fixtures and assert outcomes. Do not put invented counterparties into operational prospect lists. Repeat relevant tests after changes; repeat full commissioning only when a material change warrants it.
+
+## Measures that show fitness for purpose
+
+- Qualification: count and proportion with dated evidence, usable commodity offers and a named next action; keep submitted and qualified counts separate.
+- Demand: qualified enquiries with complete mandatory requirements and response/follow-up performance.
+- Matching: eligible versus conditional versus incompatible offers, missing-data reasons and staff acceptance of proposed matches.
+- Acquisition: qualified supplier/buyer records by source; cost per qualified record only where spend and attribution are actually captured.
+- Commercial progression: sample outcome, quote acceptance, funded orders, forecast versus realised contribution and repeat orders. A Won label is not realised revenue.
+- Operations: duplicate/unreconciled submissions, stale records, denied-access checks, backup failures and successful recovery evidence.
+
+During the first pilot establish real baselines before inventing performance targets. Each build increment must state: what changed, which scenario IDs passed, what remains unverified, and the next commercial capability unlocked.
+
+## Immediate next increment
+
+Implement supplier data contracts and the private Supplier desk with manual entry, multiple commodity offers, evidence references and review/follow-up states. Reuse existing staff access and audit patterns. Start with synthetic hibiscus examples and S01–S05, S17–S18. Then build the public supplier intake and validate its mobile journey. Do not begin campaign publication before the intake destination and review process are fit for use.
+
+This plan defines the expanded product scope; it does not mark any unimplemented module complete or authorise paid campaigns, bulk messages, new paid infrastructure or live deployment by itself.

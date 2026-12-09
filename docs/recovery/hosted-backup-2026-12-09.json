@@ -43,5 +43,24 @@
     "reported_date": "2026-12-09",
     "method": "Owner replied done to the request to decrypt the actual archive in Kleopatra; plaintext and private key retained by owner.",
     "independently_observed": false
+  },
+  "owner_archive_inspection": {
+    "reported_date": "2026-12-09",
+    "method": "Owner supplied successful PostgreSQL 17 pg_restore --list output from local Docker Desktop.",
+    "crm_tables_with_data_entries": 6,
+    "private_tables_with_data_entries": 3,
+    "auth_users_table_and_data_entry_present": true,
+    "extensions": [
+      "pg_stat_statements",
+      "pgcrypto",
+      "supabase_vault",
+      "uuid-ossp"
+    ],
+    "scope": "Archive table of contents only; no row counts or completed restore established."
+  },
+  "restore_rehearsal_deferred": {
+    "by": "owner",
+    "date": "2026-12-09",
+    "reason": "Continue perfecting supplier and buyer product build; complete actual recovery and remaining readiness checks before live capture."
   }
 }
