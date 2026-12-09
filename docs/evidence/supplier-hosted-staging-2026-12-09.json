@@ -34,8 +34,29 @@
   },
   "payment_process": "manual discussions and staff decisions; no automated payment integration",
   "not_verified": [
-    "New preview signed-in Supabase Auth/browser workflow",
+    "New supplier write workflow through the owner's signed-in Supabase Auth/browser session",
     "Actual hosted-backup restore",
     "Public supplier application or live CRM intake"
-  ]
+  ],
+  "signed_in_browser_check": {
+    "date": "2026-12-09",
+    "browser": "Owner-connected Microsoft Edge",
+    "method": "Read-only walkthrough after owner sign-in; no records or permissions changed",
+    "displayed_role": "Admin",
+    "buyer_list_loaded": true,
+    "buyer_detail_and_history_loaded": true,
+    "buyer_intake_dialog_opened_and_cancelled": true,
+    "supplier_list_loaded_and_refreshed": true,
+    "supplier_intake_dialog_opened_and_cancelled": true,
+    "supplier_required_fields_inspected": true,
+    "loaded_supplier_count": 0,
+    "loaded_buyer_enquiry_count": 1,
+    "loaded_buyer_records": "One clearly labelled synthetic commissioning enquiry, closed as Lost; not a genuine buyer",
+    "left_open": "Supplier desk",
+    "not_exercised": [
+      "New supplier save/readback through the owner's real signed-in browser",
+      "Supplier offer/evidence save through the owner's real signed-in browser",
+      "Real-session Viewer/disabled checks for the new supplier interface"
+    ]
+  }
 }
