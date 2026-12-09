@@ -30,7 +30,16 @@ The export is logical, with the same omissions as the commissioning archive: glo
 
 ## Evidence and references
 
-The live zero-row permission probe returned HTTP 401 with PostgreSQL code `42501` on 9 December 2026. Four health tests and five daily-backup tests passed locally, including false-success rejection, redirect blocking, project/key/path binding, free-only guards, storage caps, remote corruption and same-day idempotency. Hosted commissioning run results must be recorded separately after execution.
+The live zero-row permission probe returned HTTP 401 with PostgreSQL code `42501` on 9 December 2026. Four health tests and five daily-backup tests passed locally, including false-success rejection, redirect blocking, project/key/path binding, free-only guards, storage caps, remote corruption and same-day idempotency. 
+
+Hosted checks completed on 9 December 2026:
+- Source commit: `ff6978f186242fbb13b6ac0dd4fa26c8f1f77221`; operations merge: `cfdadb85533fe7e6a269c6d8718640b22f126d15` ([PR #4](https://github.com/bienosie/staurus-foods/pull/4)).
+- [Daily export run 48242852614](https://github.com/bienosie/staurus-foods/actions/runs/48242852614) passed at 06:20:48 UTC. It created a 433,620-byte encrypted archive and verified its remote SHA-256: `aa1141dfeb35fbe803218c7a8b5c579419fb082d641d3f7d8c4a53b5f3d98cab`. The receipt reported `backup_created: true`, `remote_checksum_verified: true`, `incremental_service_cost_usd: 0` and `restore_verified: false`.
+- [Default-branch commissioning run 48243088613](https://github.com/bienosie/staurus-foods/actions/runs/48243088613) passed both the live health check and the workflow-dispatch job.
+- Its [dispatched backup run 48243099729](https://github.com/bienosie/staurus-foods/actions/runs/48243099729) passed. At 06:21:57 UTC it reported `already_backed_up_today: true`, `remote_checksum_verified: true` and `restore_verified: false`, confirming same-day duplicate prevention against private hosted storage.
+- CRM checks 48242852468, isolated operations static/PHP checks 48243006464, and merged-main static/PHP checks 48243088622 all passed.
+- The bootstrap trigger and actual downstream backup have been exercised. Future cron delivery and uninterrupted Supabase availability are not guaranteed; a database restore has not been rehearsed.
+
 
 - https://supabase.com/docs/guides/platform/free-project-pausing
 - https://supabase.com/kb/faqs/platform/free-project-pausing
