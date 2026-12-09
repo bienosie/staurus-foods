@@ -138,3 +138,7 @@ This plan defines the expanded product scope; it does not mark any unimplemented
 ## Supplier increment checkpoint
 
 The private manual supplier desk is implemented in source, with migration, scoped evidence, offer history and acceptance tests. See [the increment record](supplier-desk-increment-2026-12-09.md). This advances step 1 without adopting the later optional commercial-plan suggestions as mandatory scope. Public supplier intake and the end-to-end acquisition journey remain subsequent work.
+
+## Owner direction: onboarding first, payments manual
+
+Stephen confirmed on 9 December 2026 that payment arrangements remain manual and subject to conversation with each counterparty. The current build priority is onboarding genuine suppliers and buyers: identity, contactability, source, evidence, commodity availability/requirements and a named next action. No payment processor, automated collection, escrow integration or automated procurement approval is in scope for this stage. Commercial terms can be noted manually after discussion; registration, qualification and Won do not establish receipt of money or authority to procure. The later transaction controls are a future proposal, not a prerequisite to building these onboarding journeys.

@@ -42,6 +42,9 @@ export async function buildStaging({
       throw new Error("Only regular source files are permitted.");
     files[name] = await readFile(file);
   }
+  // Reuse the already allowed recovery destination until a new Auth redirect is commissioned.
+  files["index.html"] = Buffer.from(files["index.html"].toString().replace('href="recovery.html"',
+    'href="https://preview.staurusfoods.com/crm-cecd08a94c7b9d107834bbe701e863ad2e1c2ec6/recovery.html"'));
   files["config.js"] = Buffer.from(
     "window.SF_CRM_CONFIG = " + JSON.stringify({ url, publishableKey }) + ";\n",
   );
