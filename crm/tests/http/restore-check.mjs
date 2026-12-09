@@ -96,7 +96,7 @@ try {
     assert.equal(updated.status,'specification_requested');
     assert.equal(updated.version,enquiry.version+1);
     assert.equal((await restored.query("select count(*)::int n from public.sf_activities where enquiry_id=$1 and notes='RESTORE REHEARSAL ONLY'",[enquiry.id])).rows[0].n,1);
-    await assert.rejects(restored.query("select public.sf_progress_enquiry($1,$2,'won','Stale recovery test',null)",[enquiry.id,enquiry.version]),{code:'40001'});
+    await assert.rejects(restored.query("select public.sf_progress_enquiry($1,$2,'won','Stale recovery test',null)",[enquiry.id,enquiry.version]),{code:'PT409'});
   } finally { await restored.query('rollback'); }
   // PostgreSQL sequence allocations survive rollback. Rows and controls must match;
   // the audit sequence may advance on the disposable copy, and must never rewind.
