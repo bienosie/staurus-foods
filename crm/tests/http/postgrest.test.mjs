@@ -152,7 +152,7 @@ test("staff progress has a persisted activity and rejects stale writes", async (
   );
   assert.equal(
     (await request("/rpc/sf_progress_enquiry", "editor", update)).status,
-    500,
+    409,
   );
   const current = await request(
     `/sf_enquiries?id=eq.${enquiry}&select=status,version`,
@@ -288,6 +288,7 @@ test("supplier HTTP contract: concurrent replay, scoped evidence, stale updates 
     }),
   ]);
   assert.deepEqual(competing.map((x) => x.status).sort(), [200, 409]);
+  assert.equal(competing.find(x=>x.status===409).data.code,"PT409");
   const proof = {
     p_id: randomUUID(),
     p_supplier_id: supplier,

@@ -211,7 +211,7 @@ begin
   perform sf_private.require_supplier_editor(p_payload);
   -- Serialize reviews and evidence/offer updates for this supplier.
   perform 1 from public.sf_suppliers where id=p_id and version=p_version for update;
-  if not found then raise exception 'Record changed or unavailable. Refresh before saving' using errcode='40001'; end if;
+  if not found then raise exception 'Record changed or unavailable. Refresh before saving' using errcode='PT409'; end if;
   if p_payload->>'status'='qualified' then
     select * into evidence from public.sf_supplier_evidence where id=(p_payload->>'qualification_evidence_id')::uuid
       and supplier_id=p_id and offer_id is null and evidence_level<>'self_declared' and outcome='supported'
@@ -250,7 +250,7 @@ begin
   else
     update public.sf_supplier_offers set lot_reference=item.lot_reference,commodity=item.commodity,grade=item.grade,specification=item.specification,available_quantity=item.available_quantity,capacity_quantity=item.capacity_quantity,capacity_period=item.capacity_period,quantity_unit=item.quantity_unit,moq=item.moq,available_from=item.available_from,available_until=item.available_until,packaging=item.packaging,lead_time_days=item.lead_time_days,price=item.price,currency=item.currency,price_basis=item.price_basis,incoterm=item.incoterm,named_place=item.named_place,quoted_on=item.quoted_on,valid_until=item.valid_until,status=item.status
     where id=p_id and supplier_id=p_supplier_id and version=p_version;
-    if not found then raise exception 'Record changed or unavailable. Refresh before saving' using errcode='40001'; end if;
+    if not found then raise exception 'Record changed or unavailable. Refresh before saving' using errcode='PT409'; end if;
   end if;
   return p_id;
 end $$;
@@ -274,7 +274,7 @@ begin
   else
     update public.sf_supplier_evidence set offer_id=item.offer_id,assertion=item.assertion,evidence_level=item.evidence_level,source_reference=item.source_reference,issued_on=item.issued_on,expires_on=item.expires_on,checked_on=item.checked_on,outcome=item.outcome,limits=item.limits,reviewer_id=auth.uid()
     where id=p_id and supplier_id=p_supplier_id and version=p_version;
-    if not found then raise exception 'Record changed or unavailable. Refresh before saving' using errcode='40001'; end if;
+    if not found then raise exception 'Record changed or unavailable. Refresh before saving' using errcode='PT409'; end if;
   end if;
   return p_id;
 end $$;
@@ -296,5 +296,20 @@ language sql stable security invoker set search_path='' as $$
 $$;
 revoke all on function public.sf_find_supplier_organisations(text) from public,anon;
 grant execute on function public.sf_find_supplier_organisations(text) to authenticated;
+-- A stale business version is an HTTP conflict, not a retryable transaction failure.
+-- Apply the same correction to the existing buyer progress RPC, preserving its grants.
+-- https://docs.postgrest.org/en/stable/references/errors.html#raise-errors-with-http-status-codes
+create or replace function public.sf_progress_enquiry(p_id uuid,p_version integer,p_status text,p_notes text,p_next_action_at timestamptz)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if coalesce(public.sf_access_role(),'') not in ('editor','admin') then raise exception 'Editor access required' using errcode='42501'; end if;
+  if length(trim(coalesce(p_notes,'')))=0 then raise exception 'Record a reason or next action' using errcode='22023'; end if;
+  update public.sf_enquiries set status=p_status,next_action_at=p_next_action_at where id=p_id and version=p_version;
+  if not found then raise exception 'Enquiry changed or is unavailable. Refresh before saving.' using errcode='PT409'; end if;
+  insert into public.sf_activities(enquiry_id,action_type,notes,next_action_at) values(p_id,'stage_'||p_status,p_notes,p_next_action_at);
+end $$;
+revoke all on function public.sf_progress_enquiry(uuid,integer,text,text,timestamptz) from public, anon;
+grant execute on function public.sf_progress_enquiry(uuid,integer,text,text,timestamptz) to authenticated;
+
 notify pgrst, 'reload schema';
 commit;

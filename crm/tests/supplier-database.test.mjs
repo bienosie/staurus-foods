@@ -292,14 +292,14 @@ test("S03/S04: scoped qualification requires current evidence; edits and expiry 
   assert.equal((await row("sf_supplier_offers", lot)).status, "indicative");
 });
 test("S18: stale writes fail, snapshots retain facts and evidence cannot cross suppliers", async () => {
-  await assert.rejects(review(supplier, 1), { code: "40001" });
+  await assert.rejects(review(supplier, 1), { code: "PT409" });
   await save("offer", supplier, { ...offer, available_quantity: 1 }, lot, 1);
   await assert.rejects(
     save("offer", supplier, { ...offer, available_quantity: 999 }, lot, 1),
-    { code: "40001" },
+    { code: "PT409" },
   );
   await assert.rejects(save("evidence", supplier, evidence, proof, 1), {
-    code: "40001",
+    code: "PT409",
   });
   const history = (
     await db.query(

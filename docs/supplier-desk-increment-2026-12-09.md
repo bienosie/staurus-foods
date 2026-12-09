@@ -15,7 +15,9 @@ This increment turns a supplier contact into a follow-up record with separate co
 
 ## Acceptance evidence
 
-Source commit and hosted CI receipts are recorded after the reviewed change is pushed.
+Initial source: `dcd1de4b33f272cf54a6559ac66a6210adc161e5`. [CI run 48258153660](https://github.com/bienosie/staurus-foods/actions/runs/48258153660) passed the isolated Node/Python/PHP suites, protected existing preview checks and actual Chromium mobile/desktop flow. Its PostgreSQL concurrency check correctly blocked the second update but exposed HTTP 500 for SQLSTATE 40001. The correction changes deliberate version conflicts to PT409 in the supplier RPCs and existing buyer progress RPC; it preserves the version guard and activity transaction. API/UI checks recognise the explicit conflict response. Final rerun evidence follows after this correction.
+
+This follows [PostgREST custom HTTP error mapping](https://docs.postgrest.org/en/stable/references/errors.html#raise-errors-with-http-status-codes) and [Supabase guidance on avoiding intentional 40001 retry loops](https://supabase.com/kb/troubleshooting/high-cpu-and-infinite-transaction-retries-when-using-custom-error-codes-in-rpc-functions-77326b). No hosted retry loop was observed or claimed.
 
 Local Node suite: 41 tests passed, including six supplier database scenarios and three Supplier desk DOM scenarios. The database tests cover manual parts of S01-S05, S17-S18: exact replay, rollback, deliberate identity reuse, shared-email separation, dual party roles, separate lots, stock versus capacity, price requirements, scoped/expired/revised evidence, stale writes and denied mutation paths. Matching-related parts of those scenarios are still pending because matching is not implemented.
 

@@ -44,6 +44,7 @@ export class Api {
       const failure = await response.json().catch(() => ({}));
       const messages = {
         23505: "This company or reference already exists. Check existing records before adding another.",
+        PT409: "This record changed or is unavailable. Refresh before saving.",
         40001:
           "This record changed or is unavailable. Refresh before saving.",
         42501: "Your account does not have permission for this action.",

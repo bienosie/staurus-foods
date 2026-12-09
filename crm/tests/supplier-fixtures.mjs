@@ -92,7 +92,7 @@ export function installSupplierFixture(target) {
       const rows = url.includes("_offer") ? state.offers : state.evidence;
       const old = rows.find((r) => r.id === p.p_id);
       if (old && old.version !== p.p_version)
-        return new Response(JSON.stringify({ code: "40001" }), { status: 409 });
+        return new Response(JSON.stringify({ code: "PT409" }), { status: 409 });
       const row = {
         ...p.p_payload,
         id: p.p_id,
