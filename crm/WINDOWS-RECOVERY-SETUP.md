@@ -44,8 +44,18 @@ Select the key and choose **Export**, not **Backup Secret Keys**. Save `Staurus-
 
 Open the key's details and record the complete **fingerprint**. The public file and full fingerprint are safe to share with the assistant. They will be validated together before the public key is installed in the backup configuration.
 
-## 5. Commissioning still required
+## 5. Confirmed progress and next recovery check
 
-The database password has been saved separately in the restricted GitHub `foods-backup` environment. The key setup does not create a backup by itself. We still need to confirm the public fingerprint, test decryption locally, choose protected ciphertext storage and retention, create the first encrypted Foods export, and rehearse a restore to an isolated target.
+On 9 December 2026 Stephen confirmed the full fingerprint `4167 2C04 7BD7 DA36 71AF FEEE CDB1 41BA 8F4E 306E`, successfully decrypted the harmless challenge, and confirmed a separate protected secret-key backup. The database password now works and the first actual encrypted database export succeeded. No new key or password reset is required.
+
+The actual archive is `Staurus-Foods-Backup-2026-12-09.dump.gpg`, 433,620 bytes. Its ciphertext SHA-256 is:
+
+```text
+de68ce9c4559127762ea3ae922d4accc7df6814006a3ea6fd3bcafc953142ddd
+```
+
+Download it to a private folder on encrypted storage. In PowerShell, use `Get-FileHash -Algorithm SHA256 -LiteralPath` with its actual local path and compare the complete hash above. In Kleopatra use **Decrypt/Verify** and select the archive. Enter the passphrase privately. Require successful decryption before inspecting the output. The absence of a sender signature is expected for this archive; the separately recorded ciphertext hash establishes which commissioning file is being tested.
+
+Keep the decrypted `.dump` private. Do not paste or upload it, the secret key or the passphrase to chat or GitHub. Report only whether Kleopatra reports successful decryption. This step proves archive decryption, not database restoration. The next check needs an isolated compatible PostgreSQL/Supabase environment, with managed roles and extensions accounted for, before real data or access controls can be claimed recoverable.
 
 Official references: [Gpg4win download and integrity verification](https://www.gpg4win.org/download.html), [GnuPG key-pair tutorial](https://wiki.gnupg.org/Gpg4win/Tutorials/KeyPairCreation), [Gpg4win certificate creation](https://gpg4win.org/doc/en/gpg4win-compendium_12.html).

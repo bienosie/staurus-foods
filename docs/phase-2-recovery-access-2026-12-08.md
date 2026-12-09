@@ -144,3 +144,12 @@ This checkpoint supersedes the earlier rejected-password and unconfigured-export
 This is a successful real database export, not yet a verified restore. Global roles/passwords, hosted service settings and Storage object files are outside the archive. The harmless key challenge and disposable fixture restore do not establish recovery of this hosted archive. No backup schedule or website-to-CRM capture has been enabled.
 
 The hosting check found that Paramiko selected an Ed25519 server key although the provider-confirmed pin is RSA. RSA/SHA-2-only negotiation now enforces that existing confirmed identity without accepting a new key or SHA-1 signatures. The next check progressed to FileNotFoundError for the proposed private directory; the SFTP account home is being inspected read-only to locate the correct path. No archive has been uploaded to hosting yet.
+
+
+## Protected encrypted storage verified
+
+[Read-only SFTP inspection](https://github.com/bienosie/staurus-foods/actions/runs/48200954216) established that the SFTP account root is `/home/staurusfoods.com`, not the control panel filesystem path. `private-backups` is a real directory alongside the website roots. No host key was changed: the provider-confirmed RSA identity is verified before authentication, using RSA/SHA-2 signatures.
+
+[Storage run 48201327482](https://github.com/bienosie/staurus-foods/actions/runs/48201327482) downloaded the successful encrypted export artifact, validated its exact project/key/run/checksum binding, and stored the ciphertext plus receipt beneath `private-backups/foods-crm`. The new directory has mode 0700 and both files mode 0600. Remote readback checksums matched. No plaintext, private recovery key, production website file or existing backup was uploaded or overwritten. Five storage tests cover private permissions, readback, no-overwrite/idempotent retries, symlink rejection, failed-upload cleanup and exact archive binding.
+
+The first actual hosted export now has verified encrypted copies outside the database account. The remaining recovery gate is decryption and restoration of this real archive into an isolated compatible target, followed by data and permissions verification. No schedule or deletion policy is active.

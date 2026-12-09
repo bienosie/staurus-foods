@@ -26,5 +26,16 @@
     "filename": "Staurus-Foods-Backup-2026-12-09.dump.gpg",
     "downloaded_sha256_verified": true
   },
-  "hosting_copy_verified": false
+  "hosting_copy_verified": true,
+  "hosting_copy": {
+    "workflow_run_id": "48201327482",
+    "job_id": "147954098703",
+    "directory": "/home/staurusfoods.com/private-backups/foods-crm",
+    "ciphertext_readback_sha256_verified": true,
+    "receipt_readback_verified": true,
+    "file_mode": "0600",
+    "directory_mode": "0700",
+    "host_identity": "provider-confirmed RSA with SHA-2 signatures",
+    "restore_verified": false
+  }
 }

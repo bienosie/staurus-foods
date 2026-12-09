@@ -1,6 +1,6 @@
 # Foods encrypted backup and recovery
 
-Status: operator tooling prepared, not an operational hosted backup service. Live intake stays disabled until an actual Foods backup has been restored and verified. No schedule, storage account, paid plan or recovery key has been created by this change.
+Status as of 9 December 2026: the first actual Foods database export is encrypted to the owner-confirmed recovery key, downloaded and checksum-verified. The owner confirmed a separate private-key backup. Actual hosted archive restoration remains unverified, so this is not yet an operational backup/recovery service. No schedule or paid upgrade is active. Live CRM intake remains disabled. See [the hosted receipt](../docs/recovery/hosted-backup-2026-12-09.json).
 
 ## Capture
 
@@ -42,9 +42,9 @@ The separate `Foods backup read-only preflight` workflow uses the `foods-backup`
 
 ## Operations to configure
 
-Commissioning on 8 December 2026: the owner saved `FOODS_BACKUP_DATABASE_PASSWORD` in the `foods-backup` environment; only `feature/phase-2-buyer-crm` is allowed. [Initial hosted preflight](https://github.com/bienosie/staurus-foods/actions/runs/48179783378) stopped at TLS verification using the system certificate store, before authentication could be established. The public project CA was subsequently obtained from the download link in the signed-in Foods Database Settings page and saved at `crm/config/supabase-root.crt`; its provenance, validity and SHA-256 certificate fingerprint are recorded in [config/README.md](config/README.md). The hosted connection must be rerun with this CA before claiming password validity. Never disable certificate/hostname verification. No hosted backup or restore has occurred.
+Commissioning on 9 December 2026: the saved `FOODS_BACKUP_DATABASE_PASSWORD` now authenticates successfully through the fixed session pooler with `verify-full` and the verified project CA. [First hosted export](https://github.com/bienosie/staurus-foods/actions/runs/48199896468) succeeded. The owner controls private-key custody; only the independently confirmed public key is installed on the runner. A durable encrypted copy has been saved for the owner. The seven-day GitHub artifact is a temporary commissioning copy, not the retention policy.
 
-The [CloudNext RSA identity check](https://github.com/bienosie/staurus-foods/actions/runs/48178975827) passed against the support-confirmed fingerprint. This proves host identity only; SFTP authentication and the earlier deployment mismatch still need their own check.
+The [authenticated CloudNext inspection](https://github.com/bienosie/staurus-foods/actions/runs/48200954216) passed with the provider-confirmed RSA host identity and RSA/SHA-2 signatures. The account's SFTP home is `/home/staurusfoods.com`, different from the path shown in the hosting file manager. Its `private-backups` directory is a sibling of `public_html` and `preview-site`. The new storage workflow is restricted to the one checksum-confirmed commissioning archive and a private `foods-crm` child folder. [Storage run 48201327482](https://github.com/bienosie/staurus-foods/actions/runs/48201327482) succeeded: ciphertext and receipt remote checksums matched, files are 0600 and the new folder is 0700. This establishes protected storage, not database recovery.
 
 Assign owner/alternate, protected storage, retention, frequency, maximum acceptable data loss and recovery time. Daily export with 14 daily copies is a **proposal only**, subject to volume and privacy decisions. No schedule or deletion policy is active. Configure missed-run/failure alerts and regular restore checks; do not purge good backups after failed runs. Account for previously deleted buyer data when restoring old copies.
 
