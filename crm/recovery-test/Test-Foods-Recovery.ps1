@@ -4,7 +4,7 @@
 param([Parameter(Mandatory=$true)][string]$DumpPath)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$sfImage = 'supabase/postgres:17.6.1.136'
+$sfImage = 'supabase/postgres@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00'
 $sfContainer = 'foods-recovery-test-' + [Guid]::NewGuid().ToString('N')
 $sfKit = Join-Path ([IO.Path]::GetTempPath()) $sfContainer
 $sfFiles = @'

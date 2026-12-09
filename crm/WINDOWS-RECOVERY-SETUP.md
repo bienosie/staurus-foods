@@ -59,3 +59,7 @@ Download it to a private folder on encrypted storage. In PowerShell, use `Get-Fi
 Keep the decrypted `.dump` private. Do not paste or upload it, the secret key or the passphrase to chat or GitHub. Report only whether Kleopatra reports successful decryption. This step proves archive decryption, not database restoration. The next check needs an isolated compatible PostgreSQL/Supabase environment, with managed roles and extensions accounted for, before real data or access controls can be claimed recoverable.
 
 Official references: [Gpg4win download and integrity verification](https://www.gpg4win.org/download.html), [GnuPG key-pair tutorial](https://wiki.gnupg.org/Gpg4win/Tutorials/KeyPairCreation), [Gpg4win certificate creation](https://gpg4win.org/doc/en/gpg4win-compendium_12.html).
+
+## Local restore runner
+
+The owner-controlled local runner is documented in [recovery-test/README.md](recovery-test/README.md). It uses the existing Docker Desktop engine, mounts the selected decrypted archive read-only and restores it in a disposable container with networking disabled. The archive and private key remain on the PC. Synthetic CI package checks are separate from the still-pending test of Stephen's actual archive.

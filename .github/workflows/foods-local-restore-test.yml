@@ -32,14 +32,14 @@ jobs:
           chmod -R a+rX "$RUNNER_TEMP/foods-recovery-kit"
       - name: Validate full restore and local permissions using Supabase extensions
         run: |
-          docker pull supabase/postgres:17.6.1.136
-          docker image inspect supabase/postgres:17.6.1.136 --format '{{json .RepoDigests}}'
+          docker pull supabase/postgres@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00
+          docker image inspect supabase/postgres@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00 --format '{{json .RepoDigests}}'
           docker run --rm --name foods-owner-package-ci --network none --read-only --user postgres \
             --cap-drop ALL --security-opt no-new-privileges --no-healthcheck --memory 1g --cpus 2 --pids-limit 128 \
             --tmpfs /rehearsal:rw,nosuid,nodev,noexec,size=512m,mode=1777 \
             --mount "type=bind,source=$RUNNER_TEMP/foods-recovery-kit,target=/kit,readonly" \
             -e FOODS_ISOLATED_RESTORE=yes -e FOODS_FIXTURE_TEST=yes -e FOODS_FIXTURE_CURRENT=${{ matrix.current }} \
-            --entrypoint bash supabase/postgres:17.6.1.136 /kit/run.sh
+            --entrypoint bash supabase/postgres@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00 /kit/run.sh
       - name: Remove test container if interrupted
         if: always()
         run: docker rm -f foods-owner-package-ci 2>/dev/null || true
@@ -57,3 +57,6 @@ jobs:
           $errors = $null
           [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'crm/recovery-test/Test-Foods-Recovery.ps1'), [ref]$tokens, [ref]$errors)
           if ($errors.Count) { $errors; throw 'Owner script has syntax errors' }
+      - name: Exercise Windows arguments and remote-context rejection with a mock
+        shell: powershell
+        run: ./crm/recovery-test/test-wrapper.ps1
