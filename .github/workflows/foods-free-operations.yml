@@ -1,0 +1,33 @@
+name: Foods free health check and backup schedule
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 3 * * *'
+    - cron: '23 11,19 * * *'
+  push:
+    branches: ['main']
+    paths: ['.github/workflows/foods-free-operations.yml']
+permissions:
+  contents: read
+jobs:
+  health:
+    if: github.repository == 'bienosie/staurus-foods' && github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python scripts/foods-healthcheck.py
+  request-daily-backup:
+    if: github.repository == 'bienosie/staurus-foods' && github.event.repository.private == false && github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || github.event.schedule == '23 3 * * *')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Request the credential-restricted Foods backup workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST repos/bienosie/staurus-foods/actions/workflows/foods-free-backup.yml/dispatches -f ref=feature/phase-2-buyer-crm

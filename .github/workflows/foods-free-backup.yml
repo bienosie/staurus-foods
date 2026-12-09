@@ -1,0 +1,51 @@
+name: Foods free daily encrypted backup
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feature/phase-2-buyer-crm']
+    paths: ['.github/workflows/foods-free-backup.yml']
+permissions:
+  contents: read
+jobs:
+  backup:
+    if: github.repository == 'bienosie/staurus-foods' && github.event.repository.private == false && github.ref == 'refs/heads/feature/phase-2-buyer-crm'
+    environment: foods-backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: foods-encrypted-backup
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify backup controls without credentials
+        run: |
+          python -m unittest discover -s crm/tests -p 'test_*backup*.py' -v
+          python -m unittest discover -s tests -p 'test_cloudnext_rsa_pin.py' -v
+      - run: python -m pip install -r requirements-deploy.txt
+      - run: docker pull postgres:17
+      - name: Verify provider-confirmed host identity
+        run: |
+          set -euo pipefail
+          ssh-keyscan -T 15 -p 22 -t rsa ssh.gb.stackcp.com > "$RUNNER_TEMP/foods-host-key"
+          observed="$(ssh-keygen -lf "$RUNNER_TEMP/foods-host-key" -E sha256 | awk '{print $2}')"
+          test "$observed" = 'SHA256:KlbVjzb5BI2vyBtX3kK0ZDSCdHAQLWZpIC15HD+26xU'
+      - name: Encrypt once daily and verify private storage
+        env:
+          FOODS_BACKUP_DATABASE_PASSWORD: ${{ secrets.FOODS_BACKUP_DATABASE_PASSWORD }}
+          FOODS_BACKUP_OUTPUT_DIR: ${{ runner.temp }}/foods-daily-export
+          FOODS_REPOSITORY_PUBLIC: ${{ !github.event.repository.private }}
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_VERIFIED_RSA_ONLY: 'true'
+        run: |
+          set -euo pipefail
+          mkdir -m 700 "$FOODS_BACKUP_OUTPUT_DIR"
+          export SFTP_KNOWN_HOSTS="$(cat "$RUNNER_TEMP/foods-host-key")"
+          python crm/scripts/scheduled-backup.py
+      - name: Remove runner output, including on failure
+        if: always()
+        run: rm -rf -- "$RUNNER_TEMP/foods-daily-export"
