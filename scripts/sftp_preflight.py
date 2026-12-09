@@ -20,7 +20,7 @@ def configured(name):
         raise ValueError("Missing required configuration: " + name)
     return value
 
-def main():
+def main(operation=None):
     import paramiko
     host = configured("SFTP_HOST")
     user = configured("SFTP_USER")
@@ -57,6 +57,8 @@ def main():
                 options["password"] = configured("SFTP_PASSWORD")
             client.connect(**options)
             with client.open_sftp() as sftp:
+                if operation is not None:
+                    return operation(sftp)
                 path = os.environ.get("INSPECT_DIRECTORY", ".")
                 if not path or "\x00" in path or ".." in path.split("/"):
                     raise ValueError("Invalid inspection directory")
