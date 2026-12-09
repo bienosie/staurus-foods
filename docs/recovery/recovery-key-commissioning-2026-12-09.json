@@ -1,7 +1,7 @@
 {
   "fingerprint": "41672C047BD7DA3671AFFEEECDB141BA8F4E306E",
   "ciphertext_sha256": "8122cc58640bf7207cb3219e6a381d6a4c34fc23b10b3a97f5e9b2968dd44ef2",
-  "decryption_verified": false,
+  "decryption_verified": true,
   "owner_fingerprint_confirmed": "2026-12-09",
   "public_key_self_signatures_verified": true,
   "encryption_subkey_fingerprint": "46E3A6A02C0808044DCE9CCF4072356C382068E8",
@@ -9,5 +9,7 @@
   "confirmation_code_sha256": "09c4e68c8749e937b198d29c10799ad6349c32014efe06aaf34fdf689e097406",
   "test_file_library_id": "libfile_fde3_f-17c40e6254e08191aae01269cae42c5b_69facf76df7481918fd7b1e0c54c4fec",
   "private_key_backup_confirmed": false,
-  "hosted_backup_created": false
+  "hosted_backup_created": false,
+  "decryption_verified_date": "2026-12-09",
+  "verification_method": "Owner decrypted the harmless challenge in Kleopatra and returned the exact confirmation code; SHA-256 matched. This is not a database restore test."
 }
