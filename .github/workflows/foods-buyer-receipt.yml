@@ -38,6 +38,7 @@ jobs:
     env:
       FOODS_REPOSITORY_PUBLIC: ${{ !github.event.repository.private }}
       FOODS_BUYER_HOSTED_TEST: 'true'
+      FOODS_PRIOR_BUYER_RUN: '48618514024'
       FOODS_PAUSED_BUYER_SHA: '23842b925b4c9c4d30d5c8fc20bed2ad71462c88'
     steps:
       - uses: actions/checkout@v4

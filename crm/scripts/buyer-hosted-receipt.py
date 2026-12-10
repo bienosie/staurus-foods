@@ -69,6 +69,10 @@ def run(env):
     public=route.HOME+'/public_html/'+name;private=route.HOME+'/private-auth/'+name
     apache_private=route.APACHE+'/private-auth/'+name;url='https://staurusfoods.com/'+name+'/'
     opener=urllib.request.build_opener(base.guard.receipt.probe.NoRedirect)
+    stage='scope'
+    def progress(value):
+        nonlocal stage
+        stage=value;print(json.dumps({'buyer_hosted_stage':stage}),flush=True)
     def request(path,auth=True,payload=None,origin='https://staurusfoods.com'):
         headers={'Cache-Control':'no-cache'}
         if auth:headers['Authorization']='Basic '+token
@@ -78,10 +82,21 @@ def run(env):
             with opener.open(req,timeout=20) as r:return r.status,r.read(20000)
         except urllib.error.HTTPError as error:return error.code,error.read(20000)
     def operation(sftp):
+        progress('hosting-identity')
         route.inspect(sftp);buyer_before=release.disabled(sftp);supplier_before=release.supplier_snapshot(sftp)
+        prior=env.get('FOODS_PRIOR_BUYER_RUN','')
+        if prior:
+            if not re.fullmatch(r'\d+',prior):raise ValueError('Invalid prior run')
+            for old in [route.HOME+'/public_html/buyer-receipt-'+prior+'-1',route.HOME+'/private-auth/buyer-receipt-'+prior+'-1']:
+                try:sftp.lstat(old)
+                except FileNotFoundError:continue
+                raise ValueError('Prior test directory needs reconciliation')
+            progress('prior-temporary-directories-absent')
         paused=release.bundle()
         for path,data in paused.items():
+            progress('paused-file-'+path)
             if base.read(sftp,route.HOME+'/public_html/'+path)!=data:raise ValueError('Paused buyer release differs')
+        progress('paused-public-http')
         release.verify_http(paused)
         for path in [public,private]:
             try:sftp.lstat(path)
@@ -89,18 +104,21 @@ def run(env):
             raise ValueError('Prior test installation needs reconciliation')
         sftp.mkdir(private,0o700);sftp.chmod(private,0o700)
         try:
+            progress('temporary-install')
             sftp.mkdir(public,0o755)
             sftp.mkdir(public+'/api',0o755)
             base.write_new(sftp,private+'/.htpasswd',(user+':'+hashed+'\n').encode(),0o600)
             access=('Options -Indexes\nAuthType Basic\nAuthName "Foods private buyer test"\nAuthUserFile '+apache_private+'/.htpasswd\nRequire valid-user\nHeader always set Cache-Control "no-store"\nHeader always set X-Robots-Tag "noindex, nofollow, noarchive"\n<Files "handler.php">\nRequire all denied\n</Files>\n').encode()
             base.write_new(sftp,public+'/.htaccess',access,0o644)
             base.write_new(sftp,public+'/guard.txt',b'Foods private buyer test',0o644)
+            progress('temporary-authentication')
             if request('guard.txt',False)[0]!=401 or request('guard.txt')!=(200,b'Foods private buyer test'):raise ValueError('Temporary access guard failed')
             key=json.loads(buyer_before)['server_key']
             base.write_new(sftp,private+'/config.php',base.guard.receipt.private_config(key),0o600)
             for source,target in [('enquiry.php','handler.php'),('buyer-config.php','buyer-config.php'),('crm.php','crm.php')]:
                 base.write_new(sftp,public+'/api/'+target,(release.ROOT/'site/api'/source).read_bytes(),0o644)
             base.write_new(sftp,public+'/api/enquiry.php',wrapper(body,apache_private,int(time.time())+600),0o644)
+            progress('temporary-access-checks')
             for path,auth,payload,origin,expected in [
                 ('api/enquiry.php',False,body,'https://staurusfoods.com',401),
                 ('api/handler.php',True,body,'https://staurusfoods.com',403),
@@ -110,9 +128,11 @@ def run(env):
             # Both successful attempts notify only the existing Staurus inbox. The
             # same clearly labelled synthetic reference distinguishes retry alerts.
             for attempt in range(2):
+                progress('synthetic-receipt-'+str(attempt+1))
                 status,raw=request('api/enquiry.php',payload=body);value=json.loads(raw)
                 if status!=200 or value.get('success') is not True or value.get('reference')!=body['request_id']:raise ValueError('Hosted receipt unconfirmed; reconcile before retry')
             status,raw=request('api/enquiry.php',payload={**body,'quantity':'TEST ONLY - changed replay'})
+            progress('changed-replay-check')
             if status!=409 or json.loads(raw).get('reference')!=body['request_id']:raise ValueError('Changed replay was not rejected')
             if release.disabled(sftp)!=buyer_before or release.supplier_snapshot(sftp)!=supplier_before:raise ValueError('Public intake state changed independently')
             release.verify_http(paused)
@@ -123,7 +143,11 @@ def run(env):
                 synthetic_only=True,internal_mail_attempts=2,external_prospect_messages_sent=False,temporary_files_removed=True)
         finally:
             cleanup(sftp,public,private)
-    result=route.connection.main(operation)
+            print(json.dumps({'temporary_buyer_files_removed':True}),flush=True)
+    try:result=route.connection.main(operation)
+    except Exception as error:
+        print(json.dumps({'failed_stage':stage,'failure_type':type(error).__name__}),flush=True)
+        raise
     with open(env['FOODS_HOSTED_RECEIPT_PATH'],'x',opener=lambda p,f:os.open(p,f,0o600)) as f:json.dump(result,f)
     print(json.dumps(result))
 

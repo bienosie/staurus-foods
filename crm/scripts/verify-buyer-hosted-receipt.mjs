@@ -21,6 +21,11 @@ try{
  const rows=(await db.query("select id,request_id,status,version,payload,enquiry_id from public.sf_buyer_applications where payload->>'company'=$1",[company])).rows;
  if(before){
   stage='baseline';assert.equal(rows.length,0,'Existing fixture needs reconciliation');
+  if(env.FOODS_PRIOR_BUYER_RUN){
+   assert.match(env.FOODS_PRIOR_BUYER_RUN,/^\d+$/);
+   const previous=(await db.query("select id,request_id,status from public.sf_buyer_applications where payload->>'company'=$1",['TEST ONLY - Foods buyer-receipt-'+env.FOODS_PRIOR_BUYER_RUN+'-1'])).rows;
+   console.log(JSON.stringify({previous_run:env.FOODS_PRIOR_BUYER_RUN,previous_synthetic_receipts:previous}));assert.equal(previous.length,0,'Reconcile previous receipt before another attempt');
+  }
   await writeFile(env.FOODS_HOSTED_RECEIPT_PATH+'.baseline',JSON.stringify({project,source_commit:env.GITHUB_SHA,run_id:env.GITHUB_RUN_ID,counts}),{flag:'wx',mode:0o600});
   await db.query('commit');console.log(JSON.stringify({baseline_read_only:true,owner_admin_active:true,prior_fixture_absent:true}));
  }else{
