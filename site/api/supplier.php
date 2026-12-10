@@ -9,7 +9,32 @@ function sf_supplier_reply(int $status, string $message, ?string $reference=null
     echo json_encode(['success'=>$status===200,'message'=>$message,'reference'=>$reference]);
     exit;
 }
+function sf_supplier_private_config(): bool {
+    // Fixed sibling of the web root. No request-supplied path and no executable secrets file.
+    $parent=dirname(__DIR__,2).'/private-auth';
+    $dir=$parent.'/foods-supplier-live';
+    if (!file_exists($dir) && !is_link($dir)) return true; // Existing environment-only installations/tests.
+    $file=$dir.'/config.json'; $rate=$dir.'/rate';
+    foreach ([$parent,$dir,$rate] as $path)
+        if (is_link($path) || !is_dir($path)) return false;
+    if (is_link($file) || !is_file($file) || !is_readable($file)) return false;
+    if ((fileperms($dir)&0777)!==0700 || (fileperms($rate)&0777)!==0700 || (fileperms($file)&0777)!==0600) return false;
+    $raw=file_get_contents($file,false,null,0,4097);
+    if ($raw===false || strlen($raw)>4096) return false;
+    $config=json_decode($raw,true);
+    $keys=['schema_version','enabled','project_ref','server_key'];
+    if (!is_array($config) || array_diff(array_keys($config),$keys) || array_diff($keys,array_keys($config))
+        || $config['schema_version']!==1 || !is_bool($config['enabled'])
+        || $config['project_ref']!=='fpseihhfrkhpbmpahqgm' || !is_string($config['server_key'])
+        || !preg_match('/^sb_secret_[A-Za-z0-9_-]{20,200}$/D',$config['server_key'])) return false;
+    putenv('SF_SUPPLIER_INTAKE_ENABLED='.($config['enabled']?'true':'false'));
+    putenv('SF_CRM_URL=https://fpseihhfrkhpbmpahqgm.supabase.co');
+    putenv('SF_CRM_SECRET_KEY='.$config['server_key']);
+    putenv('SF_SUPPLIER_RATE_DIR='.$rate);
+    return true;
+}
 if (($_SERVER['REQUEST_METHOD'] ?? '')!=='POST') { header('Allow: POST'); sf_supplier_reply(405,'Please use the supplier application form.'); }
+if (!sf_supplier_private_config()) sf_supplier_reply(503,'Registration is temporarily unavailable.');
 if (getenv('SF_SUPPLIER_INTAKE_ENABLED')!=='true') sf_supplier_reply(503,'Supplier registration is not open yet. Please contact info@staurusfoods.com.');
 if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0)>12000) sf_supplier_reply(413,'Application is too large.');
 if (($_SERVER['CONTENT_TYPE'] ?? '')!=='application/x-www-form-urlencoded') sf_supplier_reply(415,'Unsupported submission type.');

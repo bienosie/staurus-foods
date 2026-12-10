@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 HANDLER=Path(__file__).resolve().parents[1]/'site/api/supplier.php'
 @unittest.skipUnless(shutil.which('php'),'PHP CLI required; executed in CI')
 class SupplierRuntime(unittest.TestCase):
@@ -55,3 +56,28 @@ function curl_getinfo($c,$v){return (int)getenv('SF_TEST_RESPONSE');}function cu
         for status in [0,500,409]:
             code,body=self.invoke(response=status);self.assertEqual(code,409 if status==409 else 503);self.assertFalse(body['success']);self.assertEqual(body['reference'],'00000000-0000-4000-8000-000000000001')
         self.assertEqual(self.invoke(response=400)[0],400)
+    def test_private_configuration_disabled_enabled_and_invalid_states(self):
+        api=self.root/'web/api';api.mkdir()
+        copied=api/'supplier.php';copied.write_bytes(HANDLER.read_bytes())
+        parent=self.root/'private-auth';parent.mkdir()
+        private=parent/'foods-supplier-live';private.mkdir(mode=0o700)
+        rate=private/'rate';rate.mkdir(mode=0o700)
+        config=private/'config.json'
+        valid=dict(schema_version=1,enabled=False,project_ref='fpseihhfrkhpbmpahqgm',server_key='sb_secret_'+'s'*25)
+        def write(data):config.write_text(json.dumps(data));config.chmod(0o600)
+        with patch(__name__+'.HANDLER',copied):
+            write(valid)
+            # The private off switch overrides even a true environment flag.
+            self.assertEqual(self.invoke()[0],503)
+            self.assertFalse((self.root/'capture.json').exists())
+            for change in [{'enabled':'true'},{'project_ref':'other'},{'server_key':'sb_publishable_wrong'},{'unexpected':True}]:
+                write({**valid,**change});self.assertEqual(self.invoke()[0],503)
+            write({**valid,'enabled':True});config.chmod(0o644)
+            self.assertEqual(self.invoke()[0],503)
+            config.chmod(0o600);rate.chmod(0o755)
+            self.assertEqual(self.invoke()[0],503)
+            rate.chmod(0o700)
+            self.assertEqual(self.invoke(enabled='false')[0],200)
+            self.assertTrue((rate/'supplier-rate.json').exists())
+            moved=private/'moved.json';config.rename(moved);config.symlink_to(moved)
+            self.assertEqual(self.invoke()[0],503)
