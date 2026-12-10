@@ -7,3 +7,9 @@ The prepared protected download selects only the already stored archive from com
 The owner downloads the encrypted file and existing `Test-Foods-Recovery.ps1`, verifies the checksums, decrypts locally with Kleopatra, and runs the script against the decrypted `.dump`. The private key and passphrase never leave the owner's PC. No public workflow artifact contains the archive. The script checksum remains `11247a2a30c127afd935daab2c514ec4d6605bbdd03e10f6e0efc5d2ddd228a5`.
 
 Only mark archive restoration passed after the owner provides the actual PASS summary/report. A successful isolated restoration does not verify replacement Supabase Auth, global credentials, Storage files, service settings or comparison against the current source database. Payment processing remains manual and public registration remains disabled.
+
+## Hosted result
+
+[Download commissioning 48508664411](https://github.com/bienosie/staurus-foods/actions/runs/48508664411) passed after [full CI 48508664439](https://github.com/bienosie/staurus-foods/actions/runs/48508664439). Anonymous access was denied and the actual authenticated ciphertext download matched the pinned checksum and size. The script download matched its known checksum. The [private download page](https://preview.staurusfoods.com/recovery-download-48508664411/) expires for archive access on 11 December at 08:52:29 GMT. Existing preview username: `staurus-preview`; use the existing password, not the database or Buyer desk password.
+
+The browser page was opened for the owner but requires preview sign-in. No decryption or restore completion is claimed. See [the evidence receipt](evidence/current-recovery-download-2026-12-10.json).

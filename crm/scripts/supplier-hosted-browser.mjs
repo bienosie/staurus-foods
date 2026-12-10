@@ -11,16 +11,8 @@ assert.match(body.company,/^TEST ONLY - Foods hosted relay supplier-receipt-\d+-
 let browser,stage="launch";
 const statuses=[],observedResponses=[];
 try {
-  browser=await chromium.launch({executablePath:process.env.CHROME_BIN,args:['--disable-http2']});
+  browser=await chromium.launch({executablePath:process.env.CHROME_BIN});
   const context=await browser.newContext({httpCredentials:{username,password,origin:'https://staurusfoods.com'},viewport:{width:390,height:844}});
-  // This host's challenge response did not authenticate headless Chromium.
-  // Supply only the temporary Basic header on this exact test path. Form body,
-  // Origin, TLS and server responses remain untouched. Other destinations are denied.
-  const basic='Basic '+Buffer.from(username+':'+password).toString('base64');
-  await context.route('**/*',async route=>{
-    if(!route.request().url().startsWith(base))return route.abort();
-    await route.continue({headers:{...route.request().headers(),authorization:basic}});
-  });
   const page=await context.newPage(),errors=[],posts=[];
   page.on('response',response=>{if(response.url().startsWith(base)){statuses.push({file:new URL(response.url()).pathname.split('/').pop(),status:response.status()});observedResponses.push(response);}});
   page.on('pageerror',()=>errors.push('page-error'));
@@ -73,7 +65,7 @@ try {
   console.log(JSON.stringify({request_id:result.reference,actual_hosted_browser_form:true,real_production_origin:true,
     browser_generated_reference:true,missing_contact_and_permission_blocked:true,phone_only:true,source_preserved:true,
     success_message_and_form_hidden:true,pending_reference_cleared:true,mobile_width:390,desktop_width:1440,
-    horizontal_overflow:false,response_mocking:false,http2_disabled_for_host_diagnostic:true,temporary_basic_header:true,tls_bypass:false,page_errors:0}));
+    horizontal_overflow:false,response_mocking:false,standard_browser_basic_auth:true,tls_bypass:false,page_errors:0}));
 } catch(error) {
   const authentication=[];
   for(const response of observedResponses){

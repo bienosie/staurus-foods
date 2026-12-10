@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-10",
+  "source_commit": "5d58225491d91622c13da496ba2715905f0d701e",
+  "source_ci_run": 48508664439,
+  "source_ci_result": "success",
+  "download_run": 48508664411,
+  "download_result": "success",
+  "url": "https://preview.staurusfoods.com/recovery-download-48508664411/",
+  "expires_at_utc": "2026-12-11T08:52:29Z",
+  "source_backup_run": 48505637508,
+  "encrypted_bytes": 527122,
+  "sha256": "401a757a9df424353ff9ba8c226e5802a66b99cbc1bdbd0c08331196b6a7787f",
+  "anonymous_denied": true,
+  "authenticated_download_checksum_verified": true,
+  "original_archive_unchanged": true,
+  "recovery_script_sha256": "11247a2a30c127afd935daab2c514ec4d6605bbdd03e10f6e0efc5d2ddd228a5",
+  "plaintext_or_private_key_uploaded": false,
+  "incremental_service_cost_usd": 0,
+  "restore_verified": false,
+  "owner_browser": "Page opened but requires existing preview HTTP Basic sign-in",
+  "owner_next_step": "Download, checksum-check, decrypt locally with Kleopatra and run the existing recovery script against the decrypted dump.",
+  "cleanup_after_download": "Remove only /home/staurusfoods.com/preview-site/recovery-download-48508664411 and its five prepared files after owner confirmation. Preserve the private backup."
+}
