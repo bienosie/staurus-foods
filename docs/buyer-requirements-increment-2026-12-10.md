@@ -14,7 +14,13 @@ The staging workflow checks the exact source in CI, takes a fresh owner-key-encr
 
 ## Evidence status
 
-Local validation: 53 Node/PGlite/DOM tests passed, including four requirement database tests and the browser-DOM save/clear journey. The remaining local Python tests passed except the existing GPG test setup, which cannot start its agent in this environment; the complete encryption/restore suite must pass on CI before commissioning. Real Chromium mobile/desktop, PostgreSQL/PostgREST concurrency, disposable 20-table restoration and hosted commissioning results will be recorded after the run completes.
+Deployed source: `dde70e8fa47685188254b46e7c7b6f5c42cbad16`. [Open the protected Trading desk](https://preview.staurusfoods.com/crm-dde70e8fa47685188254b46e7c7b6f5c42cbad16/).
+
+[Full CRM CI 48492690696](https://github.com/bienosie/staurus-foods/actions/runs/48492690696) passed: 53 Node/PGlite/DOM tests, 42 CRM Python tests, 31 site/transport Python tests, nine real PostgreSQL/PostgREST tests, mobile/desktop Chromium journeys, and exact disposable encrypted restoration across 20 tables. [Recovery package CI 48492690674](https://github.com/bienosie/staurus-foods/actions/runs/48492690674) also passed historical/current synthetic restores and Windows parser/mock checks. The local GPG agent limitation was resolved by running the complete suite on CI, not by skipping encryption checks.
+
+[Hosted commissioning 48492690812](https://github.com/bienosie/staurus-foods/actions/runs/48492690812) passed after a fresh 505,493-byte encrypted backup with remote checksum verification. The pinned migration was applied; original enquiries, audit history, atomic requirement/follow-up saves, stale-write denial and viewer/disabled controls passed. Synthetic changes rolled back. Admin access and operational record counts were preserved. All 16 protected manifest files passed exact HTTP checks, with anonymous denial and security headers. This is separate from the owner Auth-session walkthrough, which is awaiting preview sign-in.
+
+The daily health check and encrypted backup also passed on 10 December at zero incremental service cost. [Machine-readable evidence](evidence/buyer-requirements-staging-2026-12-10.json) records the runs, checksums and limits.
 
 The owner reported a successful local restore of the historical 9 December buyer archive. [Recovery evidence](evidence/owner-archive-restore-2026-12-10.json) preserves that scope. It does not cover the supplier/application/requirement tables added later.
 

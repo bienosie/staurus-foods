@@ -87,8 +87,8 @@ jobs:
           SF_CRM_PUBLISHABLE_KEY: sb_publishable_88jdiBAo13pn4rigd6QyOw_LdYze293
           SF_CRM_AUTH_FILE: /home/sites/10b/f/ffe8ba666a/private-auth/.htpasswd.txt
         run: |
-          git merge-base --is-ancestor b0a030e83aabf5d690d1b19d827ed53cfcee9fc6 HEAD
-          git worktree add --detach "$RUNNER_TEMP/crm-staging-source" b0a030e83aabf5d690d1b19d827ed53cfcee9fc6
+          git merge-base --is-ancestor dde70e8fa47685188254b46e7c7b6f5c42cbad16 HEAD
+          git worktree add --detach "$RUNNER_TEMP/crm-staging-source" dde70e8fa47685188254b46e7c7b6f5c42cbad16
           cd "$RUNNER_TEMP/crm-staging-source"
           node crm/scripts/build-staging.mjs
       - name: Verify protected HTTP files without buyer writes
@@ -96,7 +96,7 @@ jobs:
           PREVIEW_HTTP_USER: ${{ secrets.PREVIEW_HTTP_USER || 'staurus-preview' }}
           PREVIEW_HTTP_PASSWORD: ${{ secrets.PREVIEW_HTTP_PASSWORD }}
         run: |
-          python crm/scripts/verify-staging-http.py --bundle "$RUNNER_TEMP/crm-staging-source/dist/crm-staging-b0a030e83aabf5d690d1b19d827ed53cfcee9fc6" > crm-http-verification.json
+          python crm/scripts/verify-staging-http.py --bundle "$RUNNER_TEMP/crm-staging-source/dist/crm-staging-dde70e8fa47685188254b46e7c7b6f5c42cbad16" > crm-http-verification.json
           cat crm-http-verification.json
       - uses: actions/upload-artifact@v4
         with:
