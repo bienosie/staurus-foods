@@ -1,7 +1,6 @@
 name: Test one private Foods hosted supplier receipt
 # Activation requires an explicit owner-approved commit after the private key is saved.
 on:
-  workflow_dispatch:
   push:
     branches: ['feature/phase-2-buyer-crm']
     paths: ['.github/workflows/foods-supplier-receipt.yml']
@@ -40,7 +39,6 @@ jobs:
     env:
       FOODS_REPOSITORY_PUBLIC: ${{ !github.event.repository.private }}
       FOODS_HOSTED_RELAY_APPROVED: 'true'
-      FOODS_HOSTED_RECEIPT_PATH: ${{ runner.temp }}/foods-hosted-receipt.json
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,6 +57,8 @@ jobs:
           set -euo pipefail
           ssh-keyscan -T 15 -p 22 -t rsa ssh.gb.stackcp.com > "$RUNNER_TEMP/foods-host-key"
           test "$(ssh-keygen -lf "$RUNNER_TEMP/foods-host-key" -E sha256 | awk '{print $2}')" = 'SHA256:KlbVjzb5BI2vyBtX3kK0ZDSCdHAQLWZpIC15HD+26xU'
+      - name: Set the private runner receipt path
+        run: echo "FOODS_HOSTED_RECEIPT_PATH=$RUNNER_TEMP/foods-hosted-receipt.json" >> "$GITHUB_ENV"
       - name: Read baseline without changing the database
         env:
           FOODS_BACKUP_DATABASE_PASSWORD: ${{ secrets.FOODS_BACKUP_DATABASE_PASSWORD }}
