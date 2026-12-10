@@ -152,3 +152,7 @@ The short supplier form and staff application queue are now implemented in prote
 ## Buyer requirements checkpoint, 10 December 2026
 
 The next private increment records structured demand, explicit unknowns, mandatory requirements versus preferences, dated source references and versioned follow-ups. See [implementation and evidence status](buyer-requirements-increment-2026-12-10.md). Payment processing remains manual. Original intake and buyer verification are not replaced or automatically approved.
+
+## Supplier release checkpoint, 10 December 2026
+
+The paused five-file supplier release is deployed at `https://staurusfoods.com/supply.html`. Hosted private configuration, exact public bytes, disabled POST behaviour and rollback to the original absent-file state passed. The normal browser confirmed the opening-soon page. The operational pause control also passed on the already paused configuration; a live enabled-to-paused transition has not been exercised. The opening control passed isolated tests and remains unexecuted pending the final public-intake decision. Stephen owns review and confirmed a manual three-month necessity review of closed/inactive records, with no automatic deletion. [Release and control evidence](supplier-intake-operations-2026-12-10.md) records the limits. Buyer website-to-CRM capture remains separately disabled; no buyer acquisition release is implied.
