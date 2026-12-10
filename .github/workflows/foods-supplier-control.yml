@@ -1,4 +1,5 @@
 name: Control Foods supplier registration
+# Stephen explicitly approved opening genuine supplier registration on 10 December 2026.
 on:
   push:
     branches: ['feature/phase-2-buyer-crm']
