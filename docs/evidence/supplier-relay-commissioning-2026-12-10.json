@@ -1,0 +1,67 @@
+{
+  "checked_on": "2026-12-10",
+  "source_commit": "d1fe6123945ea00d745c0fa6b0e23219a9e31b71",
+  "ci": {
+    "run_id": 48498145337,
+    "result": "success",
+    "node_tests": 53,
+    "crm_python_tests": 42,
+    "site_transport_python_tests": 31,
+    "postgres_http_tests": 9,
+    "chromium": "passed",
+    "encrypted_round_trip": "passed",
+    "restored_tables": 20,
+    "exact_data_and_controls": true,
+    "jobs": {
+      "postgres": 148985468255,
+      "isolated": 148985468260,
+      "browser": 148985468397,
+      "protected_http": 148985467928
+    }
+  },
+  "relay": {
+    "scope": "disposable PHP/cURL/TLS/PostgREST/PostgreSQL integration",
+    "passed": true,
+    "production_handler_unchanged": true,
+    "real_tls_verification": true,
+    "untrusted_certificate_rejected": true,
+    "phone_only_and_source_preserved": true,
+    "exact_retry_and_changed_replay": true,
+    "lost_reply_reconciled_once": true,
+    "private_rate_limit": true,
+    "staff_queue_readback": true,
+    "viewer_write_denied": true,
+    "review_and_unqualified_conversion": true,
+    "history_versions": 3,
+    "managed_project_used": false,
+    "hosting_tested": false
+  },
+  "hosting": {
+    "run_id": 48498145467,
+    "job_id": 148985867030,
+    "php_version": "8.3.37",
+    "curl_available": true,
+    "verified_tls_request_completed": true,
+    "anonymous_supplier_access_denied": true,
+    "supplier_rows_requested": 0,
+    "preview_intake_enabled": false,
+    "preview_foods_url_configured": false,
+    "preview_server_key_present": false,
+    "preview_private_rate_directory_ready": false,
+    "scope": "protected-preview runtime only; production configuration not inferred",
+    "source_commit": "d1fe6123945ea00d745c0fa6b0e23219a9e31b71",
+    "application_writes": false,
+    "mail_sent": false,
+    "secret_values_returned": false,
+    "public_intake_changed": false,
+    "transient_probe_removed": true
+  },
+  "not_completed": [
+    "Managed Supabase secret-key gateway and hosted supplier receipt",
+    "Private server configuration",
+    "Current managed archive restore",
+    "Final public intake release"
+  ],
+  "payments": "manual",
+  "new_paid_services": false
+}

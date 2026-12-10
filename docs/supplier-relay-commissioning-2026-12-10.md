@@ -18,4 +18,6 @@ After the private server configuration is available, verify an actual current-sc
 
 ## Evidence
 
-Implementation prepared on 10 December. Execution results will be recorded in a separate evidence receipt after CI and the hosting probe finish. The prior owner-session buyer walkthrough is recorded separately; it does not prove supplier relay receipt or supplier conversion in the owner session.
+Source `d1fe6123945ea00d745c0fa6b0e23219a9e31b71` passed full CRM CI [48498145337](https://github.com/bienosie/staurus-foods/actions/runs/48498145337): 53 Node tests, 42 CRM Python tests, 31 site/transport Python tests, nine real PostgREST contracts, Chromium, the new actual-component relay test, and an encrypted restore of all 20 disposable tables with exact data/access controls. The restore assertion now identifies its original supplier fixture explicitly rather than relying on unspecified row ordering.
+
+Protected hosting readiness [48498145467](https://github.com/bienosie/staurus-foods/actions/runs/48498145467) passed: PHP 8.3.37, cURL, verified outbound TLS and anonymous supplier access denial. Preview URL/key/rate-directory configuration were absent and intake remained off. The transient probe was removed. No applications or mail were sent and no public intake setting changed. The aggregate receipt is `docs/evidence/supplier-relay-commissioning-2026-12-10.json`. The prior owner-session buyer walkthrough is recorded separately; it does not prove supplier relay receipt or supplier conversion in the owner session.
