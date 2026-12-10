@@ -36,5 +36,17 @@
     "source_comparison_verified": false,
     "storage_files_verified": false
   },
-  "cleanup_status": "Prepared, not yet executed; remove only matching temporary download files, retain and recheck original private ciphertext."
+  "cleanup_status": "Completed: temporary download removed, original private encrypted archive retained and checksum reverified.",
+  "cleanup_result": {
+    "source_commit": "73ab6e8fbc42ea969ccad0d9bfa6e283917dd678",
+    "source_ci_run": 48530112914,
+    "source_ci_result": "success",
+    "cleanup_run": 48530113118,
+    "cleanup_result": "success",
+    "temporary_download_removed": true,
+    "already_absent": false,
+    "original_archive_checksum_verified_after_cleanup": true,
+    "encrypted_archive_retained": true,
+    "incremental_service_cost_usd": 0
+  }
 }

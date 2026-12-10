@@ -59,7 +59,7 @@
   "genuine_prospect_created": false,
   "mail_sent": false,
   "payments_automated": false,
-  "next_step": "Owner completes any Security Verification in the same normal Edge browser, then existing preview sign-in. Recheck browser access before any bounded form run. The latest archive also needs owner-local decryption and restoration.",
+  "next_step": "Complete a normal-browser supplier submission after hosting Security Verification and origin sign-in. Current archive isolated restore has now been reported PASS by the owner; see current-recovery-download-2026-12-10.json.",
   "read_only_diagnosis": {
     "source_commit": "9e3dbb4959a89d37048ad2a2b55ff332baa70779",
     "ci_run": 48527153825,

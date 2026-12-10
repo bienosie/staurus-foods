@@ -32,7 +32,7 @@ The table is updated with the 10 December protected hosted receipt and owner-ses
 
 Evidence: [commissioning history](phase-2-recovery-access-2026-12-08.md), [hosted backup receipt](recovery/hosted-backup-2026-12-09.json), [current implementation and limits](../crm/README.md), [draft PR #2](https://github.com/bienosie/staurus-foods/pull/2).
 
-The owner completed the isolated historical archive rehearsal on 10 December and supplied the PASS output. See [the evidence](evidence/owner-archive-restore-2026-12-10.json). This closes the local restore check for that archive only. It does not cover the later supplier/application schema or activate live intake.
+The owner completed the isolated historical archive rehearsal on 10 December and supplied the PASS output. See [the evidence](evidence/owner-archive-restore-2026-12-10.json). That earlier result covered the historical archive only. The owner has since also supplied a PASS for the current 10 December archive; see [the current recovery result](current-archive-recovery-2026-12-10.md). Neither result activates live intake or verifies replacement managed services.
 
 ## Build order and acceptance criteria
 
@@ -86,7 +86,7 @@ Pass when an accepted quote with no cleared funds cannot be treated as purchase-
 
 Rehearse the complete process with labelled synthetic records before importing verified real records. Suggested pilot shape, not a claim of existing prospects: one commodity (hibiscus), ten supplier scenarios and five buyer-demand scenarios, covering the failures below. Do not measure success by the size of the contact list.
 
-After scenario acceptance, complete the deferred actual restore and remaining hosted, privacy, intake, failure-monitoring and rollback checks. Record owner/alternate, backup retention/frequency and reconciliation responsibilities. Remove or explicitly exclude synthetic fixtures. Then review an initial small live pilot before expanding commodities, channels, automation or volume.
+After scenario acceptance, retain the current archive restore evidence and complete the remaining hosted, privacy, intake, failure-monitoring and rollback checks. Record owner/alternate, backup retention/frequency and reconciliation responsibilities. Remove or explicitly exclude synthetic fixtures. Then review an initial small live pilot before expanding commodities, channels, automation or volume.
 
 ## Stress-test matrix
 
@@ -133,7 +133,7 @@ During the first pilot establish real baselines before inventing performance tar
 
 Complete supplier acquisition release readiness using the implemented desk and queue: finish an actual hosted browser form submission, confirm permanent private server configuration and handling arrangements, and retain the owner-reported current archive restore evidence. Public intake remains closed until that release is reviewed. Then onboard a small set of genuine suppliers and buyers, checking contactability, company identity, lot evidence and written demand by hand. Use source and next action from the first record. Payment arrangements remain manual; automated matching, campaigns and transactions do not follow automatically from a technical test.
 
-The 10 December hosted receipt and owner review/conversion are recorded in [the setup/result report](hosted-supplier-receipt-setup-2026-12-10.md) and [evidence receipt](evidence/hosted-supplier-receipt-2026-12-10.json). The sole synthetic supplier is explicitly labelled TEST ONLY, Rejected, has zero offers/evidence, and must be excluded from genuine-prospect counts. The hosted browser follow-up is blocked by the hosting Security Verification layer before origin HTTP authentication and form entry; existing preview credentials were independently confirmed valid; see [its evidence](evidence/hosted-supplier-browser-2026-12-10.json). A [protected current-archive recovery download](current-archive-recovery-2026-12-10.md) was used for owner-local decryption and testing. Its temporary page is being retired after the reported PASS. The owner has now reported PASS for the current archive local restore; the hosted browser-form gate remains unpassed.
+The 10 December hosted receipt and owner review/conversion are recorded in [the setup/result report](hosted-supplier-receipt-setup-2026-12-10.md) and [evidence receipt](evidence/hosted-supplier-receipt-2026-12-10.json). The sole synthetic supplier is explicitly labelled TEST ONLY, Rejected, has zero offers/evidence, and must be excluded from genuine-prospect counts. The hosted browser follow-up is blocked by the hosting Security Verification layer before origin HTTP authentication and form entry; existing preview credentials were independently confirmed valid; see [its evidence](evidence/hosted-supplier-browser-2026-12-10.json). A [protected current-archive recovery download](current-archive-recovery-2026-12-10.md) was used for owner-local decryption and testing. Its temporary page has been removed after the reported PASS, with the original private encrypted archive retained and checksum-verified. The owner has now reported PASS for the current archive local restore; the hosted browser-form gate remains unpassed.
 
 This plan defines the expanded product scope; it does not mark any unimplemented module complete or authorise paid campaigns, bulk messages, new paid infrastructure or live deployment by itself.
 
