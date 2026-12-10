@@ -180,6 +180,7 @@ def run(env):
             browser_result={}
             if browser_form:
                 assert request('supply.html')[0]==200, 'Authenticated form must load'
+                assert request('supply.html?'+urllib.parse.urlencode({'utm_source':body['utm_source'],'utm_campaign':body['utm_campaign']}))[0]==200, 'Attributed form must load'
                 assert request('supplier-registration.js')[0]==200, 'Authenticated module must load'
                 # Only temporary HTTP Basic credentials reach Chromium; no DB, API or SFTP key.
                 clean={k:env[k] for k in ['PATH','HOME','LANG','CHROME_BIN'] if k in env}
