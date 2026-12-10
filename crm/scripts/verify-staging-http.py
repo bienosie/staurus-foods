@@ -14,6 +14,7 @@ FILES = {'index.html', 'app.js', 'api.js', 'styles.css', 'config.js', 'robots.tx
 RECOVERY_FILES = {'recovery.html', 'recovery.js'}
 SUPPLIER_FILES = {'suppliers.js'}
 REQUIREMENT_FILES = {'requirements.js'}
+BUYER_APPLICATION_FILES = {'buyer-applications.js'}
 APPLICATION_FILES = {'applications.js', 'supply.html', 'supplier-privacy.html', 'supplier-registration.js', 'supplier-registration.css'}
 
 
@@ -27,7 +28,7 @@ def read_bundle(bundle):
     sha = manifest.get('source_sha', '')
     if manifest.get('mode') != 'crm-staging' or not re.fullmatch('[a-f0-9]{40}', sha):
         raise ValueError('Invalid staging manifest')
-    if set(manifest.get('files', {})) not in (FILES, FILES | RECOVERY_FILES, FILES | RECOVERY_FILES | SUPPLIER_FILES, FILES | RECOVERY_FILES | SUPPLIER_FILES | APPLICATION_FILES, FILES | RECOVERY_FILES | SUPPLIER_FILES | APPLICATION_FILES | REQUIREMENT_FILES):
+    if set(manifest.get('files', {})) not in (FILES, FILES | RECOVERY_FILES, FILES | RECOVERY_FILES | SUPPLIER_FILES, FILES | RECOVERY_FILES | SUPPLIER_FILES | APPLICATION_FILES, FILES | RECOVERY_FILES | SUPPLIER_FILES | APPLICATION_FILES | REQUIREMENT_FILES, FILES | RECOVERY_FILES | SUPPLIER_FILES | APPLICATION_FILES | REQUIREMENT_FILES | BUYER_APPLICATION_FILES):
         raise ValueError('Unexpected staging files')
     for name, checksum in manifest['files'].items():
         if hashlib.sha256((bundle / name).read_bytes()).hexdigest() != checksum:

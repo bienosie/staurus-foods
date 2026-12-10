@@ -35,6 +35,7 @@ test("staging builder excludes fixtures and credentials, pins CSP and mandates H
     "api.js",
     "app.js",
     "applications.js",
+    "buyer-applications.js",
     "config.js",
     "index.html",
     "recovery.html",

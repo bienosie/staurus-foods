@@ -1,5 +1,6 @@
 import { mountRequirements } from "./requirements.js";
 import { Api, validateConfig } from "./api.js";
+import { mountBuyerApplications } from "./buyer-applications.js";
 import { mountApplications } from "./applications.js";
 import { mountSupplierDesk } from "./suppliers.js";
 const $ = (id) => document.getElementById(id);
@@ -76,6 +77,7 @@ function permissions() {
     .querySelectorAll("[data-editor]")
     .forEach((node) => (node.hidden = !editor()));
   applications.permissions();
+  buyerApplications.permissions();
   requirements.permissions();
 }
 async function refreshAccess() {
@@ -95,6 +97,7 @@ async function refreshAccess() {
 function reset() {
   suppliers.reset();
   applications.reset();
+  buyerApplications.reset();
   requirements.reset();
   sessionGeneration++;
   detailGeneration++;
@@ -151,6 +154,7 @@ async function run(button, task) {
 }
 const suppliers = mountSupplierDesk({ api, run, refreshAccess, editor, notify });
 const applications = mountApplications({ api, run, refreshAccess, editor, notify });
+const buyerApplications = mountBuyerApplications({api,run,refreshAccess,editor,notify});
 const requirements = mountRequirements({api, run, refreshAccess, editor, notify, reloadEnquiry: async id => {
   await load(); const row=rows.find(r=>r.id===id); if(row) await open(row);
 }});

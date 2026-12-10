@@ -312,13 +312,13 @@ export function mountApplications({ api, run, refreshAccess, editor, notify }) {
       root.hidden = false;
       $("buyer-pane").hidden = true;
       $("supplier-pane").hidden = true;
-      for (const id of ["show-buyers", "show-suppliers"])
+      for (const id of ["show-buyers", "show-suppliers", "show-buyer-applications"])
         $(id).setAttribute("aria-pressed", "false");
       $("show-applications").setAttribute("aria-pressed", "true");
       await load();
     }),
   );
-  for (const id of ["show-buyers", "show-suppliers"])
+  for (const id of ["show-buyers", "show-suppliers", "show-buyer-applications"])
     $(id).addEventListener("click", () => {
       generation++;
       clearDetail();

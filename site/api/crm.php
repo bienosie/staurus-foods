@@ -20,11 +20,12 @@ function sf_crm_submit(array $values, array $post): array {
     }
     $payload = $values;
     $payload['privacy_confirmation'] = 'Accepted';
-    $payload['source'] = 'website';
+    $payload['source'] = 'buyer-website';
+    $payload['privacy_version'] = '2026-12-10';
     $payload['utm'] = (object)$utm;
     $body = json_encode(['p_request_id'=>$requestId, 'p_payload'=>$payload]);
     if ($body === false) return ['state'=>'invalid'];
-    $ch = curl_init($url . '/rest/v1/rpc/sf_create_enquiry');
+    $ch = curl_init($url . '/rest/v1/rpc/sf_submit_buyer_application');
     $headers = ['Content-Type: application/json', 'apikey: ' . $secret];
     // Legacy service_role JWTs require Authorization; new secret API keys do not.
     if (!str_starts_with($secret, 'sb_secret_')) $headers[] = 'Authorization: Bearer ' . $secret;
@@ -36,11 +37,10 @@ function sf_crm_submit(array $values, array $post): array {
     $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     curl_close($ch);
     $id = is_string($response) ? json_decode($response, true) : null;
-    if ($status === 200 && is_string($id) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/D', $id)) {
-        return ['state'=>'recorded', 'reference'=>$requestId, 'enquiry_id'=>$id];
+    if ($status === 200 && $id === $requestId) {
+        return ['state'=>'recorded', 'reference'=>$requestId];
     }
-    if ($status === 400 && is_array($id) && ($id['code'] ?? '') === '22023'
-        && ($id['message'] ?? '') === 'Request ID already used for different details') {
+    if ($status === 409 && is_array($id) && ($id['code'] ?? '') === 'PT409') {
         return ['state'=>'conflict', 'reference'=>$requestId];
     }
     // Never log payloads, credentials, response bodies or buyer email addresses.

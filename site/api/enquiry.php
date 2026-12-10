@@ -67,6 +67,9 @@ $permittedProducts = ['Dried hibiscus flowers', 'Raw cashew nuts', 'Cocoa beans'
 if (!in_array($values['commodity'], $permittedProducts, true)) {
     reply(400, 'Please choose a valid commodity.');
 }
+if (getenv('SF_CRM_ENABLED') === 'true' && !in_array($values['type'], ['Product quotation','Sample request','Long-term sourcing discussion'], true)) {
+    reply(400, 'Please choose a valid enquiry type.');
+}
 
 // Best-effort abuse throttling without collecting inquiry details in web-accessible storage.
 // Requires private OS temporary directory with a writable filesystem.
@@ -104,11 +107,10 @@ if ($crm['state'] === 'conflict') {
 if ($crm['state'] === 'unconfirmed') {
     reply(503, 'Receipt is unconfirmed. Retry the same details, or contact info@staurusfoods.com quoting this reference before sending a new enquiry.', $crm['reference']);
 }
-$crmId = $crm['enquiry_id'] ?? null;
+$recorded = $crm['state'] === 'recorded';
 $reference = $crm['reference'] ?? null;
 $lines = ["New buyer enquiry received through staurusfoods.com", ""];
-if ($crmId !== null) $lines[] = 'CRM enquiry reference: ' . $crmId;
-if ($reference !== null) $lines[] = 'Submission reference: ' . $reference;
+if ($reference !== null) $lines[] = 'Buyer review queue submission reference: ' . $reference;
 foreach ($labels as $key=>$label) {
     $lines[] = $label . ': ' . $values[$key];
 }
@@ -120,11 +122,11 @@ $headers = ['From: Staurus Foods Website <info@staurusfoods.com>', 'Reply-To: ' 
 $accepted = @mail('info@staurusfoods.com', $subject, $message, implode("\r\n", $headers));
 if (!$accepted) {
     error_log('Staurus Foods enquiry transport rejected message');
-    if ($crmId !== null) {
+    if ($recorded) {
         reply(200, 'Thank you. Your enquiry has been recorded for review. We will respond by email.', $reference);
     }
     reply(503, 'We could not submit your enquiry. Please email info@staurusfoods.com directly.');
 }
-reply(200, $crmId !== null
+reply(200, $recorded
     ? 'Thank you. Your enquiry has been recorded for review. We will respond by email.'
     : 'Thank you. Your enquiry has been accepted for delivery. We will review it and respond by email.', $reference);

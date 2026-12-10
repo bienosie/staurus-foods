@@ -10,10 +10,11 @@ const fixture = await readFile(
 );
 const supplierFixture = await readFile(new URL('./supplier-fixtures.mjs', import.meta.url), 'utf8');
 const applicationFixture = await readFile(new URL("./application-fixtures.mjs", import.meta.url), "utf8");
+const buyerApplicationFixture = await readFile(new URL("./buyer-application-fixtures.mjs", import.meta.url), "utf8");
 const html = (await readFile(resolve(root, "index.html"), "utf8"))
   .replace(
     '<script src="config.js" defer></script>',
-    `<script type="module">${fixture}\n${supplierFixture}\n${applicationFixture}\ninstallFixture(window); installSupplierFixture(window); installApplicationFixture(window);</script>`,
+    `<script type="module">${fixture}\n${supplierFixture}\n${applicationFixture}\n${buyerApplicationFixture}\ninstallFixture(window); installSupplierFixture(window); installApplicationFixture(window); installBuyerApplicationFixture(window);</script>`,
   )
   .replace(
     "<main>",
@@ -38,7 +39,7 @@ createServer(async (req, res) => {
       res.end(await readFile(new URL("../../site" + path, import.meta.url)));
       return;
     }
-    if (!["/app.js", "/api.js", "/suppliers.js", "/applications.js", "/requirements.js", "/styles.css"].includes(path)) {
+    if (!["/app.js", "/api.js", "/suppliers.js", "/applications.js", "/buyer-applications.js", "/requirements.js", "/styles.css"].includes(path)) {
       res.writeHead(404);
       res.end();
       return;

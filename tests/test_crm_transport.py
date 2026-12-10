@@ -21,7 +21,7 @@ class CrmTransportChecks(unittest.TestCase):
             mail.chmod(0o700)
             values = dict(name='Synthetic contact', company='ISOLATED TEST ONLY',
                           email='fixture@example.invalid', destination='Test destination',
-                          commodity='Sesame seeds', quantity='1 test unit', type='Quotation',
+                          commodity='Sesame seeds', quantity='1 test unit', type='Product quotation',
                           requirements='Synthetic data only', privacy_confirmation='Accepted',
                           website='', submitted_at='1',
                           request_id='00000000-0000-4000-8000-000000000001', utm_source='test')
@@ -44,7 +44,7 @@ require HANDLER;
                                      '-d','sendmail_path='+('/bin/false' if mail_failure else str(mail)),str(harness)],
                 env={**os.environ, 'SF_CRM_ENABLED':'true' if enabled else 'false',
                      'SF_CRM_URL':'https://attacker.invalid' if bad_url else 'https://fpseihhfrkhpbmpahqgm.supabase.co',
-                     'SF_TEST_RESPONSE': json.dumps(response if response is not None else '00000000-0000-4000-8000-000000000099'),
+                     'SF_TEST_RESPONSE': json.dumps(response if response is not None else '00000000-0000-4000-8000-000000000001'),
                      'SF_CRM_SECRET_KEY':'sb_secret_fixture_only', 'SF_TEST_STATUS':str(crm_status),
                      'SF_TEST_REQUEST':str(tmp/'request.json'),'SF_TEST_MAIL':str(tmp/'mail.txt')},
                 capture_output=True,text=True,check=True)
@@ -64,9 +64,11 @@ require HANDLER;
         self.assertEqual(status,200)
         self.assertEqual(request['p_request_id'],'00000000-0000-4000-8000-000000000001')
         self.assertEqual(request['p_payload']['utm'],{'utm_source':'test'})
-        self.assertIn('CRM enquiry reference:',mail)
+        self.assertIn('Buyer review queue submission reference:',mail)
         self.assertEqual(body['reference'], request['p_request_id'])
-        self.assertIn('Submission reference: '+body['reference'],mail)
+        self.assertIn('submission reference: '+body['reference'],mail)
+        self.assertEqual(request['p_payload']['source'],'buyer-website')
+        self.assertEqual(request['p_payload']['privacy_version'],'2026-12-10')
 
     def test_crm_uncertain_result_never_falls_back_to_email(self):
         for code in [0, 200, 301, 400, 401, 403, 429, 500, 503]:
@@ -94,8 +96,8 @@ require HANDLER;
         self.assertEqual(mail,'')
 
     def test_changed_replay_is_conflict_and_never_emailed(self):
-        status, body, _, mail = self.invoke(crm_status=400, response={
-            'code':'22023','message':'Request ID already used for different details'})
+        status, body, _, mail = self.invoke(crm_status=409, response={
+            'code':'PT409','message':'Request already used for different details'})
         self.assertEqual(status,409)
         self.assertFalse(body['success'])
         self.assertEqual(mail,'')

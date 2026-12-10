@@ -27,6 +27,8 @@ The browser remains compatible with the live email-only acknowledgement. That co
 
 ## Remaining before public buyer capture
 
+The subsequent [buyer review queue increment](buyer-application-increment-2026-12-10.md) replaces the proposed public relay's legacy automatic organisation match with explicit staff reconciliation. Its migration and UI remain undeployed. The results above describe the earlier transport checkpoint, not a live buyer release.
+
 1. Resolve company identity deliberately. The legacy buyer RPC currently matches organisation name and country automatically, with country absent from this form. Public claims must not silently attach to an existing verified company or supplier. Add an unqualified review/reconciliation route before enabling capture.
 2. Prepare a separate private buyer enable/pause configuration and bounded private abuse storage. Preserve the enabled supplier configuration.
 3. Update the buyer privacy notice to describe the actual proposed database processing and review responsibility before activation.
