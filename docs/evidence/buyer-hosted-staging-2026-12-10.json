@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-10",
+  "source_commit": "5bbe63fa85056494440551ceb0d9e39f4bc88eed",
+  "ci_run": 48598675318,
+  "ci_conclusion": "success",
+  "commissioning_run": 48598675480,
+  "commissioning_conclusion": "success",
+  "jobs": {
+    "checked_source": 149338419171,
+    "database": 149339054137,
+    "protected_preview": 149340933762
+  },
+  "checks": {
+    "node_tests": 71,
+    "crm_python_tests": 74,
+    "site_php_tests": 42,
+    "migration_failure_rolls_back_entire_schema": true,
+    "repeated_commissioning_idempotent": true
+  },
+  "backup": {
+    "fresh_pre_migration_backup": true,
+    "remote_checksum_verified": true,
+    "sha256": "389c9d95c4298aa5704682eaab8a28878f8b4bc2c77e3e5839d33dca12ccd27d",
+    "encrypted_bytes": 528036,
+    "incremental_service_cost_usd": 0,
+    "restore_verified_this_run": false
+  },
+  "database": {
+    "project_ref": "fpseihhfrkhpbmpahqgm",
+    "migration": "20261210140000_buyer_applications",
+    "migration_sha256": "c1a39430aba23dd667b2be8813586e4fc696c4454d4cf2dead674ba6426d22fc",
+    "migration_applied": true,
+    "already_applied": false,
+    "rls_and_grants_verified": true,
+    "intake_creates_only_claim": true,
+    "exact_retry_and_changed_replay": true,
+    "explicit_review_and_conversion": true,
+    "original_claim_and_history_preserved": true,
+    "viewer_disabled_and_anonymous_denied": true,
+    "synthetic_rehearsal_rolled_back": true,
+    "owner_admin_preserved": true,
+    "transaction_operational_counts_unchanged": true,
+    "actual_auth_session_tested": false
+  },
+  "preview": {
+    "url": "https://preview.staurusfoods.com/crm-5bbe63fa85056494440551ceb0d9e39f4bc88eed/",
+    "anonymous_denied": true,
+    "authenticated_http_access": true,
+    "security_headers": true,
+    "exact_bytes": true,
+    "normal_browser_sign_in_screen": true,
+    "signed_in_buyer_walkthrough": false
+  },
+  "release_state": {
+    "buyer_configuration_disabled": true,
+    "supplier_configuration_unchanged": true,
+    "supplier_intake_enabled": true,
+    "public_files_changed": false,
+    "public_buyer_capture_enabled": false,
+    "payment_automation": false,
+    "new_paid_service": false
+  },
+  "remaining": [
+    "Final buyer notice and confirmed business/postal address and review arrangement",
+    "Paused public buyer deployment, normal-browser receipt and staff review, pause/rollback checks and activation"
+  ]
+}
