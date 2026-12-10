@@ -21,6 +21,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Allow: POST');
     reply(405, 'This endpoint accepts enquiry submissions only.');
 }
+require_once __DIR__.'/buyer-config.php';
+$buyerConfig=sf_buyer_config();
+if (in_array($buyerConfig['mode'],['paused','unavailable'],true)) {
+    reply(503, 'Buyer submissions are temporarily paused. If an earlier enquiry is unconfirmed, keep its reference and contact info@staurusfoods.com.');
+}
 if (isset($_SERVER['CONTENT_LENGTH']) && (int)$_SERVER['CONTENT_LENGTH'] > 12000) {
     reply(413, 'The enquiry is too large.');
 }
@@ -32,6 +37,7 @@ $allowed = ['https://staurusfoods.com', 'https://www.staurusfoods.com'];
 if ($origin !== '' && !in_array($origin, $allowed, true)) {
     reply(403, 'Please submit this form from the Staurus Foods website.');
 }
+if ($buyerConfig['mode']==='capture' && $origin==='') reply(403, 'Please submit this form from the Staurus Foods website.');
 // Reject non-scalar inputs before casting, logging or contacting either transport.
 foreach ($_POST as $value) {
     if (!is_string($value)) reply(400, 'Please submit a single value for each field.');
@@ -67,12 +73,13 @@ $permittedProducts = ['Dried hibiscus flowers', 'Raw cashew nuts', 'Cocoa beans'
 if (!in_array($values['commodity'], $permittedProducts, true)) {
     reply(400, 'Please choose a valid commodity.');
 }
-if (getenv('SF_CRM_ENABLED') === 'true' && !in_array($values['type'], ['Product quotation','Sample request','Long-term sourcing discussion'], true)) {
+if ($buyerConfig['mode'] === 'capture' && !in_array($values['type'], ['Product quotation','Sample request','Long-term sourcing discussion'], true)) {
     reply(400, 'Please choose a valid enquiry type.');
 }
 
 // Best-effort abuse throttling without collecting inquiry details in web-accessible storage.
 // Requires private OS temporary directory with a writable filesystem.
+if ($buyerConfig['mode']==='email_only') {
 $ip = (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
 $bucket = hash('sha256', $ip . '|staurus-foods-form-v1');
 $limitFile = sys_get_temp_dir() . '/sf-form-' . $bucket;
@@ -95,9 +102,13 @@ try {
 } finally {
     flock($fp, LOCK_UN); fclose($fp);
 }
+}
 $labels = ['name'=>'Name', 'company'=>'Company', 'email'=>'Email', 'destination'=>'Destination', 'commodity'=>'Commodity', 'quantity'=>'Quantity', 'type'=>'Enquiry type', 'requirements'=>'Requirements'];
 require_once __DIR__ . '/crm.php';
-$crm = sf_crm_submit($values, $_POST);
+$crm = sf_crm_submit($values, $_POST, $buyerConfig);
+if (in_array($crm['state'], ['limited','unavailable'], true)) {
+    reply($crm['state']==='limited'?429:503, 'Buyer submissions are temporarily unavailable. Keep your details and reference, and retry later or contact info@staurusfoods.com.', $crm['reference']??null);
+}
 if ($crm['state'] === 'invalid') {
     reply(400, 'Please reload the form and submit with JavaScript enabled, or email info@staurusfoods.com.');
 }

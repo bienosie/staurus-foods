@@ -37,7 +37,7 @@ async function startPhp(trusted,mailFailure=false){
   await stopPhp();
   const reserve=http.createServer(),port=await listen(reserve);await new Promise(resolve=>reserve.close(resolve));
   child=spawn('php',['-d',`curl.cainfo=${join(dir,trusted?'cert.pem':'untrusted.pem')}`,'-d',`sys_temp_dir=${dir}`,'-d',`sendmail_path=${mailFailure?'/bin/false':join(dir,'sendmail')}`,'-d','display_errors=0','-S',`127.0.0.1:${port}`,'-t',join(dir,'web')],{
-    env:{...process.env,SF_CRM_ENABLED:'true',SF_CRM_URL:'https://'+host,SF_CRM_SECRET_KEY:gatewayKey,SF_TEST_MAIL:join(dir,'mail.txt'),https_proxy:`http://127.0.0.1:${proxy.address().port}`,HTTPS_PROXY:`http://127.0.0.1:${proxy.address().port}`,http_proxy:'',HTTP_PROXY:'',ALL_PROXY:'',all_proxy:'',NO_PROXY:'',no_proxy:''},stdio:['ignore',handle.fd,handle.fd]
+    env:{...process.env,SF_CRM_ENABLED:'true',SF_BUYER_RATE_DIR:join(dir,'rate'),SF_CRM_URL:'https://'+host,SF_CRM_SECRET_KEY:gatewayKey,SF_TEST_MAIL:join(dir,'mail.txt'),https_proxy:`http://127.0.0.1:${proxy.address().port}`,HTTPS_PROXY:`http://127.0.0.1:${proxy.address().port}`,http_proxy:'',HTTP_PROXY:'',ALL_PROXY:'',all_proxy:'',NO_PROXY:'',no_proxy:''},stdio:['ignore',handle.fd,handle.fd]
   });
   const origin=`http://127.0.0.1:${port}`;
   for(let i=0;i<50;i++){try{if((await fetch(origin+'/enquiry.php')).status===405)return origin;}catch{}await new Promise(resolve=>setTimeout(resolve,100));}
@@ -48,12 +48,12 @@ async function post(origin,body){
   return {status:response.status,body:await response.json()};
 }
 async function resetDisposableRate(){
-  for(const name of await readdir(dir))if(name.startsWith('sf-form-'))await rm(join(dir,name));
+  await rm(join(dir,'rate','buyer-rate.json'),{force:true});
 }
 async function mailCount(){try{return (await readFile(join(dir,'mail.txt'),'utf8')).split('New buyer enquiry received').length-1;}catch{return 0;}}
 try{
-  await mkdir(join(dir,'web'));
-  for(const name of ['enquiry.php','crm.php'])await copyFile(new URL('../../../site/api/'+name,import.meta.url),join(dir,'web',name));
+  await mkdir(join(dir,'web'));await mkdir(join(dir,'rate'),{mode:0o700});
+  for(const name of ['enquiry.php','crm.php','buyer-config.php'])await copyFile(new URL('../../../site/api/'+name,import.meta.url),join(dir,'web',name));
   await writeFile(join(dir,'sendmail'),'#!/bin/sh\ncat >> "$SF_TEST_MAIL"\n',{mode:0o700});
   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout',join(dir,'key.pem'),'-out',join(dir,'cert.pem'),'-subj','/CN='+host,'-addext','subjectAltName=DNS:'+host,'-days','1'],{stdio:'ignore'});
   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout',join(dir,'untrusted.key'),'-out',join(dir,'untrusted.pem'),'-subj','/CN=untrusted.invalid','-days','1'],{stdio:'ignore'});

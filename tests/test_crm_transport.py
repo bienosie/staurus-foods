@@ -16,6 +16,7 @@ class CrmTransportChecks(unittest.TestCase):
     def invoke(self, *, enabled=True, crm_status=200, mail_failure=False, bad_url=False, response=None, changes=None):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
+            (tmp / 'rate').mkdir(mode=0o700)
             mail = tmp / 'sendmail'
             mail.write_text('#!/bin/sh\ncat > "$SF_TEST_MAIL"\n')
             mail.chmod(0o700)
@@ -42,7 +43,7 @@ require HANDLER;
             harness.write_text(code)
             result = subprocess.run(['php','-n','-d','display_errors=0','-d','sys_temp_dir='+str(tmp),
                                      '-d','sendmail_path='+('/bin/false' if mail_failure else str(mail)),str(harness)],
-                env={**os.environ, 'SF_CRM_ENABLED':'true' if enabled else 'false',
+                env={**os.environ, 'SF_CRM_ENABLED':'true' if enabled else 'false', 'SF_BUYER_RATE_DIR':str(tmp/'rate'),
                      'SF_CRM_URL':'https://attacker.invalid' if bad_url else 'https://fpseihhfrkhpbmpahqgm.supabase.co',
                      'SF_TEST_RESPONSE': json.dumps(response if response is not None else '00000000-0000-4000-8000-000000000001'),
                      'SF_CRM_SECRET_KEY':'sb_secret_fixture_only', 'SF_TEST_STATUS':str(crm_status),

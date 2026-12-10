@@ -11,9 +11,9 @@ on:
         type: boolean
         default: false
   push:
-    paths: ['crm/**', 'supabase/migrations/**', 'site/api/**', 'site/assets/main.js', 'site/assets/supplier-*', 'site/supply.html', 'site/supplier-privacy.html', 'tests/**', '.github/workflows/crm-check.yml', '.github/workflows/foods-application-staging.yml', '.github/workflows/foods-requirement-staging.yml', '.github/workflows/foods-supplier-readiness.yml', '.github/workflows/foods-supplier-receipt.yml', '.github/workflows/foods-recovery-download.yml', '.github/workflows/foods-browser-diagnostic.yml', '.github/workflows/foods-recovery-close.yml', '.github/workflows/foods-owner-browser.yml', '.github/workflows/foods-supplier-config.yml', '.github/workflows/foods-supplier-paused.yml', '.github/workflows/foods-supplier-control.yml']
+    paths: ['crm/**', 'supabase/migrations/**', 'site/api/**', 'site/assets/main.js', 'site/assets/supplier-*', 'site/supply.html', 'site/supplier-privacy.html', 'tests/**', '.github/workflows/crm-check.yml', '.github/workflows/foods-application-staging.yml', '.github/workflows/foods-requirement-staging.yml', '.github/workflows/foods-supplier-readiness.yml', '.github/workflows/foods-supplier-receipt.yml', '.github/workflows/foods-recovery-download.yml', '.github/workflows/foods-browser-diagnostic.yml', '.github/workflows/foods-recovery-close.yml', '.github/workflows/foods-owner-browser.yml', '.github/workflows/foods-supplier-config.yml', '.github/workflows/foods-buyer-config.yml', '.github/workflows/foods-supplier-paused.yml', '.github/workflows/foods-supplier-control.yml']
   pull_request:
-    paths: ['crm/**', 'supabase/migrations/**', 'site/api/**', 'site/assets/main.js', 'site/assets/supplier-*', 'site/supply.html', 'site/supplier-privacy.html', 'tests/**', '.github/workflows/crm-check.yml', '.github/workflows/foods-application-staging.yml', '.github/workflows/foods-requirement-staging.yml', '.github/workflows/foods-supplier-readiness.yml', '.github/workflows/foods-supplier-receipt.yml', '.github/workflows/foods-recovery-download.yml', '.github/workflows/foods-browser-diagnostic.yml', '.github/workflows/foods-recovery-close.yml', '.github/workflows/foods-owner-browser.yml', '.github/workflows/foods-supplier-config.yml', '.github/workflows/foods-supplier-paused.yml', '.github/workflows/foods-supplier-control.yml']
+    paths: ['crm/**', 'supabase/migrations/**', 'site/api/**', 'site/assets/main.js', 'site/assets/supplier-*', 'site/supply.html', 'site/supplier-privacy.html', 'tests/**', '.github/workflows/crm-check.yml', '.github/workflows/foods-application-staging.yml', '.github/workflows/foods-requirement-staging.yml', '.github/workflows/foods-supplier-readiness.yml', '.github/workflows/foods-supplier-receipt.yml', '.github/workflows/foods-recovery-download.yml', '.github/workflows/foods-browser-diagnostic.yml', '.github/workflows/foods-recovery-close.yml', '.github/workflows/foods-owner-browser.yml', '.github/workflows/foods-supplier-config.yml', '.github/workflows/foods-buyer-config.yml', '.github/workflows/foods-supplier-paused.yml', '.github/workflows/foods-supplier-control.yml']
 permissions:
   contents: read
 jobs:
@@ -123,6 +123,7 @@ jobs:
         run: |
           php -l site/api/enquiry.php
           php -l site/api/crm.php
+          php -l site/api/buyer-config.php
           php -l site/api/supplier.php
           python -m unittest discover -s tests -v
       - name: Verify unchanged release packaging controls
