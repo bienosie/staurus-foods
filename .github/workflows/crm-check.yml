@@ -11,9 +11,9 @@ on:
         type: boolean
         default: false
   push:
-    paths: ['crm/**', 'supabase/migrations/**', 'site/api/**', 'site/assets/main.js', 'site/assets/supplier-*', 'site/supply.html', 'site/supplier-privacy.html', 'tests/**', '.github/workflows/crm-check.yml', '.github/workflows/foods-application-staging.yml', '.github/workflows/foods-requirement-staging.yml']
+    paths: ['crm/**', 'supabase/migrations/**', 'site/api/**', 'site/assets/main.js', 'site/assets/supplier-*', 'site/supply.html', 'site/supplier-privacy.html', 'tests/**', '.github/workflows/crm-check.yml', '.github/workflows/foods-application-staging.yml', '.github/workflows/foods-requirement-staging.yml', '.github/workflows/foods-supplier-readiness.yml']
   pull_request:
-    paths: ['crm/**', 'supabase/migrations/**', 'site/api/**', 'site/assets/main.js', 'site/assets/supplier-*', 'site/supply.html', 'site/supplier-privacy.html', 'tests/**', '.github/workflows/crm-check.yml', '.github/workflows/foods-application-staging.yml', '.github/workflows/foods-requirement-staging.yml']
+    paths: ['crm/**', 'supabase/migrations/**', 'site/api/**', 'site/assets/main.js', 'site/assets/supplier-*', 'site/supply.html', 'site/supplier-privacy.html', 'tests/**', '.github/workflows/crm-check.yml', '.github/workflows/foods-application-staging.yml', '.github/workflows/foods-requirement-staging.yml', '.github/workflows/foods-supplier-readiness.yml']
 permissions:
   contents: read
 jobs:
@@ -144,6 +144,7 @@ jobs:
       - name: Check mobile and desktop supplier flow in real Chromium
         run: CHROME_BIN="$(command -v google-chrome)" node crm/tests/supplier-browser.mjs
   postgres-http:
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -189,6 +190,11 @@ jobs:
       - name: Exercise real database HTTP contracts
         run: node --test tests/http/postgrest.test.mjs
         working-directory: crm
+      - name: Exercise real PHP relay through TLS and the disposable staff review API
+        run: |
+          # This job has no hosted credentials. The managed hostname cannot leave loopback.
+          printf '%s\n' '127.0.0.1 fpseihhfrkhpbmpahqgm.supabase.co' | sudo tee -a /etc/hosts >/dev/null
+          node crm/tests/http/supplier-relay-e2e.mjs
       - name: Encrypt, decrypt and restore the disposable database
         env:
           POSTGRES_CONTAINER: ${{ job.services.postgres.id }}

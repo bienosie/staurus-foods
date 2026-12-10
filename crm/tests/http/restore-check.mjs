@@ -72,7 +72,7 @@ try {
   }
   assert.ok(copy.rows['sf_private.intake_requests'].count > 0);
   assert.ok(copy.rows['sf_private.supplier_requests'].count > 0);
-  assert.equal((await restored.query('select effective_status from public.sf_supplier_directory')).rows[0].effective_status,'review_required');
+  assert.equal((await restored.query("select effective_status from public.sf_supplier_directory where legal_name='HTTP SYNTHETIC SUPPLIER'")).rows[0].effective_status,'review_required');
   assert.ok(copy.rows['sf_private.audit_events'].count > 0);
   await asUser(users.viewer, async()=>{
     assert.equal((await restored.query('select count(*)::int n from public.sf_enquiries')).rows[0].n, copy.rows['public.sf_enquiries'].count);
