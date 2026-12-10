@@ -22,7 +22,8 @@ The browser remains compatible with the live email-only acknowledgement. That co
 - The full Node suite passed locally: 60 tests.
 - Real Chromium desktop/mobile tests now exercise the actual buyer page, refresh, changed-detail block, original reference reuse, source preservation and successful reset.
 - PHP runtime tests use only a local mail sink. The real PHP/TLS/PostgREST/PostgreSQL integration test checks untrusted certificates, exact retry, changed replay, a lost response after commit, mail failure and one enquiry per reference.
-- Full remote CI results and source commit are recorded separately when complete. Local PHP is unavailable; local Chromium's executable is absent, and the existing GPG fixture could not initialise locally. These local environment limits are not presented as passing tests.
+- Source `844fe46767d9a19b9bf9ea73ded5b421d4a66854` passed [full CI 48552693545](https://github.com/bienosie/staurus-foods/actions/runs/48552693545): 60 Node tests, 69 CRM Python tests, 35 site/transport tests, nine PostgreSQL/PostgREST contracts, real supplier and buyer relay integration, desktop/mobile Chromium and encrypted restore of 20 disposable tables. [Static checks 48552693912](https://github.com/bienosie/staurus-foods/actions/runs/48552693912) also passed. Read-only checks of the existing protected preview passed; this did not deploy the new buyer source.
+- Local PHP was unavailable; local Chromium's executable was absent, and the existing GPG fixture could not initialise locally. The corresponding checks passed in CI. [Machine-readable evidence](evidence/buyer-capture-hardening-2026-12-10.json) distinguishes these results from hosted buyer commissioning.
 
 ## Remaining before public buyer capture
 

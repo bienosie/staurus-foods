@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-10",
+  "source_commit": "844fe46767d9a19b9bf9ea73ded5b421d4a66854",
+  "scope": "Buyer transport and retry preparation; source only",
+  "ci_run": 48552693545,
+  "ci_conclusion": "success",
+  "static_run": 48552693912,
+  "static_conclusion": "success",
+  "checks": {
+    "node_tests": 60,
+    "crm_python_tests": 69,
+    "site_and_php_tests": 35,
+    "postgres_http_contracts": 9,
+    "chromium_mobile_and_desktop": true,
+    "buyer_refresh_reuses_reference": true,
+    "changed_uncertain_details_blocked": true,
+    "original_campaign_preserved": true,
+    "real_php_tls_postgrest_postgres": true,
+    "untrusted_certificate_rejected": true,
+    "committed_but_lost_response_reconciled_once": true,
+    "changed_replay_not_emailed": true,
+    "uncertain_capture_not_emailed": true,
+    "mail_failure_preserves_database_receipt": true,
+    "encrypted_restore_tables": 20,
+    "restored_data_and_access_controls_match": true,
+    "existing_protected_preview_read_only_check": true
+  },
+  "job_ids": {
+    "isolated_crm": 149173599004,
+    "browser": 149173599468,
+    "postgres_http": 149173599473,
+    "existing_preview": 149173599663
+  },
+  "production_changes": {
+    "buyer_source_deployed": false,
+    "buyer_capture_enabled": false,
+    "supplier_configuration_changed": false,
+    "managed_database_mutated": false,
+    "external_test_email_sent": false,
+    "additional_service_created": false
+  },
+  "remaining": [
+    "Unqualified buyer review and explicit company identity reconciliation",
+    "Separate private buyer configuration and bounded private rate storage",
+    "Accurate buyer processing notice before capture activation",
+    "Protected hosted buyer walkthrough and reviewer readback",
+    "Reviewed release, rollback and opening checks"
+  ],
+  "limitations": [
+    "Exact retry may repeat an email alert carrying the same references",
+    "Email-only legacy mode is not database-idempotent",
+    "Browser retry reference survives only within the same session-storage tab",
+    "No buyer verification, inbox delivery or managed-service recovery claimed"
+  ]
+}
