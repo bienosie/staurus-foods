@@ -68,7 +68,7 @@ def private_config(key):
     return ("<?php return ['key'=>'"+key+"'];\n").encode()
 
 
-def cleanup(sftp,public,private):
+def cleanup(sftp,public,private,auth_file=None):
     # Exact owned directory, never recursive removal and never follows a symbolic link.
     errors=[]
     for folder,names in [(private,['config.php','supplier-rate.json','.htpasswd']),(public,['relay.php','handler.php','guard.txt','.htaccess'])]:
@@ -85,6 +85,12 @@ def cleanup(sftp,public,private):
             except Exception as error:errors.append(type(error).__name__)
         try:sftp.rmdir(folder)
         except Exception as error:errors.append(type(error).__name__)
+    if auth_file:
+        try:
+            if not stat.S_ISREG(sftp.lstat(auth_file).st_mode):raise ValueError('Unexpected authentication file type')
+            sftp.remove(auth_file)
+        except FileNotFoundError:pass
+        except Exception as error:errors.append(type(error).__name__)
     if errors:raise ValueError('Temporary relay cleanup incomplete')
 
 
@@ -100,6 +106,8 @@ def run(env):
     public=route.HOME+'/preview-site/'+name
     private=route.HOME+'/private-auth/'+name
     apache_private=route.APACHE+'/private-auth/'+name
+    auth_file=route.HOME+'/private-auth/'+name+'.htpasswd'
+    apache_auth=route.APACHE+'/private-auth/'+name+'.htpasswd'
     base='https://preview.staurusfoods.com/'+name+'/'
     opener=urllib.request.build_opener(probe.NoRedirect)
     def request(filename,auth=True,payload=None,origin='https://staurusfoods.com'):
@@ -119,12 +127,12 @@ def run(env):
         prior=env.get('FOODS_PRIOR_RECEIPT_RUN','')
         if prior:
             if not re.fullmatch(r'\d+',prior):raise ValueError('Invalid prior run')
-            for old in [route.HOME+'/preview-site/supplier-receipt-'+prior+'-1',route.HOME+'/private-auth/supplier-receipt-'+prior+'-1']:
+            for old in [route.HOME+'/preview-site/supplier-receipt-'+prior+'-1',route.HOME+'/private-auth/supplier-receipt-'+prior+'-1',route.HOME+'/private-auth/supplier-receipt-'+prior+'-1.htpasswd']:
                 try:sftp.lstat(old)
                 except FileNotFoundError:continue
                 raise ValueError('Prior temporary directory needs reconciliation')
             print(json.dumps({'prior_run':prior,'prior_temporary_directories_absent':True}),flush=True)
-        for path in [public,private]:
+        for path in [public,private,auth_file]:
             try:sftp.lstat(path)
             except FileNotFoundError:continue
             raise ValueError('Test directory already exists; inspect before retry')
@@ -137,8 +145,8 @@ def run(env):
                     sftp.chmod(path,0o600 if path.startswith(private+'/') else 0o644);f.write(data)
                 with sftp.open(path,'rb') as f:actual=f.read()
                 if hashlib.sha256(actual).digest()!=hashlib.sha256(data).digest():raise ValueError('Uploaded bytes differ')
-            access=('Options -Indexes\nAuthType Basic\nAuthName "Foods private relay test"\nAuthUserFile '+apache_private+'/.htpasswd'+'\nRequire valid-user\nHeader always set Cache-Control "no-store"\nHeader always set X-Robots-Tag "noindex, nofollow, noarchive"\n<Files "handler.php">\nRequire all denied\n</Files>\n').encode()
-            put(private+'/.htpasswd',(user+':'+hashed+'\n').encode())
+            access=('Options -Indexes\nAuthType Basic\nAuthName "Foods private relay test"\nAuthUserFile '+apache_auth+'\nRequire valid-user\nHeader always set Cache-Control "no-store"\nHeader always set X-Robots-Tag "noindex, nofollow, noarchive"\n<Files "handler.php">\nRequire all denied\n</Files>\n').encode()
+            put(auth_file,(user+':'+hashed+'\n').encode())
             put(public+'/.htaccess',access);put(public+'/guard.txt',b'foods-protected-relay')
             assert request('guard.txt',False)[0]==401
             assert request('guard.txt')==(200,b'foods-protected-relay')
@@ -164,7 +172,7 @@ def run(env):
                 'public_intake_enabled':False,'mail_sent':False,'payment_automation':False,'synthetic_only':True,
                 'browser_form_tested':False,'owner_session_review_tested':False}
         finally:
-            cleanup(sftp,public,private)
+            cleanup(sftp,public,private,auth_file)
             print(json.dumps({'run_id':env['GITHUB_RUN_ID'],'temporary_directories_removed':True}),flush=True)
     result=route.connection.main(operation)
     result['temporary_public_and_private_files_removed']=True

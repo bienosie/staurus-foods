@@ -40,14 +40,15 @@ class HostedReceipt(unittest.TestCase):
     def test_cleanup_attempts_public_removal_after_private_failure(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);(root/'public').mkdir();(root/'private').mkdir()
-            (root/'public/relay.php').write_text('temporary');(root/'private/config.php').write_text('private')
+            (root/'public/relay.php').write_text('temporary');(root/'private/config.php').write_text('private');(root/'test.htpasswd').write_text('hash')
             class Sftp:
                 lstat=staticmethod(os.lstat)
                 rmdir=staticmethod(os.rmdir)
                 def remove(self,path):
                     if path.endswith('/config.php'):raise PermissionError('test')
                     os.unlink(path)
-            with self.assertRaises(ValueError):receipt.cleanup(Sftp(),str(root/'public'),str(root/'private'))
+            with self.assertRaises(ValueError):receipt.cleanup(Sftp(),str(root/'public'),str(root/'private'),str(root/'test.htpasswd'))
+            self.assertFalse((root/'test.htpasswd').exists())
             self.assertFalse((root/'public').exists());self.assertTrue((root/'private/config.php').exists())
     @unittest.skipUnless(shutil.which('php'),'PHP runtime required')
     def test_actual_php_wrapper_rejects_expired_unknown_and_array_inputs(self):
