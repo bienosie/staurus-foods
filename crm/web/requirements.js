@@ -33,6 +33,7 @@ export function mountRequirements({api, run, refreshAccess, editor, notify, relo
     wrapper.append(node);form.append(wrapper);fields[name]=node;
   }
   const save=el('button','Save requirements and follow-up');save.type='submit';form.append(save);
+  form.prepend(el('p','The date below is the current pipeline follow-up. Saving requirements updates it; history preserves earlier dates.'));
   root.append(heading,el('p','Leave unknown details blank. Mandatory requirements are separate from preferences. Payment terms stay manual; recording demand does not verify the buyer.'),summary,facts,form,history);
   function reset() { generation++;enquiry=null;current=null;summary.textContent='';facts.replaceChildren();history.replaceChildren();form.reset();root.hidden=true; }
   function permissions() {form.hidden=!editor();}
@@ -46,12 +47,14 @@ export function mountRequirements({api, run, refreshAccess, editor, notify, relo
     const details=current?.details||{};
     for(const [key] of requirementFields) fields[key].value=details[key]||'';
     for(const key of ['source_reference','checked_on','next_action']) fields[key].value=current?.[key]||'';
-    const follow=current?.next_action_at||row.next_action_at;
+    // The enquiry is authoritative for the current follow-up. Requirement
+    // history preserves the date recorded then, even if the pipeline later changes it.
+    const follow=row.next_action_at;
     if(follow) {const date=new Date(follow);fields.next_action_at.value=new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);}
     const missing=missingRequirements(details);
     summary.textContent=current?`Version ${current.version}. ${missing.length?'To establish: '+missing.join('; '):'Core fields recorded. Staff still need to assess the specification and buyer evidence.'}`:'No structured requirements recorded. Original enquiry remains above.';
     facts.replaceChildren(...requirementFields.map(([key,label])=>el('p',`${label}: ${details[key]||'To confirm'}`)));
-    if(current) facts.append(el('p',`Source: ${current.source_reference} · Checked: ${current.checked_on}`),el('p',`Next action: ${current.next_action} · ${new Date(current.next_action_at).toLocaleString('en-GB')}`));
+    if(current) facts.append(el('p',`Source: ${current.source_reference} · Checked: ${current.checked_on}`),el('p',`Action recorded with this requirement version: ${current.next_action} · ${new Date(current.next_action_at).toLocaleString('en-GB')}`));
     history.replaceChildren(el('h4','Requirement history (most recent 20 versions)'));
     for(const change of changes) {
       const item=el('details'), snap=change.snapshot;

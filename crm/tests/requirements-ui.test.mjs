@@ -27,6 +27,14 @@ test('unknown demand stays blank; staff save explicit requirements safely and lo
   assert.match($('buyer-requirements').textContent,/Version 1/);assert.match($('buyer-requirements').textContent,/To establish:/);
   assert.equal($('buyer-requirements').querySelector('img'),null);assert.equal(form.elements.quantity.value,'2.5');
   assert.equal($('buyer-requirements').querySelectorAll('details').length,1);
+  const progress=$('progress-form');
+  progress.elements.notes.value='TEST: move current pipeline follow-up';
+  progress.elements.next_action_at.value='2027-02-12T10:00';submit(progress);
+  await until(()=>form.elements.next_action_at.value==='2027-02-12T10:00');
+  assert.match($('buyer-requirements').textContent,/Action recorded with this requirement version:/);
+  progress.elements.notes.value='TEST: clear current follow-up';progress.elements.next_action_at.value='';submit(progress);
+  await until(()=>form.elements.next_action_at.value==='');
+  assert.equal($('buyer-requirements').querySelectorAll('details').length,1,'Pipeline edits preserve the requirement version history');
   $('logout').click();await until(()=>$('workspace').hidden);
   assert.equal(form.elements.mandatory_specification.value,'');assert.equal($('buyer-requirements').hidden,true);
   assert.ok(!$('buyer-requirements').textContent.includes('SYNTHETIC buyer call'));

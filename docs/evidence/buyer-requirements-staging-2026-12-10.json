@@ -14,8 +14,8 @@
   "disposable_restore_exact_rows_and_controls": true,
   "historical_and_current_synthetic_recovery_package_passed": true,
   "hosted_commissioning_status": "passed",
-  "owner_auth_session_walkthrough_completed": false,
-  "owner_browser_blocker": "Connected browser requires preview HTTP authentication",
+  "owner_auth_session_walkthrough_completed": true,
+  "owner_browser_blocker": null,
   "public_intake_enabled_by_this_increment": false,
   "production_website_deployed": false,
   "payment_automation": false,
@@ -71,6 +71,7 @@
     "exact_hosted_bytes": true,
     "security_headers": true,
     "apache_configuration_hidden": true,
-    "auth_session_tested": false
-  }
+    "auth_session_tested": true
+  },
+  "owner_walkthrough_receipt": "trading-desk-owner-walkthrough-2026-12-10.json"
 }

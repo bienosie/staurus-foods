@@ -46,6 +46,12 @@ try {
   assert.match(await page.locator('#buyer-requirements').textContent(),/To establish:/);
   assert.equal(await page.locator('#buyer-requirements img').count(),0);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await page.locator('#progress-form [name=notes]').fill('TEST ONLY: clear pipeline date after requirement save');
+  await page.locator('#progress-form [name=next_action_at]').fill('');
+  await page.locator('#progress-form button').click();
+  await page.getByText('Action and follow-up saved.',{exact:true}).waitFor();
+  assert.equal(await requirement.locator('[name=next_action_at]').inputValue(),'','Cleared pipeline follow-up must not return from the requirement snapshot');
+  assert.equal(await page.locator('#buyer-requirements details').count(),1);
   await page.locator("#show-suppliers").click();
   await page.locator("#supplier-list button").first().click();
   await page.locator("#supplier-detail").waitFor({ state: "visible" });
