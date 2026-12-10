@@ -1,0 +1,165 @@
+"""One labelled hosted relay receipt; private, expiring, removable test installation."""
+import base64
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import secrets
+import subprocess
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+
+spec=importlib.util.spec_from_file_location('probe',Path(__file__).with_name('supplier-hosting-probe.py'))
+probe=importlib.util.module_from_spec(spec);spec.loader.exec_module(probe)
+route=probe.route
+PROJECT='fpseihhfrkhpbmpahqgm'
+ROOT=Path(__file__).resolve().parents[2]
+
+
+def identity(env):
+    if (env.get('GITHUB_REPOSITORY')!='bienosie/staurus-foods' or env.get('GITHUB_REF')!='refs/heads/feature/phase-2-buyer-crm'
+        or env.get('FOODS_REPOSITORY_PUBLIC')!='true' or env.get('SFTP_HOST')!='ssh.gb.stackcp.com'
+        or env.get('SFTP_USER')!='staurusfoods.com' or env.get('SFTP_VERIFIED_RSA_ONLY')!='true'
+        or env.get('FOODS_HOSTED_RELAY_APPROVED')!='true'):
+        raise ValueError('Authorised Foods test guard failed')
+    run=env.get('GITHUB_RUN_ID','');attempt=env.get('GITHUB_RUN_ATTEMPT','')
+    if not re.fullmatch(r'\d+',run) or not re.fullmatch(r'\d+',attempt):raise ValueError('Run identity required')
+    if not re.fullmatch(r'[0-9a-f]{40}',env.get('GITHUB_SHA','')):raise ValueError('Source identity required')
+    return 'supplier-receipt-'+run+'-'+attempt
+
+
+def fixture(name):
+    return dict(request_id=str(uuid.uuid4()),company='TEST ONLY - Foods hosted relay '+name,
+        country='Nigeria',contact_name='TEST ONLY contact',contact_role='Owner',email='',telephone='+2348000000000',
+        supplier_type='producer',sourcing_locations='TEST ONLY - no real supplier',commodity='Dried hibiscus flowers',
+        quantity='TEST ONLY - no stock commitment',availability='TEST ONLY - no stock',contact_permission='application_follow_up',
+        website='',utm_source='hosted-relay-commissioning',utm_campaign=name)
+
+
+def wrapper(body,private_path,expires):
+    # The wrapper contains no key. Only the unchanged production handler reaches the API.
+    encoded=base64.b64encode(json.dumps(body).encode()).decode()
+    return ('''<?php
+declare(strict_types=1);
+header('Cache-Control: no-store');
+$expected=json_decode(base64_decode('%s'),true);
+$actual=$_POST;
+if (time()>%d || ($_SERVER['REQUEST_METHOD']??'')!=='POST' || array_diff_key($actual,$expected) || array_diff_key($expected,$actual)) {http_response_code(403);exit;}
+foreach($expected as $key=>$value){
+ if(!is_string($actual[$key]) || ($actual[$key]!==$value && !($key==='quantity' && $actual[$key]==='TEST ONLY - changed replay'))) {http_response_code(403);exit;}
+}
+$config=require '%s/config.php';
+putenv('SF_CRM_URL=https://fpseihhfrkhpbmpahqgm.supabase.co');
+putenv('SF_CRM_SECRET_KEY='.$config['key']);
+putenv('SF_SUPPLIER_RATE_DIR=%s');
+putenv('SF_SUPPLIER_INTAKE_ENABLED=true');
+require __DIR__.'/handler.php';
+'''%(encoded,expires,private_path,private_path)).encode()
+
+
+def private_config(key):
+    if not re.fullmatch(r'sb_secret_[A-Za-z0-9_-]{20,200}',key):raise ValueError('Foods secret key required')
+    return ("<?php return ['key'=>'"+key+"'];\n").encode()
+
+
+def cleanup(sftp,public,private):
+    # Exact owned directory, never recursive removal and never follows a symbolic link.
+    errors=[]
+    for folder,names in [(private,['config.php','supplier-rate.json','.htpasswd']),(public,['relay.php','handler.php','guard.txt','.htaccess'])]:
+        try:attrs=sftp.lstat(folder)
+        except FileNotFoundError:continue
+        if not stat.S_ISDIR(attrs.st_mode):raise ValueError('Unexpected test directory type')
+        for name in names:
+            path=folder+'/'+name
+            try:
+                attrs=sftp.lstat(path)
+                if not stat.S_ISREG(attrs.st_mode):raise ValueError('Unexpected test file type')
+                sftp.remove(path)
+            except FileNotFoundError:pass
+            except Exception as error:errors.append(type(error).__name__)
+        try:sftp.rmdir(folder)
+        except Exception as error:errors.append(type(error).__name__)
+    if errors:raise ValueError('Temporary relay cleanup incomplete')
+
+
+def run(env):
+    name=identity(env)
+    key=env.get('FOODS_SUPPLIER_SERVER_KEY','')
+    config=private_config(key)
+    user='foods-private-receipt';password=secrets.token_urlsafe(32)
+    hashed=subprocess.run(['openssl','passwd','-apr1','-stdin'],input=password+'\n',text=True,capture_output=True,check=True).stdout.strip()
+    if not hashed.startswith('$apr1$'):raise ValueError('Private test authentication unavailable')
+    token=base64.b64encode((user+':'+password).encode()).decode()
+    body=fixture(name)
+    public=route.HOME+'/preview-site/'+name
+    private=route.HOME+'/private-auth/'+name
+    apache_private=route.APACHE+'/private-auth/'+name
+    base='https://preview.staurusfoods.com/'+name+'/'
+    opener=urllib.request.build_opener(probe.NoRedirect)
+    def request(filename,auth=True,payload=None,origin='https://staurusfoods.com'):
+        headers={'Cache-Control':'no-cache'}
+        if auth:headers['Authorization']='Basic '+token
+        data=None
+        if payload is not None:
+            headers.update({'Origin':origin,'Content-Type':'application/x-www-form-urlencoded'})
+            data=urllib.parse.urlencode(payload).encode()
+        try:
+            with opener.open(urllib.request.Request(base+filename,headers=headers,data=data),timeout=20) as r:return r.status,r.read(20000)
+        except urllib.error.HTTPError as error:return error.code,error.read(20000)
+    def operation(sftp):
+        route.inspect(sftp)
+        for path in [public,private]:
+            try:sftp.lstat(path)
+            except FileNotFoundError:continue
+            raise ValueError('Test directory already exists; inspect before retry')
+        sftp.mkdir(private,0o700)
+        try:
+            sftp.chmod(private,0o700)
+            sftp.mkdir(public,0o755)
+            def put(path,data):
+                with sftp.open(path,'wx') as f:
+                    sftp.chmod(path,0o600 if path.startswith(private+'/') else 0o644);f.write(data)
+                with sftp.open(path,'rb') as f:actual=f.read()
+                if hashlib.sha256(actual).digest()!=hashlib.sha256(data).digest():raise ValueError('Uploaded bytes differ')
+            access=('Options -Indexes\nAuthType Basic\nAuthName "Foods private relay test"\nAuthUserFile '+apache_private+'/.htpasswd'+'\nRequire valid-user\nHeader always set Cache-Control "no-store"\nHeader always set X-Robots-Tag "noindex, nofollow, noarchive"\n<Files "handler.php">\nRequire all denied\n</Files>\n').encode()
+            put(private+'/.htpasswd',(user+':'+hashed+'\n').encode())
+            put(public+'/.htaccess',access);put(public+'/guard.txt',b'foods-protected-relay')
+            assert request('guard.txt',False)[0]==401
+            assert request('guard.txt')==(200,b'foods-protected-relay')
+            put(private+'/config.php',config)
+            assert sftp.lstat(private+'/config.php').st_mode & 0o777==0o600
+            put(public+'/handler.php',(ROOT/'site/api/supplier.php').read_bytes())
+            put(public+'/relay.php',wrapper(body,apache_private,int(time.time())+600))
+            assert request('relay.php',False,body)[0]==401
+            assert request('handler.php',True,body)[0]==403
+            assert request('relay.php',True,{**body,'company':'Unexpected supplier'})[0]==403
+            assert request('relay.php',True,body,'https://evil.invalid')[0]==403
+            # A timeout is uncertain. Leave the labelled receipt for staff reconciliation.
+            for _ in range(2):
+                status,raw=request('relay.php',True,body)
+                result=json.loads(raw)
+                assert status==200 and result.get('success') is True and result.get('reference')==body['request_id']
+            assert request('relay.php',True,{**body,'quantity':'TEST ONLY - changed replay'})[0]==409
+            return {'project_ref':PROJECT,'source_commit':env['GITHUB_SHA'],'run_id':env['GITHUB_RUN_ID'],
+                'request_id':body['request_id'],'test_company':body['company'],'campaign':name,
+                'hosted_receipt':True,'exact_retry_same_receipt':True,'changed_replay_denied':True,
+                'anonymous_access_denied':True,'unexpected_payload_denied':True,'handler_direct_access_denied':True,
+                'production_handler_unchanged':True,'real_supabase_key_gateway':True,
+                'public_intake_enabled':False,'mail_sent':False,'payment_automation':False,'synthetic_only':True,
+                'browser_form_tested':False,'owner_session_review_tested':False}
+        finally:cleanup(sftp,public,private)
+    result=route.connection.main(operation)
+    result['temporary_public_and_private_files_removed']=True
+    target=Path(env['FOODS_HOSTED_RECEIPT_PATH'])
+    with open(target,'x',opener=lambda p,f:os.open(p,f,0o600)) as f:json.dump(result,f)
+    print(json.dumps(result))
+
+if __name__=='__main__':
+    try:run(os.environ)
+    except Exception as error:raise SystemExit('Foods hosted receipt failed: '+type(error).__name__)
