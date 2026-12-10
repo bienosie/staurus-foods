@@ -70,3 +70,35 @@ class HostedReceipt(unittest.TestCase):
             for payload in [{**body,'company':'real supplier'},{**body,'request_id':'other'},{**body,'email':['x']},{**body,'extra':'x'}]:
                 self.assertEqual(run(payload,future),'')
             self.assertEqual(run(body,int(time.time())-1),'')
+
+    @unittest.skipUnless(shutil.which('php'),'PHP runtime required')
+    def test_browser_wrapper_binds_only_one_native_uuid_after_validation(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);public=root/'public';private=root/'private';public.mkdir();private.mkdir()
+            (private/'config.php').write_bytes(receipt.private_config('sb_secret_'+'s'*25))
+            (public/'handler.php').write_text("<?php echo 'HANDLER';")
+            body=receipt.fixture('supplier-receipt-123-1')
+            body.update(utm_medium='',utm_content='',utm_term='')
+            def run(payload,origin='https://staurusfoods.com',expiry=None):
+                (public/'relay.php').write_bytes(receipt.wrapper(body,str(private),expiry or int(time.time())+100,True))
+                encoded=base64.b64encode(json.dumps(payload).encode()).decode()
+                invocation="$_SERVER['REQUEST_METHOD']='POST';$_SERVER['HTTP_ORIGIN']='"+origin+"';$_POST=json_decode(base64_decode('"+encoded+"'),true);require '"+str(public/'relay.php')+"';"
+                return subprocess.run(['php','-r',invocation],check=True,capture_output=True,text=True).stdout
+            for payload in [{**body,'company':'unexpected'},{**body,'request_id':'invalid'},{**body,'request_id':['x']},{**body,'extra':'x'}]:
+                self.assertEqual(run(payload),'')
+            self.assertEqual(run(body,'https://preview.staurusfoods.com'),'')
+            self.assertEqual(run(body,expiry=int(time.time())-1),'')
+            self.assertFalse((private/'request-id.txt').exists())
+            self.assertEqual(run(body),'HANDLER')
+            self.assertEqual((private/'request-id.txt').read_text(),body['request_id'])
+            self.assertEqual(run(body),'HANDLER')
+            self.assertEqual(run({**body,'request_id':str(receipt.uuid.uuid4())}),'')
+            self.assertEqual(run({**body,'quantity':'TEST ONLY - changed replay'}),'HANDLER')
+            class Sftp:
+                lstat=staticmethod(os.lstat)
+                remove=staticmethod(os.unlink)
+                rmdir=staticmethod(os.rmdir)
+            for name in ['supply.html','supplier-registration.js','supplier-registration.css','supplier-privacy.html']:
+                (public/name).write_text('test')
+            receipt.cleanup(Sftp(),str(public),str(private))
+            self.assertFalse(public.exists());self.assertFalse(private.exists())

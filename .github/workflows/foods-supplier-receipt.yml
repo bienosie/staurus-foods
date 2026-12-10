@@ -1,6 +1,7 @@
 name: Test one private Foods hosted supplier receipt
 # Owner approved the existing Foods key transfer and bounded hosted test on 10 December 2026.
 # The encrypted foods-backup environment secret is saved; public intake remains closed.
+# Bounded browser form now runs on a temporary authenticated production-origin path, removed afterwards.
 # Baseline reads use an explicit read-only transaction through the session pooler.
 on:
   push:
@@ -42,6 +43,7 @@ jobs:
       FOODS_REPOSITORY_PUBLIC: ${{ !github.event.repository.private }}
       FOODS_HOSTED_RELAY_APPROVED: 'true'
       FOODS_PRIOR_RECEIPT_RUN: '48504214223'
+      FOODS_HOSTED_BROWSER_TEST: 'true'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -77,6 +79,7 @@ jobs:
         run: |
           set -euo pipefail
           export SFTP_KNOWN_HOSTS="$(cat "$RUNNER_TEMP/foods-host-key")"
+          export CHROME_BIN="$(command -v google-chrome)"
           python crm/scripts/supplier-hosted-receipt.py
       - name: Read back the receipt and verify no supplier or order was created
         env:

@@ -42,25 +42,35 @@ def fixture(name):
         website='',utm_source='hosted-relay-commissioning',utm_campaign=name)
 
 
-def wrapper(body,private_path,expires):
+def wrapper(body,private_path,expires,browser_form=False):
     # The wrapper contains no key. Only the unchanged production handler reaches the API.
-    encoded=base64.b64encode(json.dumps(body).encode()).decode()
-    return ('''<?php
+    expected=dict(body)
+    if browser_form:expected.pop('request_id')
+    encoded=base64.b64encode(json.dumps(expected).encode()).decode()
+    code=('''<?php
 declare(strict_types=1);
 header('Cache-Control: no-store');
 $expected=json_decode(base64_decode('%s'),true);
 $actual=$_POST;
+/* BROWSER_ID */
 if (time()>%d || ($_SERVER['REQUEST_METHOD']??'')!=='POST' || array_diff_key($actual,$expected) || array_diff_key($expected,$actual)) {http_response_code(403);exit;}
 foreach($expected as $key=>$value){
  if(!is_string($actual[$key]) || ($actual[$key]!==$value && !($key==='quantity' && $actual[$key]==='TEST ONLY - changed replay'))) {http_response_code(403);exit;}
 }
+/* BROWSER_LATCH */
 $config=require '%s/config.php';
 putenv('SF_CRM_URL=https://fpseihhfrkhpbmpahqgm.supabase.co');
 putenv('SF_CRM_SECRET_KEY='.$config['key']);
 putenv('SF_SUPPLIER_RATE_DIR=%s');
 putenv('SF_SUPPLIER_INTAKE_ENABLED=true');
 require __DIR__.'/handler.php';
-'''%(encoded,expires,private_path,private_path)).encode()
+'''%(encoded,expires,private_path,private_path))
+    if browser_form:
+        # Pin the browser-generated UUID only after every fixed field and origin passes.
+        code=code.replace('/* BROWSER_ID */', "$browserId=$actual['request_id']??'';unset($actual['request_id']);\nif (($_SERVER['HTTP_ORIGIN']??'')!=='https://staurusfoods.com' || !is_string($browserId) || !preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iD',$browserId)) {http_response_code(403);exit;}")
+        latch="$lock=fopen('REAL_PRIVATE/request-id.txt','c+');if (!$lock || !flock($lock,LOCK_EX)) {http_response_code(503);exit;}\n$bound=stream_get_contents($lock,100);if ($bound==='') {if(fwrite($lock,$browserId)!==strlen($browserId) || !fflush($lock)){http_response_code(503);exit;}} elseif ($bound!==$browserId) {http_response_code(403);exit;}\nchmod('REAL_PRIVATE/request-id.txt',0600);flock($lock,LOCK_UN);fclose($lock);"
+        code=code.replace('/* BROWSER_LATCH */',latch.replace('REAL_PRIVATE',private_path))
+    return code.encode()
 
 
 def private_config(key):
@@ -71,7 +81,7 @@ def private_config(key):
 def cleanup(sftp,public,private,auth_file=None):
     # Exact owned directory, never recursive removal and never follows a symbolic link.
     errors=[]
-    for folder,names in [(private,['config.php','supplier-rate.json','.htpasswd']),(public,['relay.php','handler.php','guard.txt','.htaccess'])]:
+    for folder,names in [(private,['config.php','supplier-rate.json','.htpasswd','request-id.txt']),(public,['relay.php','handler.php','guard.txt','.htaccess','supply.html','supplier-registration.js','supplier-registration.css','supplier-privacy.html'])]:
         try:attrs=sftp.lstat(folder)
         except FileNotFoundError:continue
         if not stat.S_ISDIR(attrs.st_mode):raise ValueError('Unexpected test directory type')
@@ -103,12 +113,15 @@ def run(env):
     if not hashed.startswith('$apr1$'):raise ValueError('Private test authentication unavailable')
     token=base64.b64encode((user+':'+password).encode()).decode()
     body=fixture(name)
-    public=route.HOME+'/preview-site/'+name
+    browser_form=env.get('FOODS_HOSTED_BROWSER_TEST')=='true'
+    if browser_form:
+        body.update(utm_medium='',utm_content='',utm_term='')
+    public=route.HOME+('/public_html/' if browser_form else '/preview-site/')+name
     private=route.HOME+'/private-auth/'+name
     apache_private=route.APACHE+'/private-auth/'+name
     auth_file=route.HOME+'/private-auth/'+name+'.htpasswd'
     apache_auth=route.APACHE+'/private-auth/'+name+'.htpasswd'
-    base='https://preview.staurusfoods.com/'+name+'/'
+    base=('https://staurusfoods.com/' if browser_form else 'https://preview.staurusfoods.com/')+name+'/'
     opener=urllib.request.build_opener(probe.NoRedirect)
     def request(filename,auth=True,payload=None,origin='https://staurusfoods.com'):
         headers={'Cache-Control':'no-cache'}
@@ -153,11 +166,26 @@ def run(env):
             put(private+'/config.php',config)
             assert sftp.lstat(private+'/config.php').st_mode & 0o777==0o600
             put(public+'/handler.php',(ROOT/'site/api/supplier.php').read_bytes())
-            put(public+'/relay.php',wrapper(body,apache_private,int(time.time())+600))
+            put(public+'/relay.php',wrapper(body,apache_private,int(time.time())+600,browser_form))
+            if browser_form:
+                html=(ROOT/'site/supply.html').read_text().replace('assets/supplier-registration.', 'supplier-registration.').replace('action="api/supplier.php"','action="relay.php"')
+                put(public+'/supply.html',html.encode())
+                for asset in ['supplier-registration.js','supplier-registration.css']:
+                    put(public+'/'+asset,(ROOT/'site/assets'/asset).read_bytes())
+                put(public+'/supplier-privacy.html',(ROOT/'site/supplier-privacy.html').read_bytes())
             assert request('relay.php',False,body)[0]==401
             assert request('handler.php',True,body)[0]==403
             assert request('relay.php',True,{**body,'company':'Unexpected supplier'})[0]==403
             assert request('relay.php',True,body,'https://evil.invalid')[0]==403
+            browser_result={}
+            if browser_form:
+                # Only temporary HTTP Basic credentials reach Chromium; no DB, API or SFTP key.
+                clean={k:env[k] for k in ['PATH','HOME','LANG','CHROME_BIN'] if k in env}
+                completed=subprocess.run(['node',str(ROOT/'crm/scripts/supplier-hosted-browser.mjs')],input=json.dumps({'base':base,'username':user,'password':password,'body':body}),text=True,capture_output=True,env=clean,timeout=150)
+                if completed.returncode:raise ValueError('Hosted browser form check failed')
+                browser_result=json.loads(completed.stdout)
+                body['request_id']=browser_result['request_id']
+                if not re.fullmatch(r'[0-9a-f-]{36}',body['request_id']):raise ValueError('Invalid browser reference')
             # A timeout is uncertain. Leave the labelled receipt for staff reconciliation.
             for _ in range(2):
                 status,raw=request('relay.php',True,body)
@@ -170,7 +198,7 @@ def run(env):
                 'anonymous_access_denied':True,'unexpected_payload_denied':True,'handler_direct_access_denied':True,
                 'production_handler_unchanged':True,'real_supabase_key_gateway':True,
                 'public_intake_enabled':False,'mail_sent':False,'payment_automation':False,'synthetic_only':True,
-                'browser_form_tested':False,'owner_session_review_tested':False}
+                'browser_form_tested':browser_form,'browser_result':browser_result,'owner_session_review_tested':False}
         finally:
             cleanup(sftp,public,private,auth_file)
             print(json.dumps({'run_id':env['GITHUB_RUN_ID'],'temporary_directories_removed':True}),flush=True)
