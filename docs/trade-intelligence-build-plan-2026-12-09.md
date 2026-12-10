@@ -1,6 +1,6 @@
 # Staurus Foods: supplier and buyer intelligence build plan
 
-Owner: Stephen. Checkpoint: 9 December 2026. Working branch: `feature/phase-2-buyer-crm`.
+Owner: Stephen. Latest checkpoint: 10 December 2026. Working branch: `feature/phase-2-buyer-crm`.
 
 ## Purpose and boundaries
 
@@ -14,7 +14,7 @@ Marketing feeds qualified records into the database. The database shows suitable
 
 ## Verified position
 
-This is a source/evidence review, not a fresh end-to-end live-site test. Remote branch inventory contains main, the CRM feature branch and the historical shea website release branch. The initial review found no supplier implementation. The subsequent private Supplier desk source increment is recorded below and in its linked acceptance record.
+The table is updated with the 10 December protected hosted receipt and owner-session walkthrough. Earlier reviews established the source baseline; subsequent increments now include actual hosted receipt, deliberate staff review and unqualified conversion. No result below proves genuine counterparty quality or enables public intake.
 
 | Capability | Evidence and present status | Important limit |
 | --- | --- | --- |
@@ -25,10 +25,10 @@ This is a source/evidence review, not a fresh end-to-end live-site test. Remote 
 | Access controls | Existing real session tested sequentially as Editor, Viewer and disabled; Admin restored | Independent identities and full Auth-session checks remain; new access-refresh UI needs signed-in recheck |
 | Application checks | [CRM run 48201327404](https://github.com/bienosie/staurus-foods/actions/runs/48201327404) passed | Technical checks do not establish market or trading suitability |
 | Backup | Real export encrypted, downloaded, checksum-verified, copied to private hosting; owner reported successful decryption and supplied archive inventory | Daily encrypted capture and three daily health checks commissioned at $0 incremental service cost; historical buyer archive restore reported passed by the owner on 10 December; current-schema and managed-service recovery remain unverified, automatic retention deletion is not enabled |
-| Supplier registration and verification | Private manual supplier desk source implemented and supplier migration applied to Foods; isolated and hosted SQL controls passed | Protected Trading desk deployed; new signed-in browser rehearsal and public intake remain pending |
-| Structured buyer requirements | Quantity/unit/specification and destination exist, largely free text | Not yet reliable matching inputs |
+| Supplier registration and verification | Protected hosted PHP-to-Supabase receipt passed; owner Admin reviewed and converted the same labelled application into an unqualified supplier, then marked the synthetic fixture Rejected | Public form POST/release and genuine supplier qualification remain pending; zero offers or evidence invented |
+| Structured buyer requirements | Versioned requirements, mandatory specification/preferences, source/check date and follow-up implemented; owner-session save/history/readback passed | Missing details remain explicit; no automatic buyer verification or matching |
 | Matching and commercial safeguards | Not implemented | No automated supplier recommendation, margin or cleared-funds gate |
-| Marketing attribution | Source/UTM fields exist in schema | End-to-end campaign capture, deduplication and quality reporting not demonstrated |
+| Marketing attribution | Hosted supplier receipt retained source, campaign and application-contact permission; exact retry created one application | Actual campaign/browser acquisition and cross-channel identity/quality reporting remain pending |
 
 Evidence: [commissioning history](phase-2-recovery-access-2026-12-08.md), [hosted backup receipt](recovery/hosted-backup-2026-12-09.json), [current implementation and limits](../crm/README.md), [draft PR #2](https://github.com/bienosie/staurus-foods/pull/2).
 
@@ -90,7 +90,7 @@ After scenario acceptance, complete the deferred actual restore and remaining ho
 
 ## Stress-test matrix
 
-All supplier/matching/marketing scenarios below are pending implementation or execution. They are acceptance targets, not passed results.
+These are acceptance targets. The linked increment receipts give the scope of each executed check. S01 exact retry now passed on the hosted relay and staff queue. Parts of S15–S18 passed in isolated/component tests and the hosted checks; do not extrapolate them to untested channels, matching or finance. S21 passed for the historical buyer archive only; a current managed archive restore remains outstanding.
 
 | ID | Scenario | Required result |
 | --- | --- | --- |
@@ -131,7 +131,9 @@ During the first pilot establish real baselines before inventing performance tar
 
 ## Immediate next increment
 
-Implement supplier data contracts and the private Supplier desk with manual entry, multiple commodity offers, evidence references and review/follow-up states. Reuse existing staff access and audit patterns. Start with synthetic hibiscus examples and S01–S05, S17–S18. Then build the public supplier intake and validate its mobile journey. Do not begin campaign publication before the intake destination and review process are fit for use.
+Complete supplier acquisition release readiness using the implemented desk and queue: finish an actual hosted browser form submission, confirm permanent private server configuration and handling arrangements, and rehearse the latest managed archive with the owner's recovery key. Public intake remains closed until that release is reviewed. Then onboard a small set of genuine suppliers and buyers, checking contactability, company identity, lot evidence and written demand by hand. Use source and next action from the first record. Payment arrangements remain manual; automated matching, campaigns and transactions do not follow automatically from a technical test.
+
+The 10 December hosted receipt and owner review/conversion are recorded in [the setup/result report](hosted-supplier-receipt-setup-2026-12-10.md) and [evidence receipt](evidence/hosted-supplier-receipt-2026-12-10.json). The sole synthetic supplier is explicitly labelled TEST ONLY, Rejected, has zero offers/evidence, and must be excluded from genuine-prospect counts.
 
 This plan defines the expanded product scope; it does not mark any unimplemented module complete or authorise paid campaigns, bulk messages, new paid infrastructure or live deployment by itself.
 

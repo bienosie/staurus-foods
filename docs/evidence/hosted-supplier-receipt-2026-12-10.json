@@ -34,7 +34,8 @@
     "synthetic_only": true,
     "browser_form_tested": false,
     "owner_session_review_tested": false,
-    "temporary_public_and_private_files_removed": true
+    "temporary_public_and_private_files_removed": true,
+    "scope_note": "Automated hosted phase, before the separately recorded owner walkthrough."
   },
   "readback": {
     "read_only": true,
@@ -46,7 +47,8 @@
     "unqualified_pending_application": true,
     "buyers_and_suppliers_unchanged": true,
     "owner_admin_preserved": true,
-    "owner_session_review_tested": false
+    "owner_session_review_tested": false,
+    "scope_note": "Initial read-only reconciliation before staff review and conversion."
   },
   "owner_walkthrough": {
     "preview_source": "7851fe395acbca6fd554c42b4cf4789a11cad6be",
@@ -93,5 +95,27 @@
   "public_intake_enabled": false,
   "mail_sent": false,
   "payment_automation": false,
-  "new_paid_services": false
+  "new_paid_services": false,
+  "updated_preview": {
+    "source_commit": "05955d54198c7438e6899cf35759c050d986ec26",
+    "ci_run": 48505637416,
+    "ci_result": "success",
+    "commissioning_run": 48505637508,
+    "commissioning_result": "success",
+    "url": "https://preview.staurusfoods.com/crm-05955d54198c7438e6899cf35759c050d986ec26/",
+    "protected_manifest_files_verified": 16,
+    "owner_admin_browser_verified": true,
+    "phone_only_email_label": "Email not provided",
+    "synthetic_supplier_rejected": true,
+    "offers": 0,
+    "evidence_records": 0,
+    "qualification_scope_present": false,
+    "fresh_encrypted_backup": {
+      "bytes": 527122,
+      "sha256": "401a757a9df424353ff9ba8c226e5802a66b99cbc1bdbd0c08331196b6a7787f",
+      "remote_checksum_verified": true,
+      "restore_verified": false,
+      "incremental_service_cost_usd": 0
+    }
+  }
 }
