@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-10",
+  "status": "open",
+  "owner_approval": "Stephen explicitly approved opening genuine supplier registration in this conversation.",
+  "source_commit": "5eee4e1b0052cabeca385bca77ca659bf6bae7f9",
+  "ci_run": 48547475285,
+  "ci_result": "success",
+  "activation_run": 48547475314,
+  "activation_result": "success",
+  "receipt": {
+    "source_commit": "5eee4e1b0052cabeca385bca77ca659bf6bae7f9",
+    "reviewed_release": "6819370e5effa3e70a725cec273ef2f630d446a4",
+    "run_id": "48547475314",
+    "action": "open",
+    "intake_enabled": true,
+    "public_page_verified": true,
+    "invalid_post_rejected": true,
+    "valid_applications_submitted_by_check": 0,
+    "database_records_modified_by_control": false,
+    "config_mode": "0600",
+    "incremental_service_cost_usd": 0
+  },
+  "url": "https://staurusfoods.com/supply.html",
+  "browser": {
+    "active_form_observed": true,
+    "required_company_validation_observed": true,
+    "campaign_fields_present": true,
+    "horizontal_overflow_observed": false,
+    "valid_application_submitted": false
+  },
+  "initial_reviewer": "Stephen",
+  "manual_inactive_record_review": "every three months",
+  "payments": "manual",
+  "new_paid_service": false,
+  "valid_live_submission_retested_at_activation": false,
+  "prior_actual_browser_receipt_run": 48537317670,
+  "buyer_website_to_crm_capture_enabled": false
+}

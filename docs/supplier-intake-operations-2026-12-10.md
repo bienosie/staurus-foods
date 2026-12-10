@@ -1,5 +1,7 @@
 # Supplier intake: configuration and daily review
 
+Current status: **public supplier registration is open** at [staurusfoods.com/supply.html](https://staurusfoods.com/supply.html), following Stephen's explicit approval on 10 December 2026.
+
 Owner: Stephen, confirmed 10 December 2026. The immediate objective is a contactable, evidence-backed supplier or buyer with a useful commodity offer or written requirement and a dated next action. Payment arrangements remain manual. A passing system test does not establish a genuine counterparty.
 
 ## Permanent configuration
@@ -44,7 +46,7 @@ Buyer enquiries use the same discipline: establish company/contact identity and 
 
 ## Release and rollback
 
-Completed evidence includes the controlled hosted browser receipt, staff review, temporary-file cleanup, access tests and owner-reported current archive restore. Public activation still needs a reviewed narrow release of the supplier page, notice, assets and handler, with public intake enabled only after the deployed configuration and rollback have been checked. This preparation is not that release.
+Completed evidence includes the controlled hosted browser receipt, staff review, temporary-file cleanup, access tests and owner-reported current archive restore. The reviewed narrow release, hosted configuration checks and rollback rehearsal are complete. Public activation was approved and completed as recorded below.
 
 Before opening: Stephen should have access to the queue, a daily review routine, the agreed three-month retention review and a verified route for handling requests sent to `info@staurusfoods.com`. Confirm the notice reflects actual access and hosting. No alternate reviewer, automatic alerts, deletion automation or identity-document uploads are implied.
 
@@ -74,4 +76,12 @@ Pause writes the private off setting before changing the page. It refuses to ove
 
 Source `1a948be39024d7ac052b591f5fe4d4af9422c3e7` passed [CI 48546579620](https://github.com/bienosie/staurus-foods/actions/runs/48546579620): 53 Node tests, 69 CRM Python tests, 32 site/transport tests and the existing database, browser and recovery checks. New checks cover opening/pause permission preservation, explicit opening approval, refusal of changed deployed files, return to the paused state following a failed opening check, and leaving intake off when a page changes independently.
 
-[Hosted control 48546579837](https://github.com/bienosie/staurus-foods/actions/runs/48546579837) executed **pause only** successfully. It verified the paused public page, a rejected empty POST, private file mode 0600 and no valid application submission. This tests an idempotent pause on the already paused live configuration, not an enabled-to-paused live transition. Opening and the enabled-to-paused transition passed isolated tests; no public opening has been executed. The remaining decision is the owner's approval to start receiving genuine public supplier applications. See [control evidence](evidence/supplier-intake-control-2026-12-10.json).
+[Hosted control 48546579837](https://github.com/bienosie/staurus-foods/actions/runs/48546579837) executed **pause only** successfully. It verified the paused public page, a rejected empty POST, private file mode 0600 and no valid application submission. This tests an idempotent pause on the already paused live configuration, not an enabled-to-paused live transition. At that checkpoint, opening and the enabled-to-paused transition had passed isolated tests, while public opening awaited the owner's decision. The subsequent approved opening is recorded below. See [control evidence](evidence/supplier-intake-control-2026-12-10.json).
+
+## Approved public opening
+
+Stephen explicitly approved accepting genuine supplier applications on 10 December 2026. Source `5eee4e1b0052cabeca385bca77ca659bf6bae7f9` passed [CI 48547475285](https://github.com/bienosie/staurus-foods/actions/runs/48547475285). [Opening run 48547475314](https://github.com/bienosie/staurus-foods/actions/runs/48547475314) completed at 12:38 UTC: it verified the reviewed deployed files, published the active form, switched the private setting on and read back the active public page. An invalid empty POST returned the expected validation error before database access. Configuration remained mode 0600. Additional service cost was USD 0.
+
+The normal browser displayed the active form, required-field validation, all five campaign fields and no horizontal overflow at the observed viewport. No valid application was submitted during activation verification. The earlier controlled browser receipt and staff review remain the evidence for successful delivery, separately identified in the release record. No new genuine counterparty is claimed by this opening.
+
+Stephen should review **Supplier applications** in the Trading desk each working day. The first quarterly necessity review is due 10 March 2027. Payments remain manual. This opening does not enable buyer website-to-CRM capture, automated outreach, paid campaigns, identity-document uploads or supplier qualification. [Opening evidence](evidence/supplier-registration-open-2026-12-10.json).
