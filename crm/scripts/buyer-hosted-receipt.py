@@ -44,7 +44,7 @@ putenv('SF_CRM_SECRET_KEY='.$config['key']);putenv('SF_BUYER_RATE_DIR=%s');
 require __DIR__.'/handler.php';
 '''%(encoded,expires,private,private)).encode()
 
-def cleanup(sftp,public,private):
+def cleanup(sftp,public,private,auth_file=None):
     errors=[]
     for folder,names in [(public+'/api',['enquiry.php','handler.php','buyer-config.php','crm.php']),(public,['guard.txt','.htaccess']),(private,['config.php','buyer-rate.json','.htpasswd'])]:
         try:
@@ -58,6 +58,10 @@ def cleanup(sftp,public,private):
             except Exception as error:errors.append(type(error).__name__)
         try:sftp.rmdir(folder)
         except Exception as error:errors.append(type(error).__name__)
+    if auth_file:
+        try:
+            if base.read(sftp,auth_file,True) is not None:sftp.remove(auth_file)
+        except Exception as error:errors.append(type(error).__name__)
     if errors:raise ValueError('Temporary buyer files need reconciliation')
 
 def run(env):
@@ -68,6 +72,11 @@ def run(env):
     token=base64.b64encode((user+':'+password).encode()).decode()
     public=route.HOME+'/public_html/'+name;private=route.HOME+'/private-auth/'+name
     apache_private=route.APACHE+'/private-auth/'+name;url='https://staurusfoods.com/'+name+'/'
+    # Apache Basic authentication runs separately from owner-executed PHP. Its
+    # temporary hash file uses the established private-auth parent, not the 0700
+    # PHP credential directory. It contains no API key or plaintext password.
+    auth_file=route.HOME+'/private-auth/'+name+'.htpasswd'
+    apache_auth=route.APACHE+'/private-auth/'+name+'.htpasswd'
     opener=urllib.request.build_opener(base.guard.receipt.probe.NoRedirect)
     stage='scope'
     def progress(value):
@@ -87,7 +96,7 @@ def run(env):
         prior=env.get('FOODS_PRIOR_BUYER_RUN','')
         if prior:
             if not re.fullmatch(r'\d+',prior):raise ValueError('Invalid prior run')
-            for old in [route.HOME+'/public_html/buyer-receipt-'+prior+'-1',route.HOME+'/private-auth/buyer-receipt-'+prior+'-1']:
+            for old in [route.HOME+'/public_html/buyer-receipt-'+prior+'-1',route.HOME+'/private-auth/buyer-receipt-'+prior+'-1',route.HOME+'/private-auth/buyer-receipt-'+prior+'-1.htpasswd']:
                 try:sftp.lstat(old)
                 except FileNotFoundError:continue
                 raise ValueError('Prior test directory needs reconciliation')
@@ -98,7 +107,7 @@ def run(env):
             if base.read(sftp,route.HOME+'/public_html/'+path)!=data:raise ValueError('Paused buyer release differs')
         progress('paused-public-http')
         release.verify_http(paused)
-        for path in [public,private]:
+        for path in [public,private,auth_file]:
             try:sftp.lstat(path)
             except FileNotFoundError:continue
             raise ValueError('Prior test installation needs reconciliation')
@@ -107,12 +116,14 @@ def run(env):
             progress('temporary-install')
             sftp.mkdir(public,0o755)
             sftp.mkdir(public+'/api',0o755)
-            base.write_new(sftp,private+'/.htpasswd',(user+':'+hashed+'\n').encode(),0o600)
-            access=('Options -Indexes\nAuthType Basic\nAuthName "Foods private buyer test"\nAuthUserFile '+apache_private+'/.htpasswd\nRequire valid-user\nHeader always set Cache-Control "no-store"\nHeader always set X-Robots-Tag "noindex, nofollow, noarchive"\n<Files "handler.php">\nRequire all denied\n</Files>\n').encode()
+            base.write_new(sftp,auth_file,(user+':'+hashed+'\n').encode(),0o644)
+            access=('Options -Indexes\nAuthType Basic\nAuthName "Foods private buyer test"\nAuthUserFile '+apache_auth+'\nRequire valid-user\nHeader always set Cache-Control "no-store"\nHeader always set X-Robots-Tag "noindex, nofollow, noarchive"\n<Files "handler.php">\nRequire all denied\n</Files>\n').encode()
             base.write_new(sftp,public+'/.htaccess',access,0o644)
             base.write_new(sftp,public+'/guard.txt',b'Foods private buyer test',0o644)
             progress('temporary-authentication')
-            if request('guard.txt',False)[0]!=401 or request('guard.txt')!=(200,b'Foods private buyer test'):raise ValueError('Temporary access guard failed')
+            anonymous=request('guard.txt',False);authenticated=request('guard.txt')
+            print(json.dumps({'anonymous_status':anonymous[0],'authenticated_status':authenticated[0]}),flush=True)
+            if anonymous[0]!=401 or authenticated!=(200,b'Foods private buyer test'):raise ValueError('Temporary access guard failed')
             key=json.loads(buyer_before)['server_key']
             base.write_new(sftp,private+'/config.php',base.guard.receipt.private_config(key),0o600)
             for source,target in [('enquiry.php','handler.php'),('buyer-config.php','buyer-config.php'),('crm.php','crm.php')]:
@@ -142,7 +153,7 @@ def run(env):
                 production_php_unchanged=True,real_supabase_gateway=True,buyer_public_intake_enabled=False,supplier_intake_unchanged=True,
                 synthetic_only=True,internal_mail_attempts=2,external_prospect_messages_sent=False,temporary_files_removed=True)
         finally:
-            cleanup(sftp,public,private)
+            cleanup(sftp,public,private,auth_file)
             print(json.dumps({'temporary_buyer_files_removed':True}),flush=True)
     try:result=route.connection.main(operation)
     except Exception as error:

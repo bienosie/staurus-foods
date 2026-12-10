@@ -31,8 +31,8 @@ class BuyerReceipt(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);public=root/'public';private=root/'private';public.mkdir();private.mkdir();(public/'api').mkdir()
             (public/'api/enquiry.php').write_text('wrapper');(private/'buyer-rate.json').write_text('[]')
-            (root/'keep').write_text('untouched')
-            receipt.cleanup(LocalSftp(),str(public),str(private));self.assertFalse(public.exists());self.assertFalse(private.exists());self.assertEqual((root/'keep').read_text(),'untouched')
+            (root/'keep').write_text('untouched');auth=root/'test.htpasswd';auth.write_text('temporary hash')
+            receipt.cleanup(LocalSftp(),str(public),str(private),str(auth));self.assertFalse(public.exists());self.assertFalse(private.exists());self.assertFalse(auth.exists());self.assertEqual((root/'keep').read_text(),'untouched')
             public.mkdir();(public/'api').symlink_to(root,target_is_directory=True);private.mkdir()
             with self.assertRaises(ValueError):receipt.cleanup(LocalSftp(),str(public),str(private))
             self.assertEqual((root/'keep').read_text(),'untouched')
