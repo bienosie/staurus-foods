@@ -18,6 +18,23 @@
   "incremental_service_cost_usd": 0,
   "restore_verified": false,
   "owner_browser": "Page opened but requires existing preview HTTP Basic sign-in",
-  "owner_next_step": "Download, checksum-check, decrypt locally with Kleopatra and run the existing recovery script against the decrypted dump.",
-  "cleanup_after_download": "Remove only /home/staurusfoods.com/preview-site/recovery-download-48508664411 and its five prepared files after owner confirmation. Preserve the private backup."
+  "owner_next_step": "Current archive local rehearsal reported PASS. Continue the separate hosted browser-form check.",
+  "cleanup_after_download": "Remove only /home/staurusfoods.com/preview-site/recovery-download-48508664411 and its five prepared files after owner confirmation. Preserve the private backup.",
+  "owner_local_restore": {
+    "date": "2026-12-10",
+    "evidence_source": "Owner pasted PowerShell command and terminal result in this conversation",
+    "archive_filename": "Staurus-Foods-Backup-2026-12-10.dump",
+    "script_sha256_checked_before_execution": "11247a2a30c127afd935daab2c514ec4d6605bbdd03e10f6e0efc5d2ddd228a5",
+    "result": "PASS: complete archive restore and local SQL permission checks. Temporary test changes rolled back.",
+    "local_report_filename": "foods-recovery-test-ed2994b6cf7048c38ddb66d680acb0a3.json",
+    "report_independently_inspected": false,
+    "archive_contents_independently_inspected": false,
+    "owner_reported_pass": true,
+    "scope": "Isolated local restoration of the selected archive and SQL permission checks",
+    "replacement_supabase_service_verified": false,
+    "global_roles_passwords_verified": false,
+    "source_comparison_verified": false,
+    "storage_files_verified": false
+  },
+  "cleanup_status": "Prepared, not yet executed; remove only matching temporary download files, retain and recheck original private ciphertext."
 }
