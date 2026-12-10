@@ -31,7 +31,9 @@ The new staff tab is **Buyer enquiries to review**. Search covers the loaded pag
 
 Local Node suite: 69 tests passed, including seven buyer-application database scenarios and two staff UI scenarios. Tests cover claimed existing identities, malformed fields/permissions, no records before review, explicit company/contact selection, collision rollback, stale versions, original claim preservation, maximum note lengths, closed/reopened records, access denial, unsafe applicant text, role downgrade and logout.
 
-The real PHP/TLS/PostgREST/PostgreSQL harness now checks the private claim queue, Viewer readback, anonymous/outsider denial, staff review and deliberate conversion into an unverified company/new enquiry. Browser tests cover the actual review tab and public-form retry journey on mobile and desktop. The encrypted restore test now includes the two new application tables, for 22 disposable tables in total. Full CI result and commit references are recorded after completion; no hosted buyer success is claimed by these tests.
+The real PHP/TLS/PostgREST/PostgreSQL harness checks the private claim queue, Viewer readback, anonymous/outsider denial, staff review and deliberate conversion into an unverified company/new enquiry. Browser tests cover the actual review tab and public-form retry journey on mobile and desktop. The encrypted restore test includes the two new application tables, for 22 disposable tables in total.
+
+Source `85875c1dcd84443f69600010d589ab6c5f64256e` passed [full CI 48559329866](https://github.com/bienosie/staurus-foods/actions/runs/48559329866): 69 Node tests, 69 CRM Python tests, 35 site/PHP tests, nine PostgreSQL/PostgREST contracts, real buyer/supplier relay integration, Chromium desktop/mobile and encrypted restore of 22 tables. [Static checks 48559329873](https://github.com/bienosie/staurus-foods/actions/runs/48559329873) also passed. The existing protected preview passed read-only checks; new buyer code was not deployed. See [the evidence receipt](evidence/buyer-application-increment-2026-12-10.json). No hosted buyer success is claimed by these tests.
 
 ## Limits and remaining decisions
 
