@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-10",
+  "source_commit": "406a3a2ca6078c781fa25c04d61417f84cd73804",
+  "owner_direction": {
+    "address": "52 Awolowo Road, Ikoyi, Lagos, Nigeria",
+    "closed_inactive_review_months": 3,
+    "delegation_to_authorised_colleagues": true
+  },
+  "ci_run": 48608138007,
+  "ci_conclusion": "success",
+  "checks": {
+    "node_tests": 79,
+    "crm_python_tests": 74,
+    "site_php_tests": 42,
+    "real_postgres_http_task_flow": true,
+    "browser_mobile_width": 390,
+    "browser_desktop_width": 1440,
+    "browser_task_delegation_and_quarterly_review": true,
+    "browser_page_errors": [],
+    "encrypted_restore_tables": 24
+  },
+  "commissioning_run": 48608138455,
+  "database_job": 149373538758,
+  "database_conclusion": "success",
+  "migration": "20261210173503_staff_tasks",
+  "migration_sha256": "3051481b4a301199fa99b9dae36fa8d380af990e35f6f76bf9eeebe577a43c8d",
+  "migration_applied": true,
+  "fresh_backup": {
+    "encrypted_bytes": 549893,
+    "sha256": "da27238e9a00a48b73a7cb68b82442c7ffc8de788c4d5ba6f34cb006cf9b9436",
+    "remote_checksum_verified": true,
+    "owner_restore_repeated": false
+  },
+  "quarterly_review": {
+    "task_id": "52e28e22-3ad2-42a7-aef5-b835b1dcdfa6",
+    "initial_owner": "Stephen existing Admin account",
+    "due_on": "2027-03-10",
+    "repeat_months": 3,
+    "completed": false,
+    "external_notifications_sent": false
+  },
+  "live_checks": {
+    "rls_and_grants_verified": true,
+    "quarterly_rescheduling_verified": true,
+    "synthetic_rehearsal_rolled_back": true,
+    "owner_admin_preserved": true,
+    "operational_counterparty_counts_unchanged": true,
+    "supplier_configuration_unchanged": true,
+    "supplier_intake_enabled": true,
+    "buyer_intake_enabled": false
+  },
+  "preview": {
+    "url": "https://preview.staurusfoods.com/crm-406a3a2ca6078c781fa25c04d61417f84cd73804/",
+    "job": 149375015286,
+    "outcome": "pending"
+  },
+  "incremental_service_cost_usd": 0,
+  "limits": [
+    "Assignment does not invite colleagues or change staff access",
+    "No automatic deletion or external reminders",
+    "Task dates are independent of pipeline follow-up dates",
+    "New buyer privacy notice is source-only until matching public capture release",
+    "Signed-in owner task walkthrough not performed"
+  ]
+}

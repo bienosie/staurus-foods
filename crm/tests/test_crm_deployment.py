@@ -4,6 +4,7 @@ import io
 import json
 from pathlib import Path
 import stat
+import subprocess
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -57,7 +58,12 @@ class CRMDeployment(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.bundle = Path(self.temp.name)
         self.manifest = {'mode': 'crm-staging', 'source_sha': 'a' * 40, 'files': {}}
-        for name in deployment.http_check.FILES | deployment.http_check.RECOVERY_FILES | deployment.http_check.SUPPLIER_FILES | deployment.http_check.APPLICATION_FILES | deployment.http_check.REQUIREMENT_FILES | deployment.http_check.BUYER_APPLICATION_FILES:
+        # Derive deployable application files from the real builder, not the deployer's allowlist.
+        # This catches a new screen being built but accidentally omitted from deployment validation.
+        web_files = json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
+            'import {webFiles} from "./crm/scripts/build-staging.mjs"; console.log(JSON.stringify(webFiles));'],
+            cwd=Path(__file__).resolve().parents[2], text=True))
+        for name in set(web_files) | {'config.js', 'robots.txt', '.htaccess', 'supply.html', 'supplier-privacy.html', 'supplier-registration.js', 'supplier-registration.css'}:
             data = (f'AuthUserFile {deployment.AUTH_FILE}\nRequire valid-user\n' if name == '.htaccess' else 'fixture ' + name).encode()
             (self.bundle / name).write_bytes(data)
             self.manifest['files'][name] = hashlib.sha256(data).hexdigest()

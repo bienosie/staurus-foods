@@ -164,3 +164,9 @@ The paused five-file supplier release is deployed at `https://staurusfoods.com/s
 ## Private buyer deployment checkpoint, 10 December 2026
 
 The additive buyer review migration and new protected staff preview are now deployed. [Commissioning evidence](buyer-hosted-staging-2026-12-10.md) records the fresh encrypted backup, atomic permission/review rehearsal, rolled-back synthetic records, preserved Admin access and exact hosted preview checks. The normal browser reached the staff sign-in screen; signed-in buyer walkthrough and public receipt checks remain outstanding. The public buyer handler and final notice remain undeployed. Buyer capture is disabled and supplier registration remains enabled. Finalise the buyer notice and operating details, then commission the paused public bundle and activate after the hosted checks pass.
+
+## Confirmed address and delegation, 10 December 2026
+
+Stephen confirmed **52 Awolowo Road, Ikoyi, Lagos, Nigeria**, with a necessity review of closed/inactive applications every three months and an option to delegate to colleagues. The buyer notice copy is prepared for the matching public capture release. It must not replace the live email-only notice independently.
+
+The [staff task increment](staff-task-delegation-2026-12-10.md) implements Admin assignment to existing active Editors/Admins, assignee progress, versioned history and quarterly rescheduling after a recorded completion. This does not grant colleagues account access, send messages or delete records. The first operational review is scheduled for 10 March 2027, initially with Stephen. Deployment evidence is recorded in that increment report. Supplier intake remains open; buyer public intake remains disabled until the hosted public release checks are complete.

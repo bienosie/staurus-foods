@@ -1,6 +1,6 @@
 # Buyer privacy notice and review procedure, draft 10 December 2026
 
-This is an internal draft for the planned buyer capture release. It is not the notice currently served on the public website. Stephen confirmed the business address, three-month review interval and option to delegate tasks to authorised colleagues on 10 December 2026. Provider/transfer wording and hosted release checks remain to be finalised before publication.
+This is an internal draft for the planned buyer capture release. It is not the notice currently served on the public website. Stephen confirmed the business address, three-month review interval and option to delegate tasks to authorised colleagues on 10 December 2026. A corresponding buyer notice is prepared in `site/privacy.html` for the capture release. It is not yet published. Hosted release checks remain before publication; this source notice must ship with the matching capture behaviour.
 
 ## Notice text for the buyer form
 
@@ -63,3 +63,14 @@ Initial owner: Stephen. New enquiries should be reviewed on working days. Closed
 - Supabase API-key documentation: secret keys stay server-side and use the apikey header: https://supabase.com/docs/guides/getting-started/api-keys
 
 The operational details above come from the implemented Foods code and existing deployment records. This draft is not a legal compliance certification.
+
+## Release copy and provider references
+
+The prepared `site/privacy.html` includes the confirmed address, quarterly review, human review queue, assigned tasks, provider categories, international processing, rights, retry storage and abuse protection. Publish it only with the matching buyer-capture release; the current public email-only route still needs its existing notice.
+
+Provider references checked on 10 December 2026:
+
+- Cloud Next describes itself as processor for customer data and its DPA as an addendum to the customer terms: https://www.cloudnext.uk/legal/gdpr-data-processing-agreement/
+- Supabase's DPA describes its processor role and forms part of the relevant customer agreement: https://supabase.com/legal/customer-resources/data-processing-addendum
+
+These published documents establish the providers' stated arrangements, not a certification of this deployment or an account-specific transfer assessment. The prepared notice does not claim that every processing location is the UK or that every transfer assessment is complete. Retain account agreements and the business-contact interest assessment with the operational privacy records.
