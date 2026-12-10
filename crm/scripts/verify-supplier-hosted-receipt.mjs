@@ -29,6 +29,13 @@ try {
   const baselinePath=env.FOODS_HOSTED_RECEIPT_PATH+'.baseline';
   if(process.argv.includes('--before')) {
     stage='baseline-fixture';
+    if(env.FOODS_PRIOR_RECEIPT_RUN){
+      assert.match(env.FOODS_PRIOR_RECEIPT_RUN,/^\d+$/);
+      const priorCompany='TEST ONLY - Foods hosted relay supplier-receipt-'+env.FOODS_PRIOR_RECEIPT_RUN+'-1';
+      const prior=(await db.query("select id,request_id,status from public.sf_supplier_applications where payload->>'company'=$1",[priorCompany])).rows;
+      console.log(JSON.stringify({prior_run:env.FOODS_PRIOR_RECEIPT_RUN,prior_labelled_applications:prior}));
+      assert.equal(prior.length,0,'Reconcile a received earlier application before any repeat test');
+    }
     assert.equal(rows.length,0,'An existing fixture must be reconciled before another run');
     await writeFile(baselinePath,JSON.stringify({project,source_commit:env.GITHUB_SHA,run_id:env.GITHUB_RUN_ID,counts}),{flag:'wx',mode:0o600});
     console.log(JSON.stringify({fixed_foods_project:true,read_only:true,owner_admin_active:true,existing_run_fixture:false}));

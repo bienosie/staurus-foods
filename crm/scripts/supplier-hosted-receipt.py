@@ -110,10 +110,20 @@ def run(env):
             headers.update({'Origin':origin,'Content-Type':'application/x-www-form-urlencoded'})
             data=urllib.parse.urlencode(payload).encode()
         try:
-            with opener.open(urllib.request.Request(base+filename,headers=headers,data=data),timeout=20) as r:return r.status,r.read(20000)
-        except urllib.error.HTTPError as error:return error.code,error.read(20000)
+            with opener.open(urllib.request.Request(base+filename,headers=headers,data=data),timeout=20) as r:result=(r.status,r.read(20000))
+        except urllib.error.HTTPError as error:result=(error.code,error.read(20000))
+        print(json.dumps({'hosted_check':filename,'authenticated':auth,'method':'POST' if data else 'GET','http_status':result[0]}),flush=True)
+        return result
     def operation(sftp):
         route.inspect(sftp)
+        prior=env.get('FOODS_PRIOR_RECEIPT_RUN','')
+        if prior:
+            if not re.fullmatch(r'\d+',prior):raise ValueError('Invalid prior run')
+            for old in [route.HOME+'/preview-site/supplier-receipt-'+prior+'-1',route.HOME+'/private-auth/supplier-receipt-'+prior+'-1']:
+                try:sftp.lstat(old)
+                except FileNotFoundError:continue
+                raise ValueError('Prior temporary directory needs reconciliation')
+            print(json.dumps({'prior_run':prior,'prior_temporary_directories_absent':True}),flush=True)
         for path in [public,private]:
             try:sftp.lstat(path)
             except FileNotFoundError:continue
@@ -153,7 +163,9 @@ def run(env):
                 'production_handler_unchanged':True,'real_supabase_key_gateway':True,
                 'public_intake_enabled':False,'mail_sent':False,'payment_automation':False,'synthetic_only':True,
                 'browser_form_tested':False,'owner_session_review_tested':False}
-        finally:cleanup(sftp,public,private)
+        finally:
+            cleanup(sftp,public,private)
+            print(json.dumps({'run_id':env['GITHUB_RUN_ID'],'temporary_directories_removed':True}),flush=True)
     result=route.connection.main(operation)
     result['temporary_public_and_private_files_removed']=True
     target=Path(env['FOODS_HOSTED_RECEIPT_PATH'])
