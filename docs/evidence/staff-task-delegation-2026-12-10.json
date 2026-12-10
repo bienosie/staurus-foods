@@ -50,9 +50,16 @@
     "buyer_intake_enabled": false
   },
   "preview": {
-    "url": "https://preview.staurusfoods.com/crm-406a3a2ca6078c781fa25c04d61417f84cd73804/",
-    "job": 149375015286,
-    "outcome": "pending"
+    "url": "https://preview.staurusfoods.com/crm-79d0fc3458ef4c57660374cb225f54f189aa06a5/",
+    "source": "79d0fc3458ef4c57660374cb225f54f189aa06a5",
+    "run": 48609380387,
+    "job": 149377755034,
+    "outcome": "success",
+    "anonymous_denied": true,
+    "authenticated_http_access": true,
+    "exact_hosted_bytes": true,
+    "security_headers": true,
+    "database_commissioning_repeated": false
   },
   "incremental_service_cost_usd": 0,
   "limits": [
@@ -61,5 +68,18 @@
     "Task dates are independent of pipeline follow-up dates",
     "New buyer privacy notice is source-only until matching public capture release",
     "Signed-in owner task walkthrough not performed"
-  ]
+  ],
+  "latest_checked_source": "79d0fc3458ef4c57660374cb225f54f189aa06a5",
+  "latest_ci_run": 48609379868,
+  "latest_ci_conclusion": "success",
+  "static_run": 48609379796,
+  "static_conclusion": "success",
+  "initial_preview_attempt": {
+    "run": 48608138455,
+    "job": 149375015286,
+    "source": "406a3a2ca6078c781fa25c04d61417f84cd73804",
+    "outcome": "failed_before_upload",
+    "reason": "tasks.js omitted from complete deployment allowlist",
+    "database_commissioning_succeeded": true
+  }
 }
