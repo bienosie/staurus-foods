@@ -25,5 +25,24 @@
   "payment_or_outreach_performed": false,
   "remaining_fixture": "The existing TEST ONLY enquiry now has one labelled requirement version and an activity note. Retained for commissioning; not a genuine prospect.",
   "follow_up_issue_found": "The requirements edit form reused its saved historical follow-up when the current pipeline date was later cleared or changed. Regression fix uses the current enquiry date and labels historical action as recorded with that version.",
-  "follow_up_fix_hosted_status": "pending"
+  "follow_up_fix_hosted_status": "passed",
+  "follow_up_fix_source_commit": "7851fe395acbca6fd554c42b4cf4789a11cad6be",
+  "follow_up_fix_ci_run": 48494882697,
+  "follow_up_fix_ci_passed": true,
+  "follow_up_fix_commissioning_run": 48494882641,
+  "follow_up_fix_owner_session_tested": false,
+  "follow_up_fix_preview": {
+    "url": "https://preview.staurusfoods.com/crm-7851fe395acbca6fd554c42b4cf4789a11cad6be/",
+    "manifest_files_verified": 16,
+    "anonymous_denial": true,
+    "authenticated_http_access": true,
+    "exact_bytes_and_security_headers": true
+  },
+  "follow_up_fix_pre_deployment_backup": {
+    "remote_checksum_verified": true,
+    "sha256": "8eaaad6bd154e6c38201737f14afdb571cc34a1519cf4dba1a874e46ef9c7c98",
+    "encrypted_bytes": 523539,
+    "incremental_service_cost_usd": 0,
+    "restore_verified": false
+  }
 }

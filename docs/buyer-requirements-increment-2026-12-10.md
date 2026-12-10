@@ -14,7 +14,7 @@ The staging workflow checks the exact source in CI, takes a fresh owner-key-encr
 
 ## Evidence status
 
-Deployed source: `dde70e8fa47685188254b46e7c7b6f5c42cbad16`. [Open the protected Trading desk](https://preview.staurusfoods.com/crm-dde70e8fa47685188254b46e7c7b6f5c42cbad16/).
+Current deployed source: `7851fe395acbca6fd554c42b4cf4789a11cad6be`. [Open the protected Trading desk](https://preview.staurusfoods.com/crm-7851fe395acbca6fd554c42b4cf4789a11cad6be/).
 
 [Full CRM CI 48492690696](https://github.com/bienosie/staurus-foods/actions/runs/48492690696) passed: 53 Node/PGlite/DOM tests, 42 CRM Python tests, 31 site/transport Python tests, nine real PostgreSQL/PostgREST tests, mobile/desktop Chromium journeys, and exact disposable encrypted restoration across 20 tables. [Recovery package CI 48492690674](https://github.com/bienosie/staurus-foods/actions/runs/48492690674) also passed historical/current synthetic restores and Windows parser/mock checks. The local GPG agent limitation was resolved by running the complete suite on CI, not by skipping encryption checks.
 
@@ -27,3 +27,5 @@ The owner reported a successful local restore of the historical 9 December buyer
 Next product work: supplier relay activation checks and evidence-backed buyer identity qualification. Public intake remains disabled. This increment improves structured demand and follow-up; it does not declare the entire supplier/buyer intelligence plan complete.
 
 The owner walkthrough exposed a current-versus-historical follow-up ambiguity. The form now takes its current date from the enquiry, including an explicitly cleared date; the requirement snapshot retains its original action/date with a clear historical label. Regression tests cover changing and clearing the pipeline follow-up without altering requirement history. Deployment verification for this correction is recorded in the walkthrough receipt.
+
+Follow-up correction: [full CI 48494882697](https://github.com/bienosie/staurus-foods/actions/runs/48494882697) and [protected commissioning 48494882641](https://github.com/bienosie/staurus-foods/actions/runs/48494882641) passed for `7851fe395acbca6fd554c42b4cf4789a11cad6be`. The migration checksum was unchanged; its existing ledger entry was validated. A fresh encrypted backup included the labelled owner-session requirement; hosted rehearsal preserved Admin access and operational counts. All 16 protected manifest files passed anonymous denial, authenticated access, exact-byte and header checks. The owner-session save/readback evidence is for the preceding source, and the follow-up correction is covered by DOM/real Chromium regression tests and protected HTTP verification.
