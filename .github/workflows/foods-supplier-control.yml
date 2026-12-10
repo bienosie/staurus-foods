@@ -1,0 +1,66 @@
+name: Control Foods supplier registration
+on:
+  push:
+    branches: ['feature/phase-2-buyer-crm']
+    paths: ['.github/workflows/foods-supplier-control.yml']
+permissions:
+  contents: read
+jobs:
+  checked-source:
+    if: github.repository == 'bienosie/staurus-foods' && github.event.repository.private == false && github.ref == 'refs/heads/feature/phase-2-buyer-crm' && contains(github.event.head_commit.message, '[foods-open-approved]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      actions: read
+    steps:
+      - name: Require successful full CRM checks for this exact source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECK_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            result="$(gh api "repos/bienosie/staurus-foods/actions/runs?head_sha=$CHECK_SHA&event=push&per_page=100" --jq '[.workflow_runs[] | select(.name == "Phase 2 buyer CRM checks")][0] | if . == null then "pending" else .status + ":" + (.conclusion // "") end')"
+            if [ "$result" = 'completed:success' ]; then exit 0; fi
+            if [[ "$result" == completed:* ]]; then echo 'Source checks did not pass; commissioning stopped.'; exit 1; fi
+            sleep 10
+          done
+          echo 'Source checks not confirmed; commissioning stopped.'
+          exit 1
+  registration-control:
+    if: always() && github.repository == 'bienosie/staurus-foods' && github.event.repository.private == false && github.ref == 'refs/heads/feature/phase-2-buyer-crm' && ((contains(github.event.head_commit.message, '[foods-open-approved]') && needs.checked-source.result == 'success') || contains(github.event.head_commit.message, '[foods-pause]'))
+    needs: checked-source
+    environment: preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: cloudnext-deployment
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-deploy.txt
+      - name: Pin the existing Foods hosting identity
+        run: |
+          set -euo pipefail
+          ssh-keyscan -T 15 -p 22 -t rsa ssh.gb.stackcp.com > "$RUNNER_TEMP/foods-host-key"
+          test "$(ssh-keygen -lf "$RUNNER_TEMP/foods-host-key" -E sha256 | awk '{print $2}')" = 'SHA256:KlbVjzb5BI2vyBtX3kK0ZDSCdHAQLWZpIC15HD+26xU'
+      - name: Apply the reviewed registration state and verify public response
+        env:
+          FOODS_REPOSITORY_PUBLIC: ${{ !github.event.repository.private }}
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_VERIFIED_RSA_ONLY: 'true'
+          FOODS_INTAKE_ACTION: ${{ contains(github.event.head_commit.message, '[foods-open-approved]') && 'open' || 'pause' }}
+          FOODS_PUBLIC_INTAKE_APPROVED: ${{ contains(github.event.head_commit.message, '[foods-open-approved]') }}
+          FOODS_PAUSED_RELEASE_SHA: '6819370e5effa3e70a725cec273ef2f630d446a4'
+        run: |
+          set -euo pipefail
+          export SFTP_KNOWN_HOSTS="$(cat "$RUNNER_TEMP/foods-host-key")"
+          python crm/scripts/control-supplier-intake.py
