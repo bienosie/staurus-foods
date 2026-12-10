@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-09",
+  "source_sha": "b0a030e83aabf5d690d1b19d827ed53cfcee9fc6",
+  "project_ref": "fpseihhfrkhpbmpahqgm",
+  "ci_run": 48357026621,
+  "commissioning_run": 48357026645,
+  "migration": "20261209165051_supplier_applications",
+  "migration_sha256": "b59224ed6b1368c59e4a6e3c830455bc2a2c136f35e1760a235206876918ee68",
+  "pre_migration_backup": {
+    "encrypted_bytes": 485143,
+    "sha256": "3c3b099e30ff428d4d325923adc7509e6209f4a61d40a7f4d584e8650dcc1235",
+    "remote_checksum_verified": true,
+    "incremental_service_cost_usd": 0,
+    "actual_restore_verified": false
+  },
+  "ci": {
+    "node_tests": 48,
+    "crm_python_tests": 42,
+    "site_transport_python_tests": 31,
+    "postgres_http_tests": 8,
+    "chromium_mobile_and_desktop": true,
+    "disposable_restore_tables": 18,
+    "disposable_restore_exact_data_and_controls": true
+  },
+  "hosted_sql": {
+    "rls_and_grants": true,
+    "phone_only_conversion": true,
+    "duplicate_retry": true,
+    "stale_writes_denied": true,
+    "viewer_and_disabled_checks": true,
+    "synthetic_rehearsal_rolled_back": true,
+    "owner_admin_preserved": true,
+    "buyer_and_supplier_counts_unchanged": true
+  },
+  "protected_preview_verified": true,
+  "public_intake_enabled": false,
+  "not_verified": [
+    "Actual hosted-backup restore",
+    "Public PHP relay to hosted queue",
+    "New owner-session application review and writes"
+  ],
+  "preview_url": "https://preview.staurusfoods.com/crm-b0a030e83aabf5d690d1b19d827ed53cfcee9fc6/",
+  "form_preview_url": "https://preview.staurusfoods.com/crm-b0a030e83aabf5d690d1b19d827ed53cfcee9fc6/supply.html",
+  "protected_http": {
+    "manifest_files": 15,
+    "anonymous_denied": true,
+    "authenticated_http_access": true,
+    "exact_file_parity": true,
+    "required_security_headers": true,
+    "apache_configuration_hidden": true
+  },
+  "owner_browser_check": "Not performed: Edge connection unavailable when opening the new preview."
+}

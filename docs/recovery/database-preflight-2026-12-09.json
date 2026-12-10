@@ -1,0 +1,17 @@
+{
+  "checked_at_utc": "2026-12-09T00:45:24Z",
+  "project_ref": "fpseihhfrkhpbmpahqgm",
+  "workflow_run_id": 48182738368,
+  "job_id": 147945488900,
+  "source_commit": "7c2cd83b17b24c45e0e2e5bbb5962e5d07fd7799",
+  "connection": "session",
+  "tls_mode": "verify-full",
+  "read_only": true,
+  "server_version": 170012,
+  "required_tables_readable": 10,
+  "authentication_passed": true,
+  "recovery_key_challenge_passed": true,
+  "backup_created": false,
+  "restore_verified": false,
+  "private_key_backup_confirmed": false
+}

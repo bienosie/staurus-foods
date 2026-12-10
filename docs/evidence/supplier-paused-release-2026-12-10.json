@@ -1,0 +1,60 @@
+{
+  "source_commit": "6819370e5effa3e70a725cec273ef2f630d446a4",
+  "run_id": "48545273166",
+  "status": "released-paused",
+  "files": {
+    "assets/supplier-registration.css": {
+      "old_sha256": null,
+      "new_sha256": "d243e4b6b1de3814989681dc081839fd3f4d0a39617b81223bb24373e184ff89",
+      "backup_file": null
+    },
+    "assets/supplier-registration.js": {
+      "old_sha256": null,
+      "new_sha256": "6a0ccd8ab2456aa4c15514277beb74582a03595496b6ee91aa4d890fa4ecd882",
+      "backup_file": null
+    },
+    "supplier-privacy.html": {
+      "old_sha256": null,
+      "new_sha256": "6fec15d8ec57daa45f401158698659c18e69348a7f97a7a0d9326faa944f03f0",
+      "backup_file": null
+    },
+    "api/supplier.php": {
+      "old_sha256": null,
+      "new_sha256": "57b6c94f4442d2e323d4c0664fb66a817871ce9b1a8510b814156b8bba1eae2c",
+      "backup_file": null
+    },
+    "supply.html": {
+      "old_sha256": null,
+      "new_sha256": "51ef99938b0eefb636b5fe50736e0b00038b98f2cc52b9b42e3b178cf25024b1",
+      "backup_file": null
+    }
+  },
+  "hosted_config": {
+    "intake_paused": true,
+    "fixed_project": true,
+    "private_key_loaded": true,
+    "http_status": 503,
+    "success": false,
+    "message": "Supplier registration is not open yet. Please contact info@staurusfoods.com."
+  },
+  "temporary_probe_removed": true,
+  "rollback_to_original_verified": true,
+  "final_paused_release_verified": true,
+  "public_intake_enabled": false,
+  "applications_submitted": 0,
+  "database_accessed_by_release": false,
+  "incremental_service_cost_usd": 0,
+  "date": "2026-12-10",
+  "ci_run": 48545272788,
+  "ci_result": "success",
+  "hosted_result": "success",
+  "normal_browser_paused_page_observed": true,
+  "rollback_original_state": "All five target files were absent; removal and reinstallation verified.",
+  "retention_review": {
+    "owner": "Stephen",
+    "interval": "three months",
+    "automatic_deletion": false,
+    "first_review": "2027-03-10",
+    "owner_confirmed": true
+  }
+}

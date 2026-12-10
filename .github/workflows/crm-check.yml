@@ -1,0 +1,215 @@
+name: Phase 2 buyer CRM checks
+on:
+  workflow_dispatch:
+    inputs:
+      verify_staging:
+        description: Read-only HTTP verification of the deployed CRM recovery bundle
+        type: boolean
+        default: false
+      deploy_preview:
+        description: Deploy an immutable private CRM preview after verifying the pinned hosting key
+        type: boolean
+        default: false
+  push:
+    paths: ['crm/**', 'supabase/migrations/**', 'site/api/**', 'site/assets/main.js', 'site/assets/supplier-*', 'site/supply.html', 'site/supplier-privacy.html', 'tests/**', '.github/workflows/crm-check.yml', '.github/workflows/foods-application-staging.yml', '.github/workflows/foods-requirement-staging.yml', '.github/workflows/foods-supplier-readiness.yml', '.github/workflows/foods-supplier-receipt.yml', '.github/workflows/foods-recovery-download.yml', '.github/workflows/foods-browser-diagnostic.yml', '.github/workflows/foods-recovery-close.yml', '.github/workflows/foods-owner-browser.yml', '.github/workflows/foods-supplier-config.yml', '.github/workflows/foods-buyer-config.yml', '.github/workflows/foods-buyer-staging.yml', '.github/workflows/foods-task-staging.yml', '.github/workflows/foods-task-preview.yml', '.github/workflows/foods-supplier-paused.yml', '.github/workflows/foods-buyer-paused.yml', '.github/workflows/foods-buyer-receipt.yml', '.github/workflows/foods-buyer-control.yml', '.github/workflows/foods-supplier-control.yml']
+  pull_request:
+    paths: ['crm/**', 'supabase/migrations/**', 'site/api/**', 'site/assets/main.js', 'site/assets/supplier-*', 'site/supply.html', 'site/supplier-privacy.html', 'tests/**', '.github/workflows/crm-check.yml', '.github/workflows/foods-application-staging.yml', '.github/workflows/foods-requirement-staging.yml', '.github/workflows/foods-supplier-readiness.yml', '.github/workflows/foods-supplier-receipt.yml', '.github/workflows/foods-recovery-download.yml', '.github/workflows/foods-browser-diagnostic.yml', '.github/workflows/foods-recovery-close.yml', '.github/workflows/foods-owner-browser.yml', '.github/workflows/foods-supplier-config.yml', '.github/workflows/foods-buyer-config.yml', '.github/workflows/foods-buyer-staging.yml', '.github/workflows/foods-task-staging.yml', '.github/workflows/foods-task-preview.yml', '.github/workflows/foods-supplier-paused.yml', '.github/workflows/foods-buyer-paused.yml', '.github/workflows/foods-buyer-receipt.yml', '.github/workflows/foods-buyer-control.yml', '.github/workflows/foods-supplier-control.yml']
+permissions:
+  contents: read
+jobs:
+  deploy-recovery-preview:
+    # Only the authorised Foods commissioning branch can deploy a new private preview.
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_preview && inputs.verify_staging && github.ref == 'refs/heads/feature/phase-2-buyer-crm'
+    needs: [isolated-crm, postgres-http, protected-staging-http, supplier-browser]
+    environment: preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: cloudnext-deployment
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the protected CRM release
+        env:
+          SF_CRM_URL: https://fpseihhfrkhpbmpahqgm.supabase.co
+          SF_CRM_PUBLISHABLE_KEY: sb_publishable_88jdiBAo13pn4rigd6QyOw_LdYze293
+          SF_CRM_AUTH_FILE: /home/sites/10b/f/ffe8ba666a/private-auth/.htpasswd.txt
+        run: node crm/scripts/build-staging.mjs
+      - run: python -m pip install -r requirements-deploy.txt
+      - name: Upload an immutable CRM preview
+        run: python crm/scripts/deploy-staging.py --bundle "dist/crm-staging-$GITHUB_SHA"
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ vars.SFTP_PORT || '22' }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+          SFTP_KNOWN_HOSTS: ${{ secrets.SFTP_KNOWN_HOSTS }}
+          PREVIEW_DIR: ${{ vars.PREVIEW_DIR }}
+          PRODUCTION_DIR: ${{ vars.PRODUCTION_DIR }}
+          PREVIEW_PROTECTION_VERIFIED: ${{ vars.PREVIEW_PROTECTION_VERIFIED }}
+      - name: Verify every hosted application and recovery file
+        env:
+          PREVIEW_HTTP_USER: ${{ secrets.PREVIEW_HTTP_USER || 'staurus-preview' }}
+          PREVIEW_HTTP_PASSWORD: ${{ secrets.PREVIEW_HTTP_PASSWORD }}
+        run: |
+          python crm/scripts/verify-staging-http.py --bundle "dist/crm-staging-$GITHUB_SHA" > crm-new-preview-verification.json
+          cat crm-new-preview-verification.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crm-new-preview-verification
+          path: crm-new-preview-verification.json
+          retention-days: 30
+  protected-staging-http:
+    # This owned commissioning branch may read the fixed staging origin. PR events never receive credentials.
+    if: github.ref == 'refs/heads/feature/phase-2-buyer-crm' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.verify_staging))
+    environment: preview
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rebuild the exact deployed source without credentials
+        env:
+          SF_CRM_URL: https://fpseihhfrkhpbmpahqgm.supabase.co
+          SF_CRM_PUBLISHABLE_KEY: sb_publishable_88jdiBAo13pn4rigd6QyOw_LdYze293
+          SF_CRM_AUTH_FILE: /home/sites/10b/f/ffe8ba666a/private-auth/.htpasswd.txt
+        run: |
+          git merge-base --is-ancestor 05955d54198c7438e6899cf35759c050d986ec26 HEAD
+          git worktree add --detach "$RUNNER_TEMP/crm-staging-source" 05955d54198c7438e6899cf35759c050d986ec26
+          cd "$RUNNER_TEMP/crm-staging-source"
+          node crm/scripts/build-staging.mjs
+      - name: Verify protected HTTP files without buyer writes
+        env:
+          PREVIEW_HTTP_USER: ${{ secrets.PREVIEW_HTTP_USER || 'staurus-preview' }}
+          PREVIEW_HTTP_PASSWORD: ${{ secrets.PREVIEW_HTTP_PASSWORD }}
+        run: |
+          python crm/scripts/verify-staging-http.py --bundle "$RUNNER_TEMP/crm-staging-source/dist/crm-staging-05955d54198c7438e6899cf35759c050d986ec26" > crm-http-verification.json
+          cat crm-http-verification.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crm-protected-http-verification
+          path: crm-http-verification.json
+          retention-days: 30
+  isolated-crm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: crm/package-lock.json
+      - run: npm ci
+        working-directory: crm
+      - run: npm run check && npm test
+        working-directory: crm
+      - run: python -m unittest discover -s crm/tests -p 'test_*.py' -v
+      - name: PHP syntax and isolated transport checks
+        run: |
+          php -l site/api/enquiry.php
+          php -l site/api/crm.php
+          php -l site/api/buyer-config.php
+          php -l site/api/supplier.php
+          python -m unittest discover -s tests -v
+      - name: Verify unchanged release packaging controls
+        run: |
+          python scripts/build.py --output dist/preview --sha "$GITHUB_SHA" --preview
+          python scripts/build.py --output dist/production --sha "$GITHUB_SHA"
+  supplier-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+        working-directory: crm
+      - name: Check mobile and desktop supplier and buyer flows in real Chromium
+        run: CHROME_BIN="$(command -v google-chrome)" node crm/tests/supplier-browser.mjs
+  postgres-http:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: sf_crm_test
+          POSTGRES_PASSWORD: sf_fixture_only
+        ports: ['55432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sf_crm_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      SF_CRM_TEST_MODE: ephemeral-ci
+      PGHOST: 127.0.0.1
+      PGPORT: '55432'
+      PGUSER: postgres
+      PGPASSWORD: sf_fixture_only
+      PGDATABASE: sf_crm_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: crm/package-lock.json
+      - run: npm ci
+        working-directory: crm
+      - name: Initialise disposable database
+        run: node tests/http/prepare.mjs --prepare
+        working-directory: crm
+      - name: Start local PostgREST
+        run: |
+          docker run -d --name sf-crm-postgrest --network host \
+            -e PGRST_DB_URI=postgres://authenticator:sf_fixture_only@127.0.0.1:55432/sf_crm_test \
+            -e PGRST_DB_SCHEMAS=public \
+            -e PGRST_DB_ANON_ROLE=anon \
+            -e PGRST_JWT_SECRET=staurus-foods-ci-only-signing-key-0000000000000000 \
+            -e PGRST_SERVER_HOST=127.0.0.1 \
+            -e PGRST_SERVER_PORT=33000 \
+            postgrest/postgrest:v16.6
+      - name: Exercise real database HTTP contracts
+        run: node --test tests/http/postgrest.test.mjs
+        working-directory: crm
+      - name: Exercise real PHP relay through TLS and the disposable staff review API
+        run: |
+          # This job has no hosted credentials. The managed hostname cannot leave loopback.
+          printf '%s\n' '127.0.0.1 fpseihhfrkhpbmpahqgm.supabase.co' | sudo tee -a /etc/hosts >/dev/null
+          node crm/tests/http/supplier-relay-e2e.mjs
+          node crm/tests/http/buyer-relay-e2e.mjs
+          node crm/tests/http/tasks-e2e.mjs
+      - name: Encrypt, decrypt and restore the disposable database
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          python crm/tests/http/encrypted-rehearsal.py
+          node crm/tests/http/restore-check.mjs > crm-restore-verification.json
+          cat crm-restore-verification.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crm-disposable-restore-verification
+          path: crm-restore-verification.json
+          retention-days: 30
+      - name: Stop disposable API
+        if: always()
+        run: docker rm -f sf-crm-postgrest || true

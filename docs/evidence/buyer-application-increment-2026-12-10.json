@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-10",
+  "source_commit": "85875c1dcd84443f69600010d589ab6c5f64256e",
+  "scope": "Buyer review queue and deliberate company/contact reconciliation; source and disposable fixtures only",
+  "ci_run": 48559329866,
+  "ci_conclusion": "success",
+  "static_run": 48559329873,
+  "static_conclusion": "success",
+  "checks": {
+    "node_tests": 69,
+    "crm_python_tests": 69,
+    "site_and_php_tests": 35,
+    "postgres_http_contracts": 9,
+    "buyer_claim_creates_no_company_contact_or_enquiry": true,
+    "exact_retry_and_changed_replay": true,
+    "explicit_company_and_contact_selection": true,
+    "same_identity_collision_rolls_back": true,
+    "new_company_unverified_and_enquiry_new": true,
+    "original_payload_source_and_consent_preserved": true,
+    "immutable_review_history": true,
+    "stale_review_and_conversion_denied": true,
+    "viewer_writes_denied": true,
+    "anonymous_and_outsider_reads_denied": true,
+    "revocation_and_logout_clear_staff_ui": true,
+    "mobile_and_desktop_browser": true,
+    "real_php_tls_postgrest_postgres_review_and_conversion": true,
+    "encrypted_restore_tables": 22,
+    "restored_data_and_controls_match": true,
+    "existing_protected_preview_read_only_check": true
+  },
+  "jobs": {
+    "browser": 149197088685,
+    "postgres_http": 149197089215,
+    "isolated_crm": 149197089251,
+    "existing_preview": 149197089365
+  },
+  "release_state": {
+    "managed_migration_applied": false,
+    "new_staff_ui_deployed": false,
+    "public_buyer_capture_enabled": false,
+    "supplier_intake_changed": false,
+    "external_test_email_sent": false,
+    "new_paid_service_created": false
+  },
+  "remaining_launch_stages": [
+    "Separate private buyer configuration and bounded abuse controls",
+    "Buyer processing notice and operating procedure",
+    "Recoverable backup, additive migration, protected deployment, hosted walkthrough, pause/rollback verification and activation"
+  ],
+  "limitations": [
+    "Staff-recorded identity checks are not independent proof of a genuine buyer",
+    "Conversion is not credit, payment or procurement approval",
+    "No live migration or hosted buyer walkthrough was performed",
+    "Existing email alerts are best effort and exact retries can repeat an alert",
+    "The legacy manual buyer creation RPC remains unchanged; the proposed public relay uses the new queue RPC"
+  ]
+}

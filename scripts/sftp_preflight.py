@@ -2,13 +2,25 @@
 import json, os, stat, tempfile
 from pathlib import Path
 
+def verified_rsa_options(key):
+    """Use only RSA/SHA-2 host signatures for the RSA key confirmed by CloudNext."""
+    import base64, hashlib
+    expected = 'SHA256:KlbVjzb5BI2vyBtX3kK0ZDSCdHAQLWZpIC15HD+26xU'
+    actual = 'SHA256:' + base64.b64encode(hashlib.sha256(key.asbytes()).digest()).decode().rstrip('=')
+    if key.get_name() != 'ssh-rsa' or actual != expected:
+        raise ValueError('RSA key must match the independently confirmed CloudNext fingerprint')
+    # ssh-rsa here is the legacy SHA-1 signature algorithm, not the RSA public-key format.
+    # Paramiko still matches the negotiated RSA/SHA-2 key against the ssh-rsa known_hosts entry.
+    return {'keys': ['ssh-ed25519', 'ecdsa-sha2-nistp256', 'ecdsa-sha2-nistp384',
+                     'ecdsa-sha2-nistp521', 'ssh-dss', 'ssh-rsa']}
+
 def configured(name):
     value = os.environ.get(name, "").strip()
     if not value:
         raise ValueError("Missing required configuration: " + name)
     return value
 
-def main():
+def main(operation=None):
     import paramiko
     host = configured("SFTP_HOST")
     user = configured("SFTP_USER")
@@ -28,6 +40,13 @@ def main():
             options = dict(hostname=host, username=user, port=22,
                 allow_agent=False, look_for_keys=False, timeout=20, auth_timeout=20,
                 banner_timeout=20)
+            if os.environ.get('SFTP_VERIFIED_RSA_ONLY') == 'true':
+                if host != 'ssh.gb.stackcp.com':
+                    raise ValueError('The RSA pin is confirmed only for the CloudNext SSH endpoint')
+                pinned = client.get_host_keys().lookup(host).get('ssh-rsa')
+                if pinned is None:
+                    raise ValueError('A verified RSA known_hosts entry is required')
+                options['disabled_algorithms'] = verified_rsa_options(pinned)
             private_key = os.environ.get("SFTP_PRIVATE_KEY", "").strip()
             if private_key:
                 keyfile = Path(temp) / "deploy_key"
@@ -38,6 +57,8 @@ def main():
                 options["password"] = configured("SFTP_PASSWORD")
             client.connect(**options)
             with client.open_sftp() as sftp:
+                if operation is not None:
+                    return operation(sftp)
                 path = os.environ.get("INSPECT_DIRECTORY", ".")
                 if not path or "\x00" in path or ".." in path.split("/"):
                     raise ValueError("Invalid inspection directory")

@@ -26,7 +26,7 @@ GitHub workflow failure notifications depend on the owner's account settings; no
 
 Supabase documents pausing after low activity over seven days and states that a few daily requests usually help but do not guarantee availability. This script is a health check and best-effort keep-alive, not an uptime guarantee, and it cannot resume an already paused project. GitHub schedules can be delayed or dropped, and public-repository schedules can be disabled after 60 days without repository activity. Review the schedule if development pauses.
 
-The export is logical, with the same omissions as the commissioning archive: global roles/passwords, managed service configuration and Storage object files. Actual hosted archive restoration remains deferred by the owner and unverified. Automating capture does not close that live-intake gate. No website release, buyer capture, paid advertising or commercial outreach is performed by these workflows.
+The export is logical, with the same omissions as the commissioning archive: global roles/passwords, managed service configuration and Storage object files. The owner reported successful isolated archive restoration and local SQL permission checks for both the historical and current archives on 10 December. See [current recovery evidence](current-archive-recovery-2026-12-10.md). Replacement managed services and live-source comparison remain unverified. No website release, buyer capture, paid advertising or commercial outreach is performed by these workflows.
 
 ## Evidence and references
 
@@ -38,7 +38,7 @@ Hosted checks completed on 9 December 2026:
 - [Default-branch commissioning run 48243088613](https://github.com/bienosie/staurus-foods/actions/runs/48243088613) passed both the live health check and the workflow-dispatch job.
 - Its [dispatched backup run 48243099729](https://github.com/bienosie/staurus-foods/actions/runs/48243099729) passed. At 06:21:57 UTC it reported `already_backed_up_today: true`, `remote_checksum_verified: true` and `restore_verified: false`, confirming same-day duplicate prevention against private hosted storage.
 - CRM checks 48242852468, isolated operations static/PHP checks 48243006464, and merged-main static/PHP checks 48243088622 all passed.
-- The bootstrap trigger and actual downstream backup have been exercised. Future cron delivery and uninterrupted Supabase availability are not guaranteed; a database restore has not been rehearsed.
+- The bootstrap trigger and actual downstream backup have been exercised. Future cron delivery and uninterrupted Supabase availability are not guaranteed; the owner subsequently reported successful local archive restore rehearsals, as recorded above.
 
 
 - https://supabase.com/docs/guides/platform/free-project-pausing

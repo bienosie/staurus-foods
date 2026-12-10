@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-09",
+  "source_commit": "8b57a570078747b6ed836a7a401f59aec9b3335e",
+  "recovery_ci_run": 48394888882,
+  "crm_ci_run": 48394888712,
+  "image": "supabase/postgres@sha256:f371b5f3f2ac0a05703f33d6e6134515fb2498cab708fb948a0aeb7481467c00",
+  "runner_sha256": "11247a2a30c127afd935daab2c514ec4d6605bbdd03e10f6e0efc5d2ddd228a5",
+  "synthetic_historical_restore_passed": true,
+  "synthetic_current_restore_passed": true,
+  "windows_powershell_51_parser_passed": true,
+  "windows_mock_argument_and_cleanup_test_passed": true,
+  "actual_owner_archive_restored": false,
+  "live_supabase_changed": false,
+  "public_intake_enabled": false,
+  "new_paid_services": false,
+  "owner_browser_walkthrough": "Awaiting staff sign-in; later state read became unresponsive and was stopped."
+}

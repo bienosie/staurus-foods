@@ -1,0 +1,126 @@
+name: Commission private Foods application staging
+# Full source checks include network-disabled PHP relay tests.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feature/phase-2-buyer-crm']
+    paths: ['.github/workflows/foods-application-staging.yml']
+permissions:
+  contents: read
+jobs:
+  checked-source:
+    if: github.repository == 'bienosie/staurus-foods' && github.event.repository.private == false && github.ref == 'refs/heads/feature/phase-2-buyer-crm'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      actions: read
+    steps:
+      - name: Require successful full CRM checks for this exact source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECK_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            result="$(gh api "repos/bienosie/staurus-foods/actions/runs?head_sha=$CHECK_SHA&event=push&per_page=100" --jq '[.workflow_runs[] | select(.name == "Phase 2 buyer CRM checks")][0] | if . == null then "pending" else .status + ":" + (.conclusion // "") end')"
+            if [ "$result" = 'completed:success' ]; then exit 0; fi
+            if [[ "$result" == completed:* ]]; then echo 'Source checks did not pass; commissioning stopped.'; exit 1; fi
+            sleep 10
+          done
+          echo 'Source checks not confirmed; commissioning stopped.'
+          exit 1
+  database:
+    needs: checked-source
+    environment: foods-backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency:
+      group: foods-encrypted-backup
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+        working-directory: crm
+      - run: python -m pip install -r requirements-deploy.txt
+      - run: docker pull postgres:17
+      - name: Pin the provider-confirmed RSA hosting identity
+        run: |
+          set -euo pipefail
+          ssh-keyscan -T 15 -p 22 -t rsa ssh.gb.stackcp.com > "$RUNNER_TEMP/foods-host-key"
+          test "$(ssh-keygen -lf "$RUNNER_TEMP/foods-host-key" -E sha256 | awk '{print $2}')" = 'SHA256:KlbVjzb5BI2vyBtX3kK0ZDSCdHAQLWZpIC15HD+26xU'
+      - name: Confirm staging route and save a fresh encrypted backup
+        env:
+          FOODS_BACKUP_DATABASE_PASSWORD: ${{ secrets.FOODS_BACKUP_DATABASE_PASSWORD }}
+          FOODS_BACKUP_OUTPUT_DIR: ${{ runner.temp }}/foods-supplier-backup
+          FOODS_REPOSITORY_PUBLIC: ${{ !github.event.repository.private }}
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_VERIFIED_RSA_ONLY: 'true'
+        run: |
+          set -euo pipefail
+          export SFTP_KNOWN_HOSTS="$(cat "$RUNNER_TEMP/foods-host-key")"
+          python crm/scripts/foods-preview-route.py --inspect
+          mkdir -m 700 "$FOODS_BACKUP_OUTPUT_DIR"
+          python crm/scripts/backup-before-supplier.py
+      - name: Apply pinned application migration and rehearse rolled-back staff controls
+        env:
+          FOODS_BACKUP_DATABASE_PASSWORD: ${{ secrets.FOODS_BACKUP_DATABASE_PASSWORD }}
+          FOODS_BACKUP_OUTPUT_DIR: ${{ runner.temp }}/foods-supplier-backup
+          FOODS_REPOSITORY_PUBLIC: ${{ !github.event.repository.private }}
+        run: node crm/scripts/commission-applications.mjs
+      - name: Remove temporary ciphertext and receipts
+        if: always()
+        run: rm -rf -- "$RUNNER_TEMP/foods-supplier-backup"
+  protected-preview:
+    needs: database
+    environment: preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    concurrency:
+      group: cloudnext-deployment
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build protected staff preview
+        env:
+          SF_CRM_URL: https://fpseihhfrkhpbmpahqgm.supabase.co
+          SF_CRM_PUBLISHABLE_KEY: sb_publishable_88jdiBAo13pn4rigd6QyOw_LdYze293
+          SF_CRM_AUTH_FILE: /home/sites/10b/f/ffe8ba666a/private-auth/.htpasswd.txt
+        run: node crm/scripts/build-staging.mjs
+      - run: python -m pip install -r requirements-deploy.txt
+      - name: Pin the existing RSA identity
+        run: |
+          set -euo pipefail
+          ssh-keyscan -T 15 -p 22 -t rsa ssh.gb.stackcp.com > "$RUNNER_TEMP/foods-host-key"
+          test "$(ssh-keygen -lf "$RUNNER_TEMP/foods-host-key" -E sha256 | awk '{print $2}')" = 'SHA256:KlbVjzb5BI2vyBtX3kK0ZDSCdHAQLWZpIC15HD+26xU'
+      - name: Upload immutable supplier preview
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_VERIFIED_RSA_ONLY: 'true'
+          PREVIEW_DIR: /home/sites/10b/f/ffe8ba666a/preview-site
+          PRODUCTION_DIR: /home/sites/10b/f/ffe8ba666a/public_html
+          PREVIEW_PROTECTION_VERIFIED: 'true'
+        run: |
+          set -euo pipefail
+          export SFTP_KNOWN_HOSTS="$(cat "$RUNNER_TEMP/foods-host-key")"
+          python crm/scripts/foods-preview-route.py --bundle "dist/crm-staging-$GITHUB_SHA"
+      - name: Verify public denial, staff HTTP access and exact deployed bytes
+        env:
+          PREVIEW_HTTP_USER: ${{ secrets.PREVIEW_HTTP_USER || 'staurus-preview' }}
+          PREVIEW_HTTP_PASSWORD: ${{ secrets.PREVIEW_HTTP_PASSWORD }}
+        run: python crm/scripts/verify-staging-http.py --bundle "dist/crm-staging-$GITHUB_SHA"

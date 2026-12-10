@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-10",
+  "release": {
+    "source_commit": "23842b925b4c9c4d30d5c8fc20bed2ad71462c88",
+    "run_id": "48617564491",
+    "status": "released-paused",
+    "files": {
+      "enquire.html": {
+        "old_sha256": "3dcceee0446b36dcabc7c66fd61829541fcc7da20b70c7e7748fcd75f9f59ec1",
+        "new_sha256": "947fdac47ebcd53671348d5870b09179a19ae9b17c74667bed012dff5c59b069",
+        "backup_file": "0.previous"
+      },
+      "api/buyer-config.php": {
+        "old_sha256": null,
+        "new_sha256": "db2c3e379464945c798ea49b904d42e03b9725965b3dd05b8551ca9b0cdee6cd",
+        "backup_file": null
+      },
+      "api/enquiry.php": {
+        "old_sha256": "a4b36089fb958396fe768722c2ff5e530989dcd747d0023969dd3e26413ba540",
+        "new_sha256": "a262723f8c46b04a53d53e78b597fa2064a5ed76f48ea8783af098d4fc7e44fd",
+        "backup_file": "2.previous"
+      },
+      "api/crm.php": {
+        "old_sha256": null,
+        "new_sha256": "51153eb9be07f33bfd4b6684563df078ee29f1b99a720dae966bc0a01d08e287",
+        "backup_file": null
+      },
+      "assets/main.js": {
+        "old_sha256": "d4203270a4a7962cda1ae4254207cf346da9dc9dcd8d2fc9c05ba82a7e032064",
+        "new_sha256": "f18897157c120169cc706b74e32096d6d665c9f9bc9e9ebe65a727014c6c48f8",
+        "backup_file": "4.previous"
+      },
+      "privacy.html": {
+        "old_sha256": "348dc8848dbb334f708dcf54624c5a2f46d540d15cff3a099ec7a96a576c1acc",
+        "new_sha256": "4b77a33b55777c21b3ddde2f2aea05748da05b1b19d9e956d2b57e13d374e31c",
+        "backup_file": "5.previous"
+      }
+    },
+    "hosted_config": {
+      "mode": "paused",
+      "fixed_project": true,
+      "private_key_loaded": true,
+      "rate_directory_private": true
+    },
+    "rollback_to_original_verified": true,
+    "temporary_probe_removed": true,
+    "supplier_files_and_configuration_unchanged": true,
+    "supplier_intake_enabled": true,
+    "buyer_intake_enabled": false,
+    "applications_submitted": 0,
+    "database_accessed_by_release": false,
+    "incremental_service_cost_usd": 0
+  },
+  "ci_run": 48617564353,
+  "ci_conclusion": "success",
+  "release_run": 48617564491,
+  "release_job": 149407148056,
+  "release_conclusion": "success",
+  "browser": {
+    "paused_page_verified": true,
+    "privacy_notice_verified": true,
+    "url": "https://staurusfoods.com/enquire.html",
+    "private_staff_session_tested": false
+  },
+  "limits": [
+    "Buyer intake remains paused at this checkpoint",
+    "No application submitted by the paused release",
+    "Hosted receipt and activation tracked separately"
+  ]
+}

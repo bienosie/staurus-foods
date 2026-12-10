@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-10",
+  "status": "pause-verified-opening-awaits-owner-decision",
+  "source_commit": "1a948be39024d7ac052b591f5fe4d4af9422c3e7",
+  "ci_run": 48546579620,
+  "ci_result": "success",
+  "hosted_control_run": 48546579837,
+  "hosted_control_result": "success",
+  "receipt": {
+    "source_commit": "1a948be39024d7ac052b591f5fe4d4af9422c3e7",
+    "reviewed_release": "6819370e5effa3e70a725cec273ef2f630d446a4",
+    "run_id": "48546579837",
+    "action": "pause",
+    "intake_enabled": false,
+    "public_page_verified": true,
+    "invalid_post_rejected": true,
+    "valid_applications_submitted_by_check": 0,
+    "database_records_modified_by_control": false,
+    "config_mode": "0600",
+    "incremental_service_cost_usd": 0
+  },
+  "opening_tested_in_isolation": true,
+  "public_opening_executed": false,
+  "public_registration_enabled": false,
+  "reviewer": "Stephen",
+  "inactive_closed_review_interval": "three months",
+  "automatic_deletion": false
+}

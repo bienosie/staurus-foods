@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-10",
+  "source_commit": "3556ac184900fcfb38e18bf7db2d0ccb4266e829",
+  "supabase_owner_email_confirmed": "info@staurusfoods.com",
+  "supabase_project": "fpseihhfrkhpbmpahqgm",
+  "dashboard_status": "Healthy",
+  "plan": "Free",
+  "existing_server_key_revealed": false,
+  "existing_server_key_transmitted": false,
+  "ci": {
+    "run_id": 48500531135,
+    "result": "success",
+    "node_tests": 53,
+    "crm_python_tests": 47,
+    "site_transport_python_tests": 31,
+    "postgres_http_tests": 9,
+    "real_php_payload_and_expiry_test": true,
+    "chromium": true,
+    "encrypted_disposable_restore_tables": 20
+  },
+  "activation": {
+    "run_id": 48500531264,
+    "result": "skipped",
+    "explicit_activation_required": true
+  },
+  "hosted_receipt_executed": false,
+  "private_configuration_installed": false,
+  "public_intake_enabled": false,
+  "new_paid_services": false,
+  "pending": [
+    "Specific approval to store the existing Foods server key in the GitHub foods-backup environment and use it temporarily on private CloudNext hosting",
+    "GitHub settings sign-in",
+    "Controlled hosted receipt and staff review"
+  ]
+}

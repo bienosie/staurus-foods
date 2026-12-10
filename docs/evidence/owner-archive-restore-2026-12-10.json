@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-10",
+  "evidence_source": "Owner-pasted Windows PowerShell output in this conversation",
+  "script_source_commit": "8b57a570078747b6ed836a7a401f59aec9b3335e",
+  "runner_sha256": "11247a2a30c127afd935daab2c514ec4d6605bbdd03e10f6e0efc5d2ddd228a5",
+  "script_checksum_gate_passed": true,
+  "archive_filename": "Staurus-Foods-Backup-2026-12-09.dump",
+  "observed_message": "PASS: complete archive restore and local SQL permission checks. Temporary test changes rolled back.",
+  "report_filename": "foods-recovery-test-875805be674a4fa5bdaaaa7d1ef39377.json",
+  "report_contents_independently_inspected": false,
+  "archive_sha256": null,
+  "actual_owner_archive_restore_reported_passed": true,
+  "local_sql_permission_checks_reported_passed": true,
+  "test_changes_rolled_back_reported": true,
+  "live_supabase_changed": false,
+  "later_supplier_application_tables_covered": false,
+  "full_recovery_verified": false,
+  "not_verified": [
+    "Current schema archive recovery",
+    "Replacement Supabase managed services",
+    "Original global roles and passwords",
+    "Source database comparison",
+    "Storage object files"
+  ],
+  "public_intake_enabled": false,
+  "new_paid_services": false
+}

@@ -1,0 +1,31 @@
+name: Foods backup read-only preflight
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feature/phase-2-buyer-crm']
+    paths: ['.github/workflows/foods-backup-preflight.yml', 'crm/scripts/backup-preflight.py', 'crm/config/supabase-root.crt']
+permissions:
+  contents: read
+jobs:
+  preflight:
+    if: github.ref == 'refs/heads/feature/phase-2-buyer-crm'
+    environment: foods-backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: foods-backup-preflight
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test connection guardrails without credentials
+        run: python -m unittest discover -s crm/tests -p 'test_backup_preflight.py' -v
+      - name: Prepare PostgreSQL 17 client without credentials
+        run: docker pull postgres:17
+      - name: Check Foods database access without exporting data
+        env:
+          FOODS_BACKUP_DATABASE_PASSWORD: ${{ secrets.FOODS_BACKUP_DATABASE_PASSWORD }}
+          # Add only the public CA obtained from the Foods dashboard. Missing CA fails closed.
+          SF_CRM_BACKUP_ROOT_CERT: crm/config/supabase-root.crt
+        run: python crm/scripts/backup-preflight.py

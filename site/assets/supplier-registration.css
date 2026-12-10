@@ -1,0 +1,111 @@
+:root {
+  font:
+    17px/1.55 system-ui,
+    sans-serif;
+  color: #19352a;
+  background: #f4f6f1;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 740px;
+  margin: auto;
+  padding: 28px 20px 60px;
+}
+h1 {
+  font-size: clamp(1.9rem, 6vw, 2.8rem);
+  line-height: 1.15;
+}
+a {
+  color: #185e3c;
+}
+form {
+  background: white;
+  padding: 24px;
+  border-radius: 14px;
+  box-shadow: 0 4px 24px #15392010;
+}
+label {
+  display: block;
+  margin: 0 0 18px;
+  font-weight: 600;
+}
+input,
+select,
+textarea,
+button {
+  width: 100%;
+  font: inherit;
+  padding: 12px;
+  border: 1px solid #8b9e91;
+  border-radius: 6px;
+  min-width: 0;
+}
+input,
+select,
+textarea {
+  margin-top: 5px;
+  background: #fff;
+  color: #19352a;
+}
+small {
+  display: block;
+  font-weight: 400;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.permission {
+  font-weight: 400;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.permission input {
+  width: auto;
+  flex: none;
+  margin-top: 7px;
+}
+button {
+  background: #195b3b;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+#application-result {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+footer {
+  margin-top: 28px;
+  font-size: 0.9rem;
+}
+@media (max-width: 520px) {
+  .pair {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  form {
+    padding: 18px;
+  }
+  main {
+    padding: 20px 14px;
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-10",
+  "status": "prepared-disabled",
+  "source_commit": "114ffcd17101efd6b7157e8d6a9e6c2bc6e65aa6",
+  "ci_run": 48543189577,
+  "ci_result": "success",
+  "static_site_run": 48543189474,
+  "static_site_result": "success",
+  "hosting_run": 48543189597,
+  "hosting_result": "success",
+  "hosting_receipt": {
+    "project_ref": "fpseihhfrkhpbmpahqgm",
+    "source_commit": "114ffcd17101efd6b7157e8d6a9e6c2bc6e65aa6",
+    "private_configuration_prepared": true,
+    "already_prepared": false,
+    "intake_enabled": false,
+    "config_mode": "0600",
+    "directory_mode": "0700",
+    "outside_public_roots": true,
+    "public_files_modified": false,
+    "database_accessed": false,
+    "incremental_service_cost_usd": 0
+  },
+  "initial_reviewer": "Stephen",
+  "reviewer_confirmed_by_owner": true,
+  "public_handler_deployed": false,
+  "hosted_php_loader_exercised": false,
+  "php_loader_isolated_runtime_test_passed": true,
+  "public_intake_enabled": false,
+  "mail_sent": false,
+  "paid_services_added": false,
+  "remaining": [
+    "Narrow public supplier-page and handler release with hosted disabled-config verification and pause/rollback check",
+    "Retention review interval and actual request-handling arrangements before public activation"
+  ]
+}

@@ -1,0 +1,59 @@
+name: Foods private backup storage check
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feature/phase-2-buyer-crm']
+    paths: ['.github/workflows/foods-backup-storage-check.yml']
+permissions:
+  contents: read
+jobs:
+  storage:
+    if: github.ref == 'refs/heads/feature/phase-2-buyer-crm'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: foods-backup
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install -r requirements-deploy.txt
+      - name: Verify the provider-confirmed RSA key before authentication
+        shell: bash
+        run: |
+          set -euo pipefail
+          ssh-keyscan -T 15 -p 22 -t rsa ssh.gb.stackcp.com > "$RUNNER_TEMP/foods-host-key"
+          observed="$(ssh-keygen -lf "$RUNNER_TEMP/foods-host-key" -E sha256 | awk '{print $2}')"
+          test "$observed" = 'SHA256:KlbVjzb5BI2vyBtX3kK0ZDSCdHAQLWZpIC15HD+26xU'
+          echo 'Provider-confirmed RSA host identity matched.'
+      - name: Locate the account home without writes
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: '22'
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+          SFTP_VERIFIED_RSA_ONLY: 'true'
+          INSPECT_DIRECTORY: '.'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$SFTP_HOST" = 'ssh.gb.stackcp.com'
+          test "$SFTP_USER" = 'staurusfoods.com'
+          export SFTP_KNOWN_HOSTS="$(cat "$RUNNER_TEMP/foods-host-key")"
+          python - <<'PY'
+          import base64, hashlib, importlib.util, json, sys
+          import paramiko
+          spec = importlib.util.spec_from_file_location('storage_check', 'scripts/sftp_preflight.py')
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          try:
+              module.main()
+          except paramiko.BadHostKeyException as error:
+              def describe(key):
+                  return {'algorithm': key.get_name(), 'sha256': 'SHA256:' + base64.b64encode(hashlib.sha256(key.asbytes()).digest()).decode().rstrip('=')}
+              print(json.dumps({'host_identity_mismatch': True, 'expected': describe(error.expected_key), 'presented': describe(error.key), 'authenticated': False}))
+              sys.exit(1)
+          except Exception as error:
+              print('Read-only storage check failed: ' + type(error).__name__)
+              sys.exit(1)
+          PY

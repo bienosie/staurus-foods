@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-10",
+  "source_commit": "a768f874e819d642da5a6c4a0547461d7545a79b",
+  "scope": "Independent disabled buyer configuration installed; bounded abuse controls tested in source, not yet deployed",
+  "ci_run": 48578510138,
+  "static_run": 48578510107,
+  "configuration_run": 48578510093,
+  "configuration_job": 149265932632,
+  "conclusion": "success",
+  "installed_at_utc": "2026-12-10T15:19:02Z",
+  "checks": {
+    "node_tests": 69,
+    "crm_python_tests": 73,
+    "site_and_php_tests": 42,
+    "postgres_http_contracts": 9,
+    "real_buyer_and_supplier_php_tls_database_integration": true,
+    "concurrent_rate_limits": true,
+    "invalid_rate_file_blocks_delivery": true,
+    "pause_blocks_database_and_email_fallback": true
+  },
+  "installation": {
+    "supplier_configuration_unchanged": true,
+    "supplier_intake_enabled": true,
+    "project_ref": "fpseihhfrkhpbmpahqgm",
+    "private_configuration_prepared": true,
+    "already_prepared": false,
+    "intake_enabled": false,
+    "config_mode": "0600",
+    "directory_mode": "0700",
+    "outside_public_roots": true,
+    "public_files_modified": false,
+    "database_accessed": false,
+    "incremental_service_cost_usd": 0
+  },
+  "rate_limits": {
+    "per_ip_per_hour": 8,
+    "global_per_day": 100,
+    "maximum_file_bytes": 32768,
+    "raw_ip_saved": false,
+    "forwarded_ip_trusted": false,
+    "expired_entries_pruned_on_next_request": true
+  },
+  "initial_fault": {
+    "source_commit": "df6a5ed31060f4591a92082479958ef2c7ae5ac2",
+    "ci_run": 48578265037,
+    "configuration_run": 48578265250,
+    "installation_skipped": true,
+    "cause": "PHP associative JSON decoding treated an empty object as an empty array",
+    "fix": "Require an array-shaped JSON value before associative history validation"
+  },
+  "release_state": {
+    "managed_migration_applied": false,
+    "new_staff_ui_deployed": false,
+    "new_public_buyer_handler_deployed": false,
+    "public_buyer_capture_enabled": false,
+    "existing_email_only_route_unchanged": true,
+    "supplier_intake_changed": false,
+    "new_paid_service_created": false
+  },
+  "remaining_launch_stages": [
+    "Final buyer privacy notice and review procedure",
+    "Hosted commissioning, migration/deployment, walkthrough, pause/rollback and activation"
+  ],
+  "limitations": [
+    "Configuration installation is not a hosted buyer submission test",
+    "Rate limits are conservative abuse controls, not a guarantee against spam or denial of service",
+    "Review ownership, review interval and business/postal address remain pending confirmation for the buyer notice",
+    "No managed database or public file was changed by this installation"
+  ]
+}

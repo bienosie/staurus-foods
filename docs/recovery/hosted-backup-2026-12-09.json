@@ -1,0 +1,66 @@
+{
+  "project_ref": "fpseihhfrkhpbmpahqgm",
+  "connection": "session",
+  "tls_mode": "verify-full",
+  "read_only": true,
+  "server_version": 170012,
+  "required_tables_readable": 10,
+  "backup_created": true,
+  "restore_verified": false,
+  "encrypted_bytes": 433620,
+  "sha256": "de68ce9c4559127762ea3ae922d4accc7df6814006a3ea6fd3bcafc953142ddd",
+  "recipient_fingerprint": "41672C047BD7DA3671AFFEEECDB141BA8F4E306E",
+  "created_at_utc": "20261209T005246Z",
+  "filename": "foods-20261209T005246Z-48199896468.dump.gpg",
+  "source_commit": "13aacaf6ab8a6621025ef5176fb86ae9c32354db",
+  "run_id": "48199896468",
+  "storage": "temporary encrypted commissioning artifact",
+  "scope": "all schemas accessible to postgres; no exclusions",
+  "omissions": [
+    "global roles/passwords",
+    "hosted service settings",
+    "Storage object files"
+  ],
+  "durable_encrypted_copy": {
+    "library_file_id": "libfile_fde3_f-5d8b23a1c2f081918f01a41fc3a9faea_69facf76df7481918fd7b1e0c54c4fec",
+    "filename": "Staurus-Foods-Backup-2026-12-09.dump.gpg",
+    "downloaded_sha256_verified": true
+  },
+  "hosting_copy_verified": true,
+  "hosting_copy": {
+    "workflow_run_id": "48201327482",
+    "job_id": "147954098703",
+    "directory": "/home/staurusfoods.com/private-backups/foods-crm",
+    "ciphertext_readback_sha256_verified": true,
+    "receipt_readback_verified": true,
+    "file_mode": "0600",
+    "directory_mode": "0700",
+    "host_identity": "provider-confirmed RSA with SHA-2 signatures",
+    "restore_verified": false
+  },
+  "owner_decryption": {
+    "reported_success": true,
+    "reported_date": "2026-12-09",
+    "method": "Owner replied done to the request to decrypt the actual archive in Kleopatra; plaintext and private key retained by owner.",
+    "independently_observed": false
+  },
+  "owner_archive_inspection": {
+    "reported_date": "2026-12-09",
+    "method": "Owner supplied successful PostgreSQL 17 pg_restore --list output from local Docker Desktop.",
+    "crm_tables_with_data_entries": 6,
+    "private_tables_with_data_entries": 3,
+    "auth_users_table_and_data_entry_present": true,
+    "extensions": [
+      "pg_stat_statements",
+      "pgcrypto",
+      "supabase_vault",
+      "uuid-ossp"
+    ],
+    "scope": "Archive table of contents only; no row counts or completed restore established."
+  },
+  "restore_rehearsal_deferred": {
+    "by": "owner",
+    "date": "2026-12-09",
+    "reason": "Continue perfecting supplier and buyer product build; complete actual recovery and remaining readiness checks before live capture."
+  }
+}

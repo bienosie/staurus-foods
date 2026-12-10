@@ -1,0 +1,87 @@
+name: Test one private Foods hosted supplier receipt
+# Owner approved the existing Foods key transfer and bounded hosted test on 10 December 2026.
+# The encrypted foods-backup environment secret is saved; public intake remains closed.
+# Bounded browser form now runs on a temporary authenticated production-origin path, removed afterwards.
+# Baseline reads use an explicit read-only transaction through the session pooler.
+on:
+  push:
+    branches: ['feature/phase-2-buyer-crm']
+    paths: ['.github/workflows/foods-supplier-receipt.yml']
+permissions:
+  contents: read
+jobs:
+  checked-source:
+    if: github.repository == 'bienosie/staurus-foods' && github.event.repository.private == false && github.ref == 'refs/heads/feature/phase-2-buyer-crm' && contains(github.event.head_commit.message, '[foods-relay-approved]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      actions: read
+    steps:
+      - name: Require successful full CRM checks for this exact source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECK_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            result="$(gh api "repos/bienosie/staurus-foods/actions/runs?head_sha=$CHECK_SHA&event=push&per_page=100" --jq '[.workflow_runs[] | select(.name == "Phase 2 buyer CRM checks")][0] | if . == null then "pending" else .status + ":" + (.conclusion // "") end')"
+            if [ "$result" = 'completed:success' ]; then exit 0; fi
+            if [[ "$result" == completed:* ]]; then echo 'Source checks did not pass; commissioning stopped.'; exit 1; fi
+            sleep 10
+          done
+          echo 'Source checks not confirmed; commissioning stopped.'
+          exit 1
+  hosted-receipt:
+    needs: checked-source
+    environment: foods-backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    concurrency:
+      group: cloudnext-deployment
+      cancel-in-progress: false
+    env:
+      FOODS_REPOSITORY_PUBLIC: ${{ !github.event.repository.private }}
+      FOODS_HOSTED_RELAY_APPROVED: 'true'
+      FOODS_PRIOR_RECEIPT_RUN: '48509972567'
+      FOODS_HOSTED_BROWSER_TEST: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+        working-directory: crm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-deploy.txt
+      - name: Pin the confirmed Foods hosting identity
+        run: |
+          set -euo pipefail
+          ssh-keyscan -T 15 -p 22 -t rsa ssh.gb.stackcp.com > "$RUNNER_TEMP/foods-host-key"
+          test "$(ssh-keygen -lf "$RUNNER_TEMP/foods-host-key" -E sha256 | awk '{print $2}')" = 'SHA256:KlbVjzb5BI2vyBtX3kK0ZDSCdHAQLWZpIC15HD+26xU'
+      - name: Set the private runner receipt path
+        run: echo "FOODS_HOSTED_RECEIPT_PATH=$RUNNER_TEMP/foods-hosted-receipt.json" >> "$GITHUB_ENV"
+      - name: Read baseline without changing the database
+        env:
+          FOODS_BACKUP_DATABASE_PASSWORD: ${{ secrets.FOODS_BACKUP_DATABASE_PASSWORD }}
+        run: node crm/scripts/verify-supplier-hosted-receipt.mjs --before
+      - name: Test one bounded hosted receipt and remove temporary server files
+        env:
+          FOODS_SUPPLIER_SERVER_KEY: ${{ secrets.FOODS_SUPPLIER_SERVER_KEY }}
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_VERIFIED_RSA_ONLY: 'true'
+        run: |
+          set -euo pipefail
+          export SFTP_KNOWN_HOSTS="$(cat "$RUNNER_TEMP/foods-host-key")"
+          export CHROME_BIN="$(command -v google-chrome)"
+          python crm/scripts/supplier-hosted-receipt.py
+      - name: Read back the receipt and verify no supplier or order was created
+        env:
+          FOODS_BACKUP_DATABASE_PASSWORD: ${{ secrets.FOODS_BACKUP_DATABASE_PASSWORD }}
+        run: node crm/scripts/verify-supplier-hosted-receipt.mjs

@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-10",
+  "browser": "connected Edge",
+  "preview": "https://preview.staurusfoods.com/crm-79d0fc3458ef4c57660374cb225f54f189aa06a5/",
+  "existing_saved_staff_sign_in_succeeded": true,
+  "role_displayed": "Admin",
+  "credentials_extracted_or_changed": false,
+  "buyer_application": {
+    "company": "TEST ONLY - Foods buyer-receipt-48619770287-1",
+    "request_id": "dba530f7-04fc-448c-8244-d4aad9495d44",
+    "status": "closed",
+    "history_versions_visible": [2, 1],
+    "original_claims_and_campaign_visible": true,
+    "conversion_button_disabled": true
+  },
+  "quarterly_task": {
+    "title": "Review closed and inactive buyer and supplier applications",
+    "assignee": "info@staurusfoods.com",
+    "due_on": "2027-03-10",
+    "status": "open",
+    "repeat_months": 3,
+    "assignment_and_progress_controls_visible": true,
+    "history_version": 1,
+    "eligible_colleagues_visible": 1
+  },
+  "application_or_task_mutated": false,
+  "public_buyer_activation_verified": false,
+  "next_action": "Run reviewed activation workflow and verify public open/pause/reopen"
+}

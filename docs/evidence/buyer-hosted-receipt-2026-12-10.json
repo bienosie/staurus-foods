@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-10",
+  "source_commit": "1abed707d9196450d1eec87cab702dfaa8c187cd",
+  "ci_run": 48619770161,
+  "ci_conclusion": "success",
+  "hosted_run": 48619770287,
+  "hosted_job": 149415129913,
+  "hosted_conclusion": "success",
+  "receipt": {
+    "project_ref": "fpseihhfrkhpbmpahqgm",
+    "source_commit": "1abed707d9196450d1eec87cab702dfaa8c187cd",
+    "run_id": "48619770287",
+    "request_id": "dba530f7-04fc-448c-8244-d4aad9495d44",
+    "campaign": "buyer-receipt-48619770287-1",
+    "hosted_receipt": true,
+    "exact_retry_same_receipt": true,
+    "changed_replay_denied": true,
+    "anonymous_and_direct_handler_access_denied": true,
+    "unexpected_payload_and_origin_denied": true,
+    "production_php_unchanged": true,
+    "real_supabase_gateway": true,
+    "buyer_public_intake_enabled": false,
+    "supplier_intake_unchanged": true,
+    "synthetic_only": true,
+    "internal_mail_attempts": 2,
+    "external_prospect_messages_sent": false,
+    "temporary_files_removed": true,
+    "application_id": "bb44127e-0609-40a2-90f4-88b548b52fcf",
+    "database_receipt_verified": true,
+    "one_application_after_retry": true,
+    "original_claim_and_attribution_preserved": true,
+    "synthetic_application_closed": true,
+    "history_entries": 2,
+    "commercial_records_unchanged": true,
+    "owner_admin_preserved": true
+  },
+  "prior_attempts": [
+    {
+      "source": "3a698bb2ed260b03f958a177c76c5a3a5e7049de",
+      "run": 48618514024,
+      "stopped": "temporary-authentication",
+      "applications_created": 0
+    },
+    {
+      "source": "62a643af209efdf809f7970fb32c1ed6f3e0a55e",
+      "run": 48619122407,
+      "stopped": "temporary-authentication",
+      "applications_created": 0,
+      "temporary_files_removed": true
+    }
+  ],
+  "correction": "Temporary Apache password-hash file moved to established private-auth parent; API key remained in separate 0700 directory/0600 file. Anonymous 401 and authenticated 200 verified before handler installation.",
+  "limits": [
+    "Inbox delivery is not verified; PHP attempts the existing Staurus inbox alert twice for the same test reference",
+    "Actual owner-session review remains separate from scripted authenticated-role reconciliation",
+    "Public buyer intake remains paused at this checkpoint"
+  ]
+}
