@@ -170,3 +170,11 @@ The additive buyer review migration and new protected staff preview are now depl
 Stephen confirmed **52 Awolowo Road, Ikoyi, Lagos, Nigeria**, with a necessity review of closed/inactive applications every three months and an option to delegate to colleagues. The buyer notice copy is prepared for the matching public capture release. It must not replace the live email-only notice independently.
 
 The [staff task increment](staff-task-delegation-2026-12-10.md) implements Admin assignment to existing active Editors/Admins, assignee progress, versioned history and quarterly rescheduling after a recorded completion. This does not grant colleagues account access, send messages or delete records. The first operational review is scheduled for 10 March 2027, initially with Stephen. Deployment evidence is recorded in that increment report. Supplier intake remains open; buyer public intake remains disabled until the hosted public release checks are complete.
+
+## Public buyer commissioning checkpoint, 10 December 2026
+
+The six-file buyer release and matching processing notice are now deployed paused. Exact original-file rollback and the paused hosted response passed. Supplier files/configuration remain unchanged and enabled. The normal Cloud Browser confirmed the live pause message and published notice with the confirmed address.
+
+The hosted PHP service and actual Supabase gateway passed receipt, exact retry and changed-replay checks. One synthetic application was received and subsequently closed through the staff review RPC, preserving two history entries; no company, contact, supplier or sales enquiry was created. It is not a qualified buyer. The temporary test installation was removed and aggregate evidence retained privately. See [buyer intake operations](buyer-intake-operations-2026-12-10.md).
+
+Activation with a live pause/reopen check is prepared, gated on exact public bytes, hosted evidence and full CI. Public buyer intake remains paused pending the final staff-session check and activation. Payments remain manual and no campaign or external prospect message is authorised by this commissioning work.
