@@ -32,7 +32,7 @@ createServer(async (req, res) => {
       res.end(html);
       return;
     }
-    const registrationFiles = ["/supply.html", "/supplier-privacy.html", "/assets/supplier-registration.css", "/assets/supplier-registration.js"];
+    const registrationFiles = ["/enquire.html", "/assets/main.js", "/assets/style.css", "/supply.html", "/supplier-privacy.html", "/assets/supplier-registration.css", "/assets/supplier-registration.js"];
     if (registrationFiles.includes(path)) {
       res.setHeader("Content-Type", types[extname(path)]);
       res.end(await readFile(new URL("../../site" + path, import.meta.url)));

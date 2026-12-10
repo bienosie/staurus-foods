@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless(shutil.which('php'), 'PHP CLI required')
 class CrmTransportChecks(unittest.TestCase):
-    def invoke(self, *, enabled=True, crm_status=200, mail_failure=False, bad_url=False):
+    def invoke(self, *, enabled=True, crm_status=200, mail_failure=False, bad_url=False, response=None, changes=None):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             mail = tmp / 'sendmail'
@@ -25,11 +25,12 @@ class CrmTransportChecks(unittest.TestCase):
                           requirements='Synthetic data only', privacy_confirmation='Accepted',
                           website='', submitted_at='1',
                           request_id='00000000-0000-4000-8000-000000000001', utm_source='test')
+            values.update(changes or {})
             code = '''<?php
 foreach(['CURLOPT_POST','CURLOPT_POSTFIELDS','CURLOPT_HTTPHEADER','CURLOPT_RETURNTRANSFER','CURLOPT_CONNECTTIMEOUT','CURLOPT_TIMEOUT','CURLOPT_FOLLOWLOCATION','CURLOPT_PROTOCOLS','CURLPROTO_HTTPS','CURLINFO_RESPONSE_CODE'] as $i=>$name) define($name,$i+1);
 function curl_init($url) { return $url; }
 function curl_setopt_array($ch,$options) { file_put_contents(getenv('SF_TEST_REQUEST'),$options[CURLOPT_POSTFIELDS]); return true; }
-function curl_exec($ch) { return json_encode('00000000-0000-4000-8000-000000000099'); }
+function curl_exec($ch) { return getenv('SF_TEST_RESPONSE'); }
 function curl_getinfo($ch,$key) { return (int)getenv('SF_TEST_STATUS'); }
 function curl_close($ch) {}
 $_POST=json_decode(base64_decode('PAYLOAD'),true);
@@ -42,7 +43,8 @@ require HANDLER;
             result = subprocess.run(['php','-n','-d','display_errors=0','-d','sys_temp_dir='+str(tmp),
                                      '-d','sendmail_path='+('/bin/false' if mail_failure else str(mail)),str(harness)],
                 env={**os.environ, 'SF_CRM_ENABLED':'true' if enabled else 'false',
-                     'SF_CRM_URL':'https://attacker.invalid' if bad_url else 'https://fixture.supabase.co',
+                     'SF_CRM_URL':'https://attacker.invalid' if bad_url else 'https://fpseihhfrkhpbmpahqgm.supabase.co',
+                     'SF_TEST_RESPONSE': json.dumps(response if response is not None else '00000000-0000-4000-8000-000000000099'),
                      'SF_CRM_SECRET_KEY':'sb_secret_fixture_only', 'SF_TEST_STATUS':str(crm_status),
                      'SF_TEST_REQUEST':str(tmp/'request.json'),'SF_TEST_MAIL':str(tmp/'mail.txt')},
                 capture_output=True,text=True,check=True)
@@ -58,14 +60,22 @@ require HANDLER;
         self.assertNotIn('CRM enquiry reference',mail)
 
     def test_capture_and_notification_reference(self):
-        status, _, request, mail = self.invoke()
+        status, body, request, mail = self.invoke()
         self.assertEqual(status,200)
         self.assertEqual(request['p_request_id'],'00000000-0000-4000-8000-000000000001')
         self.assertEqual(request['p_payload']['utm'],{'utm_source':'test'})
         self.assertIn('CRM enquiry reference:',mail)
+        self.assertEqual(body['reference'], request['p_request_id'])
+        self.assertIn('Submission reference: '+body['reference'],mail)
 
-    def test_crm_failure_falls_back_to_email(self):
-        self.assertEqual(self.invoke(crm_status=503)[0],200)
+    def test_crm_uncertain_result_never_falls_back_to_email(self):
+        for code in [0, 200, 301, 400, 401, 403, 429, 500, 503]:
+            with self.subTest(code=code):
+                status, body, _, mail = self.invoke(crm_status=code, response={'unexpected':'response'})
+                self.assertEqual(status,503)
+                self.assertFalse(body['success'])
+                self.assertEqual(body['reference'],'00000000-0000-4000-8000-000000000001')
+                self.assertEqual(mail,'')
 
     def test_mail_failure_with_durable_crm_capture_is_accepted(self):
         status, body, _, _ = self.invoke(mail_failure=True)
@@ -78,6 +88,28 @@ require HANDLER;
         self.assertFalse(body['success'])
 
     def test_untrusted_url_is_never_contacted(self):
-        status, _, request, _ = self.invoke(bad_url=True)
-        self.assertEqual(status,200)
+        status, _, request, mail = self.invoke(bad_url=True)
+        self.assertEqual(status,503)
         self.assertIsNone(request)
+        self.assertEqual(mail,'')
+
+    def test_changed_replay_is_conflict_and_never_emailed(self):
+        status, body, _, mail = self.invoke(crm_status=400, response={
+            'code':'22023','message':'Request ID already used for different details'})
+        self.assertEqual(status,409)
+        self.assertFalse(body['success'])
+        self.assertEqual(mail,'')
+
+    def test_missing_or_invalid_reference_never_allocates_new_id(self):
+        for value in ['', 'bad-reference', ['array']]:
+            status, _, request, mail = self.invoke(changes={'request_id':value})
+            self.assertEqual(status,400)
+            self.assertIsNone(request)
+            self.assertEqual(mail,'')
+
+    def test_array_input_never_reaches_transports(self):
+        for name in ['name','company','email','website','submitted_at','utm_source']:
+            status, _, request, mail = self.invoke(changes={name:['unexpected']})
+            self.assertEqual(status,400)
+            self.assertIsNone(request)
+            self.assertEqual(mail,'')

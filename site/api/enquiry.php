@@ -2,7 +2,7 @@
 declare(strict_types=1);
 /*
  * Staurus Foods buyer enquiry endpoint.
- * Lightweight Release 1 PHP email transport. No database and no secrets in source.
+ * Email transport, with optional explicitly commissioned CRM capture.
  * SMTP relay/credentials can be introduced in CloudNext private configuration if
  * the hosting account cannot reliably deliver via PHP mail().
  */
@@ -10,9 +10,11 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
-function reply(int $status, string $message): never {
+function reply(int $status, string $message, ?string $reference = null): never {
     http_response_code($status);
-    echo json_encode(['success' => $status === 200, 'message' => $message], JSON_UNESCAPED_SLASHES);
+    $body = ['success' => $status === 200, 'message' => $message];
+    if ($reference !== null) $body['reference'] = $reference;
+    echo json_encode($body, JSON_UNESCAPED_SLASHES);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -29,6 +31,10 @@ $origin = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
 $allowed = ['https://staurusfoods.com', 'https://www.staurusfoods.com'];
 if ($origin !== '' && !in_array($origin, $allowed, true)) {
     reply(403, 'Please submit this form from the Staurus Foods website.');
+}
+// Reject non-scalar inputs before casting, logging or contacting either transport.
+foreach ($_POST as $value) {
+    if (!is_string($value)) reply(400, 'Please submit a single value for each field.');
 }
 if ((string)($_POST['website'] ?? '') !== '') {
     reply(200, 'Thank you for your enquiry.');
@@ -88,9 +94,21 @@ try {
 }
 $labels = ['name'=>'Name', 'company'=>'Company', 'email'=>'Email', 'destination'=>'Destination', 'commodity'=>'Commodity', 'quantity'=>'Quantity', 'type'=>'Enquiry type', 'requirements'=>'Requirements'];
 require_once __DIR__ . '/crm.php';
-$crmId = sf_crm_submit($values, $_POST);
+$crm = sf_crm_submit($values, $_POST);
+if ($crm['state'] === 'invalid') {
+    reply(400, 'Please reload the form and submit with JavaScript enabled, or email info@staurusfoods.com.');
+}
+if ($crm['state'] === 'conflict') {
+    reply(409, 'This reference was already used for different details. Please contact info@staurusfoods.com with the reference so we can reconcile your enquiry.', $crm['reference']);
+}
+if ($crm['state'] === 'unconfirmed') {
+    reply(503, 'Receipt is unconfirmed. Retry the same details, or contact info@staurusfoods.com quoting this reference before sending a new enquiry.', $crm['reference']);
+}
+$crmId = $crm['enquiry_id'] ?? null;
+$reference = $crm['reference'] ?? null;
 $lines = ["New buyer enquiry received through staurusfoods.com", ""];
 if ($crmId !== null) $lines[] = 'CRM enquiry reference: ' . $crmId;
+if ($reference !== null) $lines[] = 'Submission reference: ' . $reference;
 foreach ($labels as $key=>$label) {
     $lines[] = $label . ': ' . $values[$key];
 }
@@ -103,8 +121,10 @@ $accepted = @mail('info@staurusfoods.com', $subject, $message, implode("\r\n", $
 if (!$accepted) {
     error_log('Staurus Foods enquiry transport rejected message');
     if ($crmId !== null) {
-        reply(200, 'Thank you. Your enquiry has been recorded. We will review it and respond by email.');
+        reply(200, 'Thank you. Your enquiry has been recorded for review. We will respond by email.', $reference);
     }
     reply(503, 'We could not submit your enquiry. Please email info@staurusfoods.com directly.');
 }
-reply(200, 'Thank you. Your enquiry has been accepted for delivery. We will review it and respond by email.');
+reply(200, $crmId !== null
+    ? 'Thank you. Your enquiry has been recorded for review. We will respond by email.'
+    : 'Thank you. Your enquiry has been accepted for delivery. We will review it and respond by email.', $reference);

@@ -141,7 +141,7 @@ jobs:
           node-version: '22'
       - run: npm ci
         working-directory: crm
-      - name: Check mobile and desktop supplier flow in real Chromium
+      - name: Check mobile and desktop supplier and buyer flows in real Chromium
         run: CHROME_BIN="$(command -v google-chrome)" node crm/tests/supplier-browser.mjs
   postgres-http:
     timeout-minutes: 10
@@ -195,6 +195,7 @@ jobs:
           # This job has no hosted credentials. The managed hostname cannot leave loopback.
           printf '%s\n' '127.0.0.1 fpseihhfrkhpbmpahqgm.supabase.co' | sudo tee -a /etc/hosts >/dev/null
           node crm/tests/http/supplier-relay-e2e.mjs
+          node crm/tests/http/buyer-relay-e2e.mjs
       - name: Encrypt, decrypt and restore the disposable database
         env:
           POSTGRES_CONTAINER: ${{ job.services.postgres.id }}

@@ -153,6 +153,8 @@ The short supplier form and staff application queue are now implemented in prote
 
 The next private increment records structured demand, explicit unknowns, mandatory requirements versus preferences, dated source references and versioned follow-ups. See [implementation and evidence status](buyer-requirements-increment-2026-12-10.md). Payment processing remains manual. Original intake and buyer verification are not replaced or automatically approved.
 
+The [buyer capture preparation](buyer-capture-hardening-2026-12-10.md) hardens browser retries and the optional PHP relay. Public buyer capture remains disabled pending deliberate company reconciliation, private configuration, an accurate processing notice and hosted commissioning. The live supplier route is unaffected.
+
 ## Supplier release checkpoint, 10 December 2026
 
 The paused five-file supplier release is deployed at `https://staurusfoods.com/supply.html`. Hosted private configuration, exact public bytes, disabled POST behaviour and rollback to the original absent-file state passed. The normal browser confirmed the opening-soon page. The operational pause control also passed on the already paused configuration; a live enabled-to-paused transition has not been exercised. The opening control subsequently passed exact-source CI and the approved hosted execution; see [opening evidence](evidence/supplier-registration-open-2026-12-10.json). Stephen owns review and confirmed a manual three-month necessity review of closed/inactive records, with no automatic deletion. [Release and control evidence](supplier-intake-operations-2026-12-10.md) records the limits. Buyer website-to-CRM capture remains separately disabled; no buyer acquisition release is implied.

@@ -133,6 +133,42 @@ try {
   assert.equal(submissions[1].email,'');assert.equal(submissions[1].utm_source,'synthetic-browser');
   await page.setViewportSize({width:1440,height:1000});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  const buyerSubmissions=[];
+  await page.route('**/api/enquiry.php',async route=>{
+    const details=Object.fromEntries(new URLSearchParams(route.request().postData()));
+    buyerSubmissions.push(details);
+    await route.fulfill({status:buyerSubmissions.length===1?503:200,contentType:'application/json',body:JSON.stringify({success:buyerSubmissions.length>1,reference:details.request_id,message:buyerSubmissions.length===1?'Buyer receipt unconfirmed.':'Buyer enquiry recorded for review.'})});
+  });
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('http://127.0.0.1:3082/enquire.html?utm_source=synthetic-buyer-browser');
+  const fillBuyer=async()=>{
+    for(const [name,value] of Object.entries({name:'SYNTHETIC CONTACT',company:'SYNTHETIC BUYER',email:'fixture@example.invalid',destination:'Test destination',quantity:'1 test unit',requirements:'TEST ONLY'}))await page.locator(`#buyer-form [name=${name}]`).fill(value);
+    await page.locator('#buyer-form [name=commodity]').selectOption('Dried hibiscus flowers');
+    await page.locator('#buyer-form [name=privacy_confirmation]').check();
+  };
+  await fillBuyer();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await page.locator('#buyer-form button').click();
+  await page.locator('#form-status').filter({hasText:'Buyer receipt unconfirmed.'}).waitFor();
+  const savedBuyer=await page.evaluate(()=>sessionStorage.getItem('sf-buyer-pending-v1'));
+  assert.ok(savedBuyer&&!savedBuyer.includes('SYNTHETIC'));
+  await page.reload();
+  await page.locator('#form-status').filter({hasText:'earlier enquiry is unconfirmed'}).waitFor();
+  await fillBuyer();
+  await page.locator('#buyer-form [name=quantity]').fill('Changed');
+  await page.locator('#buyer-form button').click();
+  await page.locator('#form-status').filter({hasText:'before changing them'}).waitFor();
+  assert.equal(buyerSubmissions.length,1);
+  await page.locator('#buyer-form [name=quantity]').fill('1 test unit');
+  await page.locator('#buyer-form button').click();
+  await page.locator('#form-status').filter({hasText:'Buyer enquiry recorded for review.'}).waitFor();
+  assert.equal(buyerSubmissions.length,2);
+  assert.equal(buyerSubmissions[0].request_id,buyerSubmissions[1].request_id);
+  assert.equal(buyerSubmissions[1].utm_source,'synthetic-buyer-browser');
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem('sf-buyer-pending-v1')),null);
+  assert.equal(await page.locator('#buyer-form [name=company]').inputValue(),'');
+  await page.setViewportSize({width:1440,height:1000});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   assert.deepEqual(errors, []);
   console.log(
     JSON.stringify({
