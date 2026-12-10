@@ -155,7 +155,7 @@ The next private increment records structured demand, explicit unknowns, mandato
 
 The [buyer capture preparation](buyer-capture-hardening-2026-12-10.md) hardens browser retries and the optional PHP relay. Public buyer capture remains disabled pending deliberate company reconciliation, private configuration, an accurate processing notice and hosted commissioning. The live supplier route is unaffected.
 
-The [buyer review queue increment](buyer-application-increment-2026-12-10.md) adds immutable initial claims, staff review and deliberate company/contact selection before an enquiry joins the buyer desk. The source changes and additive migration are not yet deployed. The remaining launch stages are separate private buyer configuration, the processing notice/operating procedure, and hosted commissioning with activation.
+The [buyer review queue increment](buyer-application-increment-2026-12-10.md) adds immutable initial claims, staff review and deliberate company/contact selection before an enquiry joins the buyer desk. The source changes and additive migration are not yet deployed. Separate private buyer configuration was subsequently installed disabled, with bounded abuse controls passing source tests. See [the configuration evidence](buyer-private-configuration-2026-12-10.md). Two launch stages remain: the buyer processing notice/operating procedure, and hosted commissioning with activation. The new public handler and migration remain undeployed.
 
 ## Supplier release checkpoint, 10 December 2026
 
