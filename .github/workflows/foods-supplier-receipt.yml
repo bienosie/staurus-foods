@@ -1,6 +1,7 @@
 name: Test one private Foods hosted supplier receipt
 # Owner approved the existing Foods key transfer and bounded hosted test on 10 December 2026.
 # The encrypted foods-backup environment secret is saved; public intake remains closed.
+# Baseline reads use an explicit read-only transaction through the session pooler.
 on:
   push:
     branches: ['feature/phase-2-buyer-crm']

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import pg from 'pg';
 const env=process.env,project='fpseihhfrkhpbmpahqgm';
-let db;
+let db,stage="target-guard";
 try {
   assert.equal(env.GITHUB_REPOSITORY,'bienosie/staurus-foods');
   assert.equal(env.GITHUB_REF,'refs/heads/feature/phase-2-buyer-crm');
@@ -17,18 +17,23 @@ try {
     password:env.FOODS_BACKUP_DATABASE_PASSWORD,ssl:{ca:await readFile(new URL('../config/supabase-root.crt',import.meta.url),'utf8'),rejectUnauthorized:true},
     application_name:'foods-hosted-receipt-read-only',connectionTimeoutMillis:15000,statement_timeout:15000,query_timeout:20000,
     options:'-c default_transaction_read_only=on'});
-  await db.connect();
+  stage="connect";await db.connect();
+  stage="read-only-transaction";await db.query("begin read only");
   assert.equal((await db.query('show transaction_read_only')).rows[0].transaction_read_only,'on');
+  stage="owner-access";
   const owner=(await db.query("select s.role,s.active from sf_private.staff s join auth.users u on u.id=s.user_id where u.id='82a74183-fa77-40c3-ac02-145ce8859a57' and lower(u.email)='info@staurusfoods.com'")).rows;
   assert.deepEqual(owner,[{role:'admin',active:true}]);
+  stage="baseline-read";
   const counts=(await db.query('select (select count(*)::int from public.sf_suppliers) suppliers,(select count(*)::int from public.sf_enquiries) buyers')).rows[0];
   const rows=(await db.query('select id,request_id,status,version,payload,supplier_id from public.sf_supplier_applications where payload->>\'company\'=$1',[company])).rows;
   const baselinePath=env.FOODS_HOSTED_RECEIPT_PATH+'.baseline';
   if(process.argv.includes('--before')) {
+    stage='baseline-fixture';
     assert.equal(rows.length,0,'An existing fixture must be reconciled before another run');
     await writeFile(baselinePath,JSON.stringify({project,source_commit:env.GITHUB_SHA,run_id:env.GITHUB_RUN_ID,counts}),{flag:'wx',mode:0o600});
     console.log(JSON.stringify({fixed_foods_project:true,read_only:true,owner_admin_active:true,existing_run_fixture:false}));
   } else {
+    stage='receipt-reconciliation';
     const receipt=JSON.parse(await readFile(env.FOODS_HOSTED_RECEIPT_PATH,'utf8'));
     const baseline=JSON.parse(await readFile(baselinePath,'utf8'));
     assert.equal(baseline.project,project);assert.equal(baseline.run_id,env.GITHUB_RUN_ID);assert.equal(baseline.source_commit,env.GITHUB_SHA);
@@ -45,5 +50,5 @@ try {
       phone_only_source_permission_preserved:true,one_history_entry:true,unqualified_pending_application:true,
       buyers_and_suppliers_unchanged:true,owner_admin_preserved:true,owner_session_review_tested:false}));
   }
-} catch(error){console.error('Foods receipt verification failed: '+(error.code||error.name));process.exitCode=1;}
-finally{await db?.end();}
+} catch(error){console.error('Foods receipt verification failed at '+stage+': '+(error.code||error.name));process.exitCode=1;}
+finally{if(db){try{await db.query('rollback');}finally{await db.end();}}}
