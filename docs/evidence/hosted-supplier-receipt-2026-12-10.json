@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-10",
+  "owner_approval": "Explicit approval in this conversation to store the existing Foods server key in encrypted GitHub secrets and use it temporarily on CloudNext",
+  "server_key": {
+    "stored_in": "bienosie/staurus-foods environment foods-backup / FOODS_SUPPLIER_SERVER_KEY",
+    "new_key_created": false,
+    "exposed_in_chat_source_or_logs": false,
+    "cloudnext_copy_removed": true
+  },
+  "source_commit": "3a0cd8a41410e07d67e5b15820470517597d3e6a",
+  "ci_run": 48504595505,
+  "ci_result": "success",
+  "hosted_run": 48504595458,
+  "hosted_job": 149007466278,
+  "hosted_result": "success",
+  "receipt": {
+    "project_ref": "fpseihhfrkhpbmpahqgm",
+    "source_commit": "3a0cd8a41410e07d67e5b15820470517597d3e6a",
+    "run_id": "48504595458",
+    "request_id": "cc2a4d63-f9bd-4a86-b1dc-65742b0d505a",
+    "test_company": "TEST ONLY - Foods hosted relay supplier-receipt-48504595458-1",
+    "campaign": "supplier-receipt-48504595458-1",
+    "hosted_receipt": true,
+    "exact_retry_same_receipt": true,
+    "changed_replay_denied": true,
+    "anonymous_access_denied": true,
+    "unexpected_payload_denied": true,
+    "handler_direct_access_denied": true,
+    "production_handler_unchanged": true,
+    "real_supabase_key_gateway": true,
+    "public_intake_enabled": false,
+    "mail_sent": false,
+    "payment_automation": false,
+    "synthetic_only": true,
+    "browser_form_tested": false,
+    "owner_session_review_tested": false,
+    "temporary_public_and_private_files_removed": true
+  },
+  "readback": {
+    "read_only": true,
+    "hosted_application_id": "8026b893-f3cf-40c1-9f04-92cf424e0590",
+    "request_id": "cc2a4d63-f9bd-4a86-b1dc-65742b0d505a",
+    "one_receipt_after_retry": true,
+    "phone_only_source_permission_preserved": true,
+    "one_history_entry": true,
+    "unqualified_pending_application": true,
+    "buyers_and_suppliers_unchanged": true,
+    "owner_admin_preserved": true,
+    "owner_session_review_tested": false
+  },
+  "owner_walkthrough": {
+    "preview_source": "7851fe395acbca6fd554c42b4cf4789a11cad6be",
+    "admin_session": true,
+    "application_reference_matched": true,
+    "review_saved": true,
+    "duplicate_company_lookup_performed": true,
+    "converted_to_unqualified_supplier": true,
+    "supplier_id": "2e92d795-79d4-42c0-b2ab-9b9b172f71b0",
+    "application_history_versions": 3,
+    "reviewer": "82a74183-fa77-40c3-ac02-145ce8859a57",
+    "offers": 0,
+    "evidence_records": 0,
+    "final_supplier_state": "rejected",
+    "final_supplier_reason": "TEST ONLY: commissioning complete. Synthetic fixture, not a genuine supplier. Do not contact, source, qualify or trade. No commercial follow-up.",
+    "supplier_history_versions": 2,
+    "persisted_after_refresh_and_reopen": true,
+    "genuine_prospect_created": false,
+    "identity_contact_checks": "Explicitly simulated and recorded as such for the synthetic fixture"
+  },
+  "prior_attempts": [
+    {
+      "run": 48503502440,
+      "outcome": "Stopped before hosted upload at database read-only assertion"
+    },
+    {
+      "run": 48503774785,
+      "outcome": "Temporary HTTP Basic login returned 500 before API key upload; subsequent checks confirmed zero labelled applications and no remaining directories"
+    },
+    {
+      "run": 48504214223,
+      "outcome": "Same authentication-file readability issue pinpointed; cleanup passed and subsequent check confirmed zero applications and no directories"
+    }
+  ],
+  "fixes": [
+    "Explicit read-only transaction through Supabase session pooler",
+    "Separate Apache-readable password-hash file outside all web roots; API key retains mode-0600 file inside mode-0700 private directory"
+  ],
+  "not_completed": [
+    "Actual browser form POST on hosted supplier page",
+    "Public registration release and permanent private server configuration",
+    "Restore of a current managed archive containing the latest supplier and requirements schema"
+  ],
+  "public_intake_enabled": false,
+  "mail_sent": false,
+  "payment_automation": false,
+  "new_paid_services": false
+}

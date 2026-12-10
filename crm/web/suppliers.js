@@ -550,7 +550,7 @@ export function mountSupplierDesk({ api, run, refreshAccess, editor, notify }) {
     evidence = proofRows;
     $("supplier-title").textContent = selected.legal_name;
     $("supplier-meta").textContent =
-      `${selected.contact_name} · ${selected.business_email} · ${selected.telephone || "No telephone recorded"}\n${selected.country} · Source: ${selected.source}\n${label(selected.effective_status)} · Follow-up: ${new Date(selected.next_action_at).toLocaleString("en-GB")}`;
+      `${selected.contact_name} · ${selected.business_email || "Email not provided"} · ${selected.telephone || "No telephone recorded"}\n${selected.country} · Source: ${selected.source}\n${label(selected.effective_status)} · Follow-up: ${new Date(selected.next_action_at).toLocaleString("en-GB")}`;
     $("supplier-scope").textContent = selected.qualification_scope
       ? `Recorded scope: ${selected.qualification_scope}${selected.effective_status === "review_required" ? "\nSupporting evidence changed or expired. Requalification required." : ""}`
       : "No qualification scope recorded. Registration is not verification.";
@@ -721,7 +721,7 @@ export function mountSupplierDesk({ api, run, refreshAccess, editor, notify }) {
         );
         for (const c of org.contacts || [])
           box.append(
-            button(`Link ${c.name} (${c.business_email})`, () => pick(c)),
+            button(`Link ${c.name} (${c.business_email || "Email not provided"})`, () => pick(c)),
           );
       }
       candidates.append(box);
