@@ -81,7 +81,7 @@ def private_config(key):
 def cleanup(sftp,public,private,auth_file=None):
     # Exact owned directory, never recursive removal and never follows a symbolic link.
     errors=[]
-    for folder,names in [(private,['config.php','supplier-rate.json','.htpasswd','request-id.txt']),(public,['relay.php','handler.php','guard.txt','.htaccess','supply.html','supplier-registration.js','supplier-registration.css','supplier-privacy.html'])]:
+    for folder,names in [(private,['config.php','supplier-rate.json','.htpasswd','request-id.txt','browser-result.json']),(public,['relay.php','handler.php','guard.txt','.htaccess','supply.html','supplier-registration.js','supplier-registration.css','supplier-privacy.html'])]:
         try:attrs=sftp.lstat(folder)
         except FileNotFoundError:continue
         if not stat.S_ISDIR(attrs.st_mode):raise ValueError('Unexpected test directory type')

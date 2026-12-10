@@ -1,4 +1,4 @@
-name: Prepare normal-browser Foods walkthrough
+name: Private normal-browser Foods walkthrough
 on:
   push:
     branches: ['feature/phase-2-buyer-crm']
@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   checked-source:
-    if: github.repository == 'bienosie/staurus-foods' && github.event.repository.private == false && github.ref == 'refs/heads/feature/phase-2-buyer-crm' && contains(github.event.head_commit.message, '[foods-owner-browser-prepare]')
+    if: github.repository == 'bienosie/staurus-foods' && github.event.repository.private == false && github.ref == 'refs/heads/feature/phase-2-buyer-crm' && (contains(github.event.head_commit.message, '[foods-owner-browser-prepare]') || contains(github.event.head_commit.message, '[foods-owner-browser-submit]'))
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -27,7 +27,8 @@ jobs:
           done
           echo 'Source checks not confirmed; commissioning stopped.'
           exit 1
-  recovery-download:
+  prepare-guard:
+    if: contains(github.event.head_commit.message, '[foods-owner-browser-prepare]')
     needs: checked-source
     environment: preview
     runs-on: ubuntu-latest
@@ -61,3 +62,82 @@ jobs:
           set -euo pipefail
           export SFTP_KNOWN_HOSTS="$(cat "$RUNNER_TEMP/foods-host-key")"
           python crm/scripts/prepare-owner-browser-guard.py
+  receive-browser:
+    if: contains(github.event.head_commit.message, '[foods-owner-browser-submit]')
+    needs: checked-source
+    environment: foods-backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    concurrency:
+      group: cloudnext-deployment
+      cancel-in-progress: false
+    env:
+      FOODS_REPOSITORY_PUBLIC: ${{ !github.event.repository.private }}
+      FOODS_HOSTED_RELAY_APPROVED: 'true'
+      FOODS_PRIOR_RECEIPT_RUN: '48510499082'
+      FOODS_OWNER_PREPARE_RUN: '48535479975'
+      # Exact guard text observed in the normal owner browser on 10 December 2026.
+      FOODS_OWNER_BROWSER_CONFIRMED: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+        working-directory: crm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-deploy.txt
+      - name: Pin the confirmed Foods hosting identity
+        run: |
+          set -euo pipefail
+          ssh-keyscan -T 15 -p 22 -t rsa ssh.gb.stackcp.com > "$RUNNER_TEMP/foods-host-key"
+          test "$(ssh-keygen -lf "$RUNNER_TEMP/foods-host-key" -E sha256 | awk '{print $2}')" = 'SHA256:KlbVjzb5BI2vyBtX3kK0ZDSCdHAQLWZpIC15HD+26xU'
+      - name: Set the private runner receipt path
+        run: echo "FOODS_HOSTED_RECEIPT_PATH=$RUNNER_TEMP/foods-hosted-receipt.json" >> "$GITHUB_ENV"
+      - name: Read baseline without changing the database
+        env:
+          FOODS_BACKUP_DATABASE_PASSWORD: ${{ secrets.FOODS_BACKUP_DATABASE_PASSWORD }}
+        run: node crm/scripts/verify-supplier-hosted-receipt.mjs --before
+      - name: Enable one fixed synthetic browser submission for ten minutes
+        env:
+          FOODS_SUPPLIER_SERVER_KEY: ${{ secrets.FOODS_SUPPLIER_SERVER_KEY }}
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_VERIFIED_RSA_ONLY: 'true'
+        run: |
+          set -euo pipefail
+          export SFTP_KNOWN_HOSTS="$(cat "$RUNNER_TEMP/foods-host-key")"
+          python crm/scripts/supplier-owner-browser.py --enable
+      - name: Wait for the real browser handler receipt
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_VERIFIED_RSA_ONLY: 'true'
+        run: |
+          set -euo pipefail
+          export SFTP_KNOWN_HOSTS="$(cat "$RUNNER_TEMP/foods-host-key")"
+          python crm/scripts/supplier-owner-browser.py --wait
+      - name: Remove temporary form and private key files
+        if: always()
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_VERIFIED_RSA_ONLY: 'true'
+        run: |
+          set -euo pipefail
+          export SFTP_KNOWN_HOSTS="$(cat "$RUNNER_TEMP/foods-host-key")"
+          python crm/scripts/supplier-owner-browser.py --cleanup
+      - name: Read back the receipt and verify no supplier or order was created
+        env:
+          FOODS_BACKUP_DATABASE_PASSWORD: ${{ secrets.FOODS_BACKUP_DATABASE_PASSWORD }}
+        run: node crm/scripts/verify-supplier-hosted-receipt.mjs

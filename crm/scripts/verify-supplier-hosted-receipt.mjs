@@ -11,7 +11,8 @@ try {
   assert.equal(env.FOODS_HOSTED_RELAY_APPROVED,'true');
   assert.match(env.GITHUB_RUN_ID,/^\d+$/);assert.match(env.GITHUB_RUN_ATTEMPT,/^\d+$/);
   assert.ok(env.FOODS_BACKUP_DATABASE_PASSWORD);
-  const campaign='supplier-receipt-'+env.GITHUB_RUN_ID+'-'+env.GITHUB_RUN_ATTEMPT;
+  if(env.FOODS_OWNER_PREPARE_RUN)assert.match(env.FOODS_OWNER_PREPARE_RUN,/^\d+$/);
+  const campaign='supplier-receipt-'+(env.FOODS_OWNER_PREPARE_RUN||env.GITHUB_RUN_ID)+'-'+(env.FOODS_OWNER_PREPARE_RUN?'1':env.GITHUB_RUN_ATTEMPT);
   const company='TEST ONLY - Foods hosted relay '+campaign;
   db=new pg.Client({host:'aws-1-eu-west-2.pooler.supabase.com',port:5432,user:'postgres.'+project,database:'postgres',
     password:env.FOODS_BACKUP_DATABASE_PASSWORD,ssl:{ca:await readFile(new URL('../config/supabase-root.crt',import.meta.url),'utf8'),rejectUnauthorized:true},
@@ -46,14 +47,14 @@ try {
     assert.equal(baseline.project,project);assert.equal(baseline.run_id,env.GITHUB_RUN_ID);assert.equal(baseline.source_commit,env.GITHUB_SHA);
     assert.equal(receipt.project_ref,project);assert.equal(receipt.run_id,env.GITHUB_RUN_ID);assert.equal(receipt.source_commit,env.GITHUB_SHA);
     assert.equal(receipt.temporary_public_and_private_files_removed,true);
-    assert.equal(rows.length,1,'Exactly one labelled application after retry');
+    assert.equal(rows.length,1,'Exactly one labelled application');
     const a=rows[0];assert.equal(a.request_id,receipt.request_id);assert.equal(a.status,'submitted');assert.equal(a.version,1);assert.equal(a.supplier_id,null);
     assert.equal(a.payload.company,company);assert.equal(a.payload.source,'supplier-website');assert.equal(a.payload.contact_permission,'application_follow_up');
     assert.equal(a.payload.privacy_version,'2026-12-09');assert.equal(a.payload.telephone,'+2348000000000');assert.equal(a.payload.email,'');
     assert.equal(a.payload.utm.utm_source,'hosted-relay-commissioning');assert.equal(a.payload.utm.utm_campaign,campaign);
     const history=(await db.query('select version,snapshot->>\'status\' as status from public.sf_supplier_application_history where application_id=$1',[a.id])).rows;
     assert.deepEqual(history,[{version:1,status:'submitted'}]);assert.deepEqual(counts,baseline.counts);
-    console.log(JSON.stringify({read_only:true,hosted_application_id:a.id,request_id:a.request_id,one_receipt_after_retry:true,
+    console.log(JSON.stringify({read_only:true,hosted_application_id:a.id,request_id:a.request_id,one_application_received:true,one_receipt_after_retry:!env.FOODS_OWNER_PREPARE_RUN,
       phone_only_source_permission_preserved:true,one_history_entry:true,unqualified_pending_application:true,
       buyers_and_suppliers_unchanged:true,owner_admin_preserved:true,owner_session_review_tested:false}));
   }
