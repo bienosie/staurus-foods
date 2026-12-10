@@ -13,6 +13,14 @@ const statuses=[];
 try {
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN});
   const context=await browser.newContext({httpCredentials:{username,password,origin:'https://staurusfoods.com'},viewport:{width:390,height:844}});
+  // This host's challenge response did not authenticate headless Chromium.
+  // Supply only the temporary Basic header on this exact test path. Form body,
+  // Origin, TLS and server responses remain untouched. Other destinations are denied.
+  const basic='Basic '+Buffer.from(username+':'+password).toString('base64');
+  await context.route('**/*',async route=>{
+    if(!route.request().url().startsWith(base))return route.abort();
+    await route.continue({headers:{...route.request().headers(),authorization:basic}});
+  });
   const page=await context.newPage(),errors=[],posts=[];
   page.on('response',response=>{if(response.url().startsWith(base))statuses.push({file:new URL(response.url()).pathname.split('/').pop(),status:response.status()});});
   page.on('pageerror',()=>errors.push('page-error'));
@@ -21,7 +29,8 @@ try {
   });
   const query=new URLSearchParams({utm_source:body.utm_source,utm_campaign:body.utm_campaign});
   stage='navigate';
-  await page.goto(base+'supply.html?'+query,{waitUntil:'networkidle'});
+  const navigation=await page.goto(base+'supply.html?'+query,{waitUntil:'networkidle'});
+  assert.equal(navigation.status(),200,'Protected form must load before filling');
   stage='fill';
   for(const name of ['company','country','contact_name','contact_role','sourcing_locations','quantity','availability'])
     await page.locator(`[name=${name}]`).fill(body[name]);
@@ -64,7 +73,7 @@ try {
   console.log(JSON.stringify({request_id:result.reference,actual_hosted_browser_form:true,real_production_origin:true,
     browser_generated_reference:true,missing_contact_and_permission_blocked:true,phone_only:true,source_preserved:true,
     success_message_and_form_hidden:true,pending_reference_cleared:true,mobile_width:390,desktop_width:1440,
-    horizontal_overflow:false,response_mocking:false,tls_bypass:false,page_errors:0}));
+    horizontal_overflow:false,response_mocking:false,temporary_basic_header:true,tls_bypass:false,page_errors:0}));
 } catch(error) {
   console.log(JSON.stringify({failed_stage:stage,error_type:error.name,statuses}));
   console.error('Hosted browser form did not complete; reconcile the labelled fixture before retrying.');

@@ -42,7 +42,7 @@ jobs:
     env:
       FOODS_REPOSITORY_PUBLIC: ${{ !github.event.repository.private }}
       FOODS_HOSTED_RELAY_APPROVED: 'true'
-      FOODS_PRIOR_RECEIPT_RUN: '48508034397'
+      FOODS_PRIOR_RECEIPT_RUN: '48508664345'
       FOODS_HOSTED_BROWSER_TEST: 'true'
     steps:
       - uses: actions/checkout@v4
