@@ -24,7 +24,7 @@ This is a source/evidence review, not a fresh end-to-end live-site test. Remote 
 | Hosted buyer workflow | Owner signed in; synthetic enquiry, sample and draft quote saved and read back | Synthetic fixture is not commercial activity |
 | Access controls | Existing real session tested sequentially as Editor, Viewer and disabled; Admin restored | Independent identities and full Auth-session checks remain; new access-refresh UI needs signed-in recheck |
 | Application checks | [CRM run 48201327404](https://github.com/bienosie/staurus-foods/actions/runs/48201327404) passed | Technical checks do not establish market or trading suitability |
-| Backup | Real export encrypted, downloaded, checksum-verified, copied to private hosting; owner reported successful decryption and supplied archive inventory | Daily encrypted capture and three daily health checks commissioned at $0 incremental service cost; actual hosted restore remains unverified, automatic retention deletion is not enabled |
+| Backup | Real export encrypted, downloaded, checksum-verified, copied to private hosting; owner reported successful decryption and supplied archive inventory | Daily encrypted capture and three daily health checks commissioned at $0 incremental service cost; historical buyer archive restore reported passed by the owner on 10 December; current-schema and managed-service recovery remain unverified, automatic retention deletion is not enabled |
 | Supplier registration and verification | Private manual supplier desk source implemented and supplier migration applied to Foods; isolated and hosted SQL controls passed | Protected Trading desk deployed; new signed-in browser rehearsal and public intake remain pending |
 | Structured buyer requirements | Quantity/unit/specification and destination exist, largely free text | Not yet reliable matching inputs |
 | Matching and commercial safeguards | Not implemented | No automated supplier recommendation, margin or cleared-funds gate |
@@ -32,7 +32,7 @@ This is a source/evidence review, not a fresh end-to-end live-site test. Remote 
 
 Evidence: [commissioning history](phase-2-recovery-access-2026-12-08.md), [hosted backup receipt](recovery/hosted-backup-2026-12-09.json), [current implementation and limits](../crm/README.md), [draft PR #2](https://github.com/bienosie/staurus-foods/pull/2).
 
-The owner has explicitly deferred further restore work while product development continues. No recovery commands are needed from the owner now. Incomplete local recovery-package work has been parked outside the deployable repository paths; its unfinished workflow is not committed or dispatched. This deferral permits staging development, not live intake activation.
+The owner completed the isolated historical archive rehearsal on 10 December and supplied the PASS output. See [the evidence](evidence/owner-archive-restore-2026-12-10.json). This closes the local restore check for that archive only. It does not cover the later supplier/application schema or activate live intake.
 
 ## Build order and acceptance criteria
 
@@ -146,3 +146,7 @@ Stephen confirmed on 9 December 2026 that payment arrangements remain manual and
 ## Supplier application increment, 9 December 2026
 
 The short supplier form and staff application queue are now implemented in protected preview, including phone-only applications, preserved source/permission, review history and deliberate conversion to an unqualified supplier. Public submissions remain disabled. Payment arrangements remain manual. See [implementation and deployment evidence](supplier-application-increment-2026-12-09.md) for exact tested source, scope and remaining activation checks.
+
+## Buyer requirements checkpoint, 10 December 2026
+
+The next private increment records structured demand, explicit unknowns, mandatory requirements versus preferences, dated source references and versioned follow-ups. See [implementation and evidence status](buyer-requirements-increment-2026-12-10.md). Payment processing remains manual. Original intake and buyer verification are not replaced or automatically approved.

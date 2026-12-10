@@ -34,6 +34,6 @@ CI tests historical buyer-only and current supplier/application schemas with syn
 
 ## Tested package
 
-Source `8b57a570078747b6ed836a7a401f59aec9b3335e` passed [recovery package CI 48394888882](https://github.com/bienosie/staurus-foods/actions/runs/48394888882) and [CRM CI 48394888712](https://github.com/bienosie/staurus-foods/actions/runs/48394888712) on 9 December 2026. The two real container restores use synthetic historical/current archives; the Windows runner test mocks Docker and verifies argument isolation, refusal of a remote context, reporting and cleanup. The owner's archive has not yet been run through this package.
+Source `8b57a570078747b6ed836a7a401f59aec9b3335e` passed [recovery package CI 48394888882](https://github.com/bienosie/staurus-foods/actions/runs/48394888882) and [CRM CI 48394888712](https://github.com/bienosie/staurus-foods/actions/runs/48394888712) on 9 December 2026. The two real container restores use synthetic historical/current archives; the Windows runner test mocks Docker and verifies argument isolation, refusal of a remote context, reporting and cleanup. On 10 December the owner supplied the successful PASS output for the 9 December archive. See [the receipt](../../docs/evidence/owner-archive-restore-2026-12-10.json). The local report itself has not been inspected here; this does not cover later schema additions.
 
 Standalone script SHA-256: `11247a2a30c127afd935daab2c514ec4d6605bbdd03e10f6e0efc5d2ddd228a5`.

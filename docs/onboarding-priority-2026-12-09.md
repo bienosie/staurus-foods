@@ -21,6 +21,6 @@ Applications enter an unqualified review queue and do not receive automatic veri
 
 For each enabled journey, demonstrate that a labelled test reaches the correct review queue once, can be found by staff, retains its source, supports a follow-up and cannot expose anyone else's information. Keep synthetic fixtures out of operational prospect counts. Record hosted deployment and access checks separately from local or disposable test results.
 
-Actual hosted-backup restore remains deferred while the build is perfected. This document changes the product priority; it does not claim that public onboarding has been activated or that genuine counterparties have already been verified.
+On 10 December the owner reported a successful isolated restore of the 9 December archive. Later supplier/application tables and full managed-service recovery remain outside that archive test. This document changes the product priority; it does not claim that public onboarding has been activated or that genuine counterparties have already been verified.
 
 Implementation and commissioning evidence: [supplier application increment](supplier-application-increment-2026-12-09.md). The public relay remains disabled until activation checks are complete.

@@ -24,7 +24,7 @@ AUTH_FILE = '/home/sites/10b/f/ffe8ba666a/private-auth/.htpasswd.txt'
 def deploy(sftp, bundle):
     manifest = http_check.read_bundle(bundle)
     print('CRM deployment: local bundle validated.', flush=True)
-    if set(manifest['files']) != http_check.FILES | http_check.RECOVERY_FILES | http_check.SUPPLIER_FILES | http_check.APPLICATION_FILES:
+    if set(manifest['files']) != http_check.FILES | http_check.RECOVERY_FILES | http_check.SUPPLIER_FILES | http_check.APPLICATION_FILES | http_check.REQUIREMENT_FILES:
         raise ValueError('Expected the complete recovery-enabled CRM bundle')
     if hosting.root(sftp, 'PREVIEW_DIR') != PREVIEW or hosting.root(sftp, 'PRODUCTION_DIR') != PRODUCTION:
         raise ValueError('Hosting roots do not match the commissioned Foods account')

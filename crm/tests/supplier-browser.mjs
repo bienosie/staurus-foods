@@ -35,6 +35,17 @@ try {
   await page.locator("#login-form input[name=password]").fill("synthetic");
   await page.locator("#login-form button").click();
   await page.locator("#enquiry-rows button").waitFor();
+  await page.locator('#enquiry-rows button').click();
+  await page.locator('#buyer-requirements').waitFor({state:'visible'});
+  const requirement=page.locator('#requirement-form');
+  assert.equal(await requirement.locator('[name=destination_country]').inputValue(), '');
+  for(const [key,value] of Object.entries({quantity:'2.5',mandatory_specification:'TEST ONLY <img src=x>',source_reference:'SYNTHETIC buyer call',checked_on:'2026-12-09',next_action:'Test reviewer: clarify destination',next_action_at:'2027-01-10T12:00'}))await requirement.locator(`[name=${key}]`).fill(value);
+  await requirement.locator('[name=quantity_unit]').selectOption('tonne');
+  await requirement.locator('button').click();
+  await page.getByText('Buyer requirements and follow-up saved. Payment arrangements remain manual.',{exact:true}).waitFor();
+  assert.match(await page.locator('#buyer-requirements').textContent(),/To establish:/);
+  assert.equal(await page.locator('#buyer-requirements img').count(),0);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.locator("#show-suppliers").click();
   await page.locator("#supplier-list button").first().click();
   await page.locator("#supplier-detail").waitFor({ state: "visible" });

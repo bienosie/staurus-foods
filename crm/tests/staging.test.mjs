@@ -40,6 +40,7 @@ test("staging builder excludes fixtures and credentials, pins CSP and mandates H
     "recovery.html",
     "recovery.js",
     "release.json",
+    "requirements.js",
     "robots.txt",
     "styles.css",
     "supplier-privacy.html",

@@ -1,6 +1,8 @@
 # Foods encrypted backup and recovery
 
-Status as of 9 December 2026: the first actual Foods database export is encrypted to the owner-confirmed recovery key, downloaded and checksum-verified. The owner confirmed a separate private-key backup. Scheduled encrypted capture is active at zero incremental service cost; actual hosted archive restoration remains unverified. Capture/storage and proven recovery are separate statuses. No paid upgrade is active. Live CRM intake remains disabled. See [the hosted receipt](../docs/recovery/hosted-backup-2026-12-09.json).
+Status as of 10 December 2026: the first actual Foods database export is encrypted to the owner-confirmed recovery key, downloaded and checksum-verified. The owner confirmed a separate private-key backup. Scheduled encrypted capture is active at zero incremental service cost; the owner reported a successful isolated restore and local SQL permission checks for the 9 December archive. This archive predates the supplier/application tables; current-schema and full managed-service recovery remain unverified. Capture/storage and proven recovery are separate statuses. No paid upgrade is active. Live CRM intake remains disabled. See [the hosted receipt](../docs/recovery/hosted-backup-2026-12-09.json).
+
+See [owner restore evidence](../docs/evidence/owner-archive-restore-2026-12-10.json). The pasted PASS output is recorded without claiming independent inspection of the local JSON report or archive checksum.
 
 ## Capture
 

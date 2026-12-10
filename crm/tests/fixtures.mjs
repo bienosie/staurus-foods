@@ -23,6 +23,7 @@ export const fixture = {
   },
 };
 export function installFixture(target) {
+  let requirement = null; const requirementHistory=[];
   target.SF_CRM_CONFIG = {
     url: "https://isolated.supabase.co",
     publishableKey: "sb_publishable_fixture_only",
@@ -34,6 +35,16 @@ export function installFixture(target) {
     else if (url.includes("/logout"))
       return new Response(null, { status: 204 });
     else if (url.includes("/rpc/sf_access_role")) result = "editor";
+    else if (url.includes("/sf_buyer_requirements?")) result = requirement ? [requirement] : [];
+    else if (url.includes("/sf_buyer_requirement_history?")) result = [...requirementHistory].reverse();
+    else if (url.includes("/rpc/sf_save_buyer_requirement")) {
+      const p=JSON.parse(options.body);
+      if(p.p_version !== (requirement?.version||0) || p.p_enquiry_version !== fixture.version)
+        return new Response(JSON.stringify({code:'PT409'}),{status:409});
+      requirement={id, enquiry_id:fixture.id,version:(requirement?.version||0)+1,details:p.p_details,source_reference:p.p_source_reference,checked_on:p.p_checked_on,next_action:p.p_next_action,next_action_at:p.p_next_action_at};
+      requirementHistory.push({version:requirement.version,snapshot:structuredClone(requirement),actor_id:id,created_at:'2026-12-10T08:00:00Z'});
+      fixture.version++;fixture.next_action_at=p.p_next_action_at;result=id;
+    }
     else if (url.includes("/sf_enquiries?")) result = [fixture];
     else if (url.includes("/sf_activities?"))
       result = [

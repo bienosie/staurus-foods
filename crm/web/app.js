@@ -1,3 +1,4 @@
+import { mountRequirements } from "./requirements.js";
 import { Api, validateConfig } from "./api.js";
 import { mountApplications } from "./applications.js";
 import { mountSupplierDesk } from "./suppliers.js";
@@ -75,6 +76,7 @@ function permissions() {
     .querySelectorAll("[data-editor]")
     .forEach((node) => (node.hidden = !editor()));
   applications.permissions();
+  requirements.permissions();
 }
 async function refreshAccess() {
   const generation = sessionGeneration;
@@ -93,6 +95,7 @@ async function refreshAccess() {
 function reset() {
   suppliers.reset();
   applications.reset();
+  requirements.reset();
   sessionGeneration++;
   detailGeneration++;
   api?.clear();
@@ -148,6 +151,9 @@ async function run(button, task) {
 }
 const suppliers = mountSupplierDesk({ api, run, refreshAccess, editor, notify });
 const applications = mountApplications({ api, run, refreshAccess, editor, notify });
+const requirements = mountRequirements({api, run, refreshAccess, editor, notify, reloadEnquiry: async id => {
+  await load(); const row=rows.find(r=>r.id===id); if(row) await open(row);
+}});
 if (!api) {
   notify(
     "Setup pending: this CRM is not connected to a database. Configure the separate CRM deployment before signing in.",
@@ -191,6 +197,7 @@ const due = (row) =>
   new Date(row.next_action_at) <= new Date() &&
   !["won", "lost"].includes(row.status);
 async function load(append = false) {
+  requirements.reset();
   const generation = sessionGeneration;
   if (!(await refreshAccess())) return;
   const offset = append ? page * 100 : 0;
@@ -260,6 +267,7 @@ function render() {
   permissions();
 }
 async function open(row) {
+  requirements.reset();
   const generation = ++detailGeneration;
   selected = null;
   $("detail").hidden = true;
@@ -308,6 +316,8 @@ async function open(row) {
     (q) =>
       `${q.quote_reference} · ${q.price} ${q.currency} / ${q.price_basis}\n${q.incoterm} ${q.named_place} · Valid until ${q.valid_until}`,
   );
+  await requirements.open(row);
+  if (generation !== detailGeneration) return;
   $("detail").hidden = false;
   permissions();
   $("detail").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -358,6 +368,7 @@ $("load-more").addEventListener("click", () =>
   run($("load-more"), () => load(true)),
 );
 $("close-detail").addEventListener("click", () => {
+  requirements.reset();
   detailGeneration++;
   selected = null;
   $("detail").hidden = true;
@@ -449,7 +460,7 @@ $("export").addEventListener("click", () => run($("export"), async () => {
         {
           exported_at: new Date().toISOString(),
           scope:
-            "Displayed enquiries only; excludes samples, quotes and activity history",
+            "Displayed enquiries only; excludes structured requirements/history, samples, quotes and activity history",
           enquiries: displayed,
         },
         null,

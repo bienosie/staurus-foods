@@ -22,7 +22,7 @@ The next increment collects a contactable supplier prospect, preserves the origi
 
 ## Activation boundary
 
-Public intake is not activated by this increment. `SF_SUPPLIER_INTAKE_ENABLED` defaults off; the production website is not deployed. Activation still needs the actual hosted-backup restore rehearsal previously deferred by the owner, private hosting configuration, a published notice matching the final handling arrangements, and a single labelled end-to-end relay receipt reconciled against the staff queue. The current protected preview does not require another staff account or any public access to the database.
+Public intake is not activated by this increment. `SF_SUPPLIER_INTAKE_ENABLED` defaults off; the production website is not deployed. Activation still needs coverage of the current supplier/application schema in an actual archive restore (the owner passed the historical buyer archive on 10 December), private hosting configuration, a published notice matching the final handling arrangements, and a single labelled end-to-end relay receipt reconciled against the staff queue. The current protected preview does not require another staff account or any public access to the database.
 
 Unresolved contact identity differences are deliberately left for staff reconciliation. Duplicate business names do not establish the same legal identity. Existing buyer intake still requires email. Closed application retention review is manual; no timed deletion job is installed. This increment does not claim a verified supplier, qualified lot or profitable trade.
 

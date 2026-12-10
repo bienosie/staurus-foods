@@ -367,6 +367,25 @@ test("supplier HTTP contract: concurrent replay, scoped evidence, stale updates 
   );
   assert.ok(history.data.length >= 6);
 });
+test("buyer requirements concurrent first save, stale follow-up and private history", async () => {
+  const q=(await request('/sf_enquiries?id=eq.'+enquiry,'editor')).data[0];
+  const body={p_enquiry_id:enquiry,p_enquiry_version:q.version,p_version:0,p_details:{quantity:'2',quantity_unit:'tonne',mandatory_specification:'Synthetic buyer specification'},p_source_reference:'TEST ONLY: written buyer brief',p_checked_on:'2026-12-09',p_next_action:'Test reviewer: clarify destination',p_next_action_at:'2027-01-10T12:00:00Z'};
+  const results=await Promise.all([request('/rpc/sf_save_buyer_requirement','editor',body),request('/rpc/sf_save_buyer_requirement','editor',body)]);
+  assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+  assert.equal(results.find(r=>r.status===409).data.code,'PT409');
+  const rows=await request('/sf_buyer_requirements','viewer');
+  assert.equal(rows.data.length,1);assert.equal(rows.data[0].details.quantity_unit,'tonne');
+  assert.equal((await request('/sf_buyer_requirement_history','viewer')).data.length,1);
+  const current=(await request('/sf_enquiries?id=eq.'+enquiry,'editor')).data[0];
+  assert.equal(current.quantity,payload.quantity);assert.equal(current.version,q.version+1);
+  for(const role of ['viewer','outsider','service',undefined]) {
+    const denied=await request('/rpc/sf_save_buyer_requirement',role,{...body,p_version:1,p_enquiry_version:current.version});
+    assert.equal(denied.data.code,'42501');
+  }
+  assert.equal((await request('/sf_buyer_requirements','outsider')).data.length,0);
+  for(const table of ['sf_buyer_requirements','sf_buyer_requirement_history'])
+    assert.equal((await request('/'+table, 'editor', {}, 'DELETE')).data.code,'42501');
+});
 test("revocation blocks a still-valid JWT on subsequent HTTP requests", async () => {
   await client.query(
     "update sf_private.staff set active=false where user_id=$1",

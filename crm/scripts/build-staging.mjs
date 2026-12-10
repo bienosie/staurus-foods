@@ -5,7 +5,7 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { validateConfig } from "../web/api.js";
 
-export const webFiles = ["index.html", "styles.css", "app.js", "api.js", "suppliers.js", "applications.js", "recovery.html", "recovery.js"];
+export const webFiles = ["index.html", "styles.css", "app.js", "api.js", "suppliers.js", "applications.js", "requirements.js", "recovery.html", "recovery.js"];
 export function validateSettings({ url, publishableKey, authFile, sourceSha }) {
   if (
     !validateConfig({ url, publishableKey }) ||

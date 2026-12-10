@@ -38,7 +38,7 @@ createServer(async (req, res) => {
       res.end(await readFile(new URL("../../site" + path, import.meta.url)));
       return;
     }
-    if (!["/app.js", "/api.js", "/suppliers.js", "/applications.js", "/styles.css"].includes(path)) {
+    if (!["/app.js", "/api.js", "/suppliers.js", "/applications.js", "/requirements.js", "/styles.css"].includes(path)) {
       res.writeHead(404);
       res.end();
       return;
