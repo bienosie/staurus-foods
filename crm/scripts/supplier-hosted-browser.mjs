@@ -8,7 +8,13 @@ for await (const chunk of process.stdin) input+=chunk;
 const {base,username,password,body}=JSON.parse(input);
 assert.match(base,/^https:\/\/staurusfoods\.com\/supplier-receipt-\d+-\d+\/$/);
 assert.match(body.company,/^TEST ONLY - Foods hosted relay supplier-receipt-\d+-\d+$/);
-let browser,stage="launch";
+let browser,stage="launch",securityVerificationRequired=false;
+async function requireSuccessfulNavigation(response){
+  if(response.status()!==200){
+    securityVerificationRequired=/Security Verification/i.test(await response.text());
+    throw new Error(securityVerificationRequired?"Hosting verification required":"Protected page unavailable");
+  }
+}
 const statuses=[],observedResponses=[];
 try {
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN});
@@ -19,10 +25,17 @@ try {
   page.on('request',request=>{
     if(request.url()===base+'relay.php' && request.method()==='POST') posts.push(request);
   });
+  if(process.argv.includes('--access-check')){
+    stage='access-guard';
+    const guard=await page.goto(base+'guard.txt',{waitUntil:'domcontentloaded',timeout:20000});
+    await requireSuccessfulNavigation(guard);
+    assert.equal(await guard.text(),'foods-protected-relay');
+    console.log(JSON.stringify({browser_access_guard:true,server_key_used:false}));
+  } else {
   const query=new URLSearchParams({utm_source:body.utm_source,utm_campaign:body.utm_campaign});
   stage='navigate';
   const navigation=await page.goto(base+'supply.html?'+query,{waitUntil:'networkidle'});
-  assert.equal(navigation.status(),200,'Protected form must load before filling');
+  await requireSuccessfulNavigation(navigation);
   stage='fill';
   for(const name of ['company','country','contact_name','contact_role','sourcing_locations','quantity','availability'])
     await page.locator(`[name=${name}]`).fill(body[name]);
@@ -66,13 +79,14 @@ try {
     browser_generated_reference:true,missing_contact_and_permission_blocked:true,phone_only:true,source_preserved:true,
     success_message_and_form_hidden:true,pending_reference_cleared:true,mobile_width:390,desktop_width:1440,
     horizontal_overflow:false,response_mocking:false,standard_browser_basic_auth:true,tls_bypass:false,page_errors:0}));
+  }
 } catch(error) {
   const authentication=[];
   for(const response of observedResponses){
     const sent=await response.request().allHeaders(),received=await response.allHeaders();
     authentication.push({file:new URL(response.url()).pathname.split('/').pop(),authorization_present:Boolean(sent.authorization),authorization_matches:sent.authorization==='Basic '+Buffer.from(username+':'+password).toString('base64'),challenge:received['www-authenticate']||null,server:received.server||null,cache_control:received['cache-control']||null,age:received.age||null});
   }
-  console.log(JSON.stringify({failed_stage:stage,error_type:error.name,statuses,authentication}));
+  console.log(JSON.stringify({failed_stage:stage,error_type:error.name,hosting_security_verification_required:securityVerificationRequired,statuses,authentication}));
   console.error('Hosted browser form did not complete; reconcile the labelled fixture before retrying.');
   process.exitCode=1;
 } finally { await browser?.close(); }

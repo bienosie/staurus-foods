@@ -104,6 +104,20 @@ def cleanup(sftp,public,private,auth_file=None):
     if errors:raise ValueError('Temporary relay cleanup incomplete')
 
 
+
+def browser_run(env,base,user,password,body,access_only=False):
+    # Browser receives only its temporary Basic credential, never DB, API or SFTP keys.
+    clean={k:env[k] for k in ['PATH','HOME','LANG','CHROME_BIN'] if k in env}
+    command=['node',str(ROOT/'crm/scripts/supplier-hosted-browser.mjs')]
+    if access_only:command.append('--access-check')
+    completed=subprocess.run(command,input=json.dumps({'base':base,'username':user,'password':password,'body':body}),text=True,capture_output=True,env=clean,timeout=150)
+    result=json.loads(completed.stdout)
+    if completed.returncode:
+        print(json.dumps({'browser_failure':result}),flush=True)
+        raise ValueError('Hosted browser access or form check failed')
+    if access_only and result.get('browser_access_guard') is not True:raise ValueError('Browser access unconfirmed')
+    return result
+
 def run(env):
     name=identity(env)
     key=env.get('FOODS_SUPPLIER_SERVER_KEY','')
@@ -163,6 +177,7 @@ def run(env):
             put(public+'/.htaccess',access);put(public+'/guard.txt',b'foods-protected-relay')
             assert request('guard.txt',False)[0]==401
             assert request('guard.txt')==(200,b'foods-protected-relay')
+            if browser_form:browser_run(env,base,user,password,body,access_only=True)
             put(private+'/config.php',config)
             assert sftp.lstat(private+'/config.php').st_mode & 0o777==0o600
             put(public+'/handler.php',(ROOT/'site/api/supplier.php').read_bytes())
@@ -182,14 +197,7 @@ def run(env):
                 assert request('supply.html')[0]==200, 'Authenticated form must load'
                 assert request('supply.html?'+urllib.parse.urlencode({'utm_source':body['utm_source'],'utm_campaign':body['utm_campaign']}))[0]==200, 'Attributed form must load'
                 assert request('supplier-registration.js')[0]==200, 'Authenticated module must load'
-                # Only temporary HTTP Basic credentials reach Chromium; no DB, API or SFTP key.
-                clean={k:env[k] for k in ['PATH','HOME','LANG','CHROME_BIN'] if k in env}
-                completed=subprocess.run(['node',str(ROOT/'crm/scripts/supplier-hosted-browser.mjs')],input=json.dumps({'base':base,'username':user,'password':password,'body':body}),text=True,capture_output=True,env=clean,timeout=150)
-                if completed.returncode:
-                    diagnostic=json.loads(completed.stdout)
-                    print(json.dumps({'browser_failure':diagnostic}),flush=True)
-                    raise ValueError('Hosted browser form check failed')
-                browser_result=json.loads(completed.stdout)
+                browser_result=browser_run(env,base,user,password,body)
                 body['request_id']=browser_result['request_id']
                 if not re.fullmatch(r'[0-9a-f-]{36}',body['request_id']):raise ValueError('Invalid browser reference')
             # A timeout is uncertain. Leave the labelled receipt for staff reconciliation.

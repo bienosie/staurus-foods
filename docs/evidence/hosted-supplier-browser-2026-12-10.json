@@ -59,5 +59,46 @@
   "genuine_prospect_created": false,
   "mail_sent": false,
   "payments_automated": false,
-  "next_step": "Resolve protected browser authentication or complete an owner-assisted signed-in browser walkthrough; do not mark this gate passed."
+  "next_step": "Owner completes any Security Verification in the same normal Edge browser, then existing preview sign-in. Recheck browser access before any bounded form run. The latest archive also needs owner-local decryption and restoration.",
+  "read_only_diagnosis": {
+    "source_commit": "9e3dbb4959a89d37048ad2a2b55ff332baa70779",
+    "ci_run": 48527153825,
+    "ci_result": "success",
+    "diagnostic_run": 48527153592,
+    "diagnostic_result": "success",
+    "target": "existing protected recovery index; GET only",
+    "native_anonymous": {
+      "status": 401,
+      "server": "Apache",
+      "basic_challenge_present": true
+    },
+    "native_authenticated": {
+      "status": 200,
+      "server": "Apache"
+    },
+    "chromium": {
+      "status": 401,
+      "server": "nginx",
+      "basic_challenge_present": false,
+      "page_label": "Security Verification"
+    },
+    "native_with_browser_request_profile": {
+      "status": 401,
+      "server": "nginx",
+      "page_label": "Security Verification"
+    },
+    "native_with_browser_user_agent_only": {
+      "status": 403,
+      "server": "nginx"
+    },
+    "existing_preview_credentials_valid": true,
+    "blocker_category": "Hosting security-verification layer intercepts browser-style requests before origin Basic authentication.",
+    "provider_rule_or_configuration_identified": false,
+    "server_key_used": false,
+    "database_accessed": false,
+    "hosting_changed": false,
+    "protection_disabled_or_bypassed": false,
+    "captcha_solved": false
+  },
+  "browser_preflight_added": "The bounded harness now checks browser access to its harmless guard before uploading the temporary server-key file, and labels hosting Security Verification explicitly."
 }

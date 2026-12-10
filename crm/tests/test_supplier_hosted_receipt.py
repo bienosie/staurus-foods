@@ -27,6 +27,14 @@ class HostedReceipt(unittest.TestCase):
         for key in ['sb_publishable_public','legacy','sb_secret_'+"x'*25",'sb_secret_'+'x'*25+'\n']:
             with self.assertRaises(ValueError):receipt.private_config(key)
         self.assertIn(b'sb_secret_',receipt.private_config('sb_secret_'+'x'*25))
+    def test_browser_preflight_has_no_server_or_database_credentials(self):
+        env={**self.env(),'PATH':'/test','FOODS_SUPPLIER_SERVER_KEY':'must-not-forward','FOODS_BACKUP_DATABASE_PASSWORD':'must-not-forward','SFTP_PASSWORD':'must-not-forward'}
+        with patch.object(receipt.subprocess,'run',return_value=subprocess.CompletedProcess([],0,'{"browser_access_guard":true}','')) as run:
+            result=receipt.browser_run(env,'https://staurusfoods.com/supplier-receipt-123-1/','test-user','test-password',receipt.fixture('supplier-receipt-123-1'),True)
+            self.assertTrue(result['browser_access_guard'])
+            self.assertEqual(run.call_args.kwargs['env'],{'PATH':'/test'})
+            self.assertIn('--access-check',run.call_args.args[0])
+            self.assertNotIn('must-not-forward',run.call_args.kwargs['input'])
     def test_cleanup_does_not_follow_links(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);(root/'other').mkdir();(root/'other/config.php').write_text('keep')
