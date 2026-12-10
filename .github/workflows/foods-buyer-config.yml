@@ -1,4 +1,5 @@
 name: Prepare disabled permanent Foods buyer configuration
+# Preparation requires passing source checks, including malformed rate-file rejection.
 on:
   push:
     branches: ['feature/phase-2-buyer-crm']

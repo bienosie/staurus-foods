@@ -92,7 +92,8 @@ function curl_getinfo($ch,$key){return 200;}function curl_close($ch){}
     def test_unsafe_rate_storage_fails_without_delivery(self):
         file=self.seed([])
         for raw in ['broken','{}','x'*32769,json.dumps([{'ip':'bad','at':int(time.time())}])]:
-            file.write_text(raw);self.assertEqual(self.invoke()[0],503)
+            with self.subTest(raw=raw[:30]):
+                file.write_text(raw);self.assertEqual(self.invoke()[0],503)
         file.write_text('[]');file.chmod(0o644);self.assertEqual(self.invoke()[0],503);file.chmod(0o600)
         self.assertEqual(self.invoke(env_changes={'SF_BUYER_RATE_DIR':str(self.root/'web')})[0],503)
         other=self.root/'do-not-change';other.write_text('[]');other.chmod(0o600);file.unlink();file.symlink_to(other)

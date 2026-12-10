@@ -45,6 +45,8 @@ function sf_buyer_rate_limit(array $config): int {
         if (!$stat || $stat['size']>32768 || ($stat['mode']&0777)!==0600 || $stat['nlink']!==1) return 503;
         $raw=stream_get_contents($fp,32769);
         if ($raw===false || strlen($raw)>32768) return 503;
+        // Associative decoding maps {} and [] to the same PHP value; reject objects first.
+        if ($raw!=='' && !is_array(json_decode($raw))) return 503;
         $history=$raw===''?[]:json_decode($raw,true);
         if (!is_array($history) || !array_is_list($history) || count($history)>100) return 503;
         $now=time();
