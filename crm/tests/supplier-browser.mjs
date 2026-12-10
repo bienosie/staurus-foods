@@ -129,6 +129,27 @@ try {
   await page.locator('#buyer-application-facts').filter({hasText:'Buyer desk reference:'}).waitFor();
   assert.equal(await buyerConversion.isVisible(),false);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await page.locator('#buyer-application-detail [data-task-admin]').click();
+  await page.locator('#task-assignment').waitFor({state:'visible'});
+  assert.match(await page.locator('#task-context').textContent(),/SYNTHETIC/);
+  await page.locator('#task-assignment [name=title]').fill('SYNTHETIC <img src=x> quarterly review');
+  await page.locator('#task-assignment [name=assignee]').selectOption('00000000-0000-4000-8000-000000000002');
+  await page.locator('#task-assignment [name=due_on]').fill('2027-01-10');
+  await page.locator('#task-assignment [name=quarterly]').check();
+  await page.locator('#task-assignment [name=note]').fill('TEST ONLY: delegate a records review');
+  await page.locator('#task-assignment button').click();
+  await page.getByText('Task assigned. No invitation, email or access change was sent.',{exact:true}).waitFor();
+  assert.equal(await page.locator('#task-heading img').count(),0);
+  assert.match(await page.locator('#task-facts').textContent(),/colleague@example.invalid/);
+  await page.setViewportSize({width:390,height:844});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Task screen must fit a mobile viewport');
+  await page.locator('#task-progress [name=status]').selectOption('completed');
+  await page.locator('#task-progress [name=note]').fill('TEST ONLY: reviewed and recorded next quarterly date');
+  await page.locator('#task-progress button').click();
+  await page.getByText('Task progress recorded. Any next quarterly review date is shown on the task.',{exact:true}).waitFor();
+  assert.match(await page.locator('#task-facts').textContent(),/2027-03-10/);
+  await page.setViewportSize({width:1440,height:1000});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.locator("#logout").click();
   await page.locator("#login-panel").waitFor({ state: "visible" });
   assert.equal(await page.locator("#supplier-meta").textContent(), "");
@@ -200,6 +221,7 @@ try {
       stock_edit_readback: true,
       evidence_create_readback: true,
       logout_clears_private_content: true,
+      task_delegation_and_quarterly_review: true,
       page_errors: errors,
     }),
   );

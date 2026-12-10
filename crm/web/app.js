@@ -1,3 +1,4 @@
+import { mountTasks } from "./tasks.js";
 import { mountRequirements } from "./requirements.js";
 import { Api, validateConfig } from "./api.js";
 import { mountBuyerApplications } from "./buyer-applications.js";
@@ -79,6 +80,7 @@ function permissions() {
   applications.permissions();
   buyerApplications.permissions();
   requirements.permissions();
+  tasks.permissions();
 }
 async function refreshAccess() {
   const generation = sessionGeneration;
@@ -99,6 +101,7 @@ function reset() {
   applications.reset();
   buyerApplications.reset();
   requirements.reset();
+  tasks.reset();
   sessionGeneration++;
   detailGeneration++;
   api?.clear();
@@ -158,6 +161,12 @@ const buyerApplications = mountBuyerApplications({api,run,refreshAccess,editor,n
 const requirements = mountRequirements({api, run, refreshAccess, editor, notify, reloadEnquiry: async id => {
   await load(); const row=rows.find(r=>r.id===id); if(row) await open(row);
 }});
+const tasks = mountTasks({api,run,refreshAccess,admin:()=>role==='admin',editor,notify,contexts:[
+ {parent:'buyer-application-detail',get:()=>buyerApplications.taskContext()},
+ {parent:'application-detail',get:()=>applications.taskContext()},
+ {parent:'supplier-detail',get:()=>suppliers.taskContext()},
+ {parent:'detail',get:()=>selected?{subject_type:'enquiry',subject_id:selected.id,label:selected.sf_contacts?.sf_organisations?.legal_name||'Buyer enquiry'}:null}
+]});
 if (!api) {
   notify(
     "Setup pending: this CRM is not connected to a database. Configure the separate CRM deployment before signing in.",

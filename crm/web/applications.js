@@ -312,18 +312,18 @@ export function mountApplications({ api, run, refreshAccess, editor, notify }) {
       root.hidden = false;
       $("buyer-pane").hidden = true;
       $("supplier-pane").hidden = true;
-      for (const id of ["show-buyers", "show-suppliers", "show-buyer-applications"])
+      for (const id of ["show-buyers", "show-suppliers", "show-buyer-applications", "show-tasks"])
         $(id).setAttribute("aria-pressed", "false");
       $("show-applications").setAttribute("aria-pressed", "true");
       await load();
     }),
   );
-  for (const id of ["show-buyers", "show-suppliers", "show-buyer-applications"])
+  for (const id of ["show-buyers", "show-suppliers", "show-buyer-applications", "show-tasks"])
     $(id).addEventListener("click", () => {
       generation++;
       clearDetail();
       root.hidden = true;
       $("show-applications").setAttribute("aria-pressed", "false");
     });
-  return { reset, permissions };
+  return {reset,permissions,taskContext:()=>selected?{subject_type:'supplier_application',subject_id:selected.id,label:selected.payload.company}:null};
 }

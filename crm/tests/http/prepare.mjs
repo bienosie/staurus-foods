@@ -48,6 +48,9 @@ if (process.argv.includes("--prepare")) {
           role,
         ]);
     }
+    await client.query("alter table auth.users add column email text");
+    await client.query("update auth.users set email=id::text||'@example.invalid'");
+    await client.query(await readFile(new URL("../../../supabase/migrations/20261210173503_staff_tasks.sql", import.meta.url), "utf8"));
     console.log("Disposable database initialised with synthetic identities.");
   } finally {
     await client.end();

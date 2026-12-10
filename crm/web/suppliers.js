@@ -812,7 +812,7 @@ export function mountSupplierDesk({ api, run, refreshAccess, editor, notify }) {
       await open(id);
       notify(`${label(kind)} saved. Earlier versions remain in history.`);
     });
-  for(const id of ["show-applications","show-buyer-applications"]) $(id).addEventListener("click",()=>{generation++;clearDetail();root.hidden=true;$("show-suppliers").setAttribute("aria-pressed","false");});
+  for(const id of ["show-applications","show-buyer-applications","show-tasks"]) $(id).addEventListener("click",()=>{generation++;clearDetail();root.hidden=true;$("show-suppliers").setAttribute("aria-pressed","false");});
   $("show-buyers").addEventListener("click", () => {
     generation++;
     clearDetail();
@@ -851,5 +851,5 @@ export function mountSupplierDesk({ api, run, refreshAccess, editor, notify }) {
   });
   $("supplier-add-offer").addEventListener("click", () => editOffer());
   $("supplier-add-evidence").addEventListener("click", () => editEvidence());
-  return { reset, permissions };
+  return {reset,permissions,taskContext:()=>selected?{subject_type:'supplier',subject_id:selected.id,label:selected.legal_name}:null};
 }

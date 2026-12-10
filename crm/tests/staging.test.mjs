@@ -49,6 +49,7 @@ test("staging builder excludes fixtures and credentials, pins CSP and mandates H
     "supplier-registration.js",
     "suppliers.js",
     "supply.html",
+    "tasks.js",
   ]);
   const access = await readFile(join(output, ".htaccess"), "utf8");
   assert.ok(access.includes("Require valid-user"));

@@ -1,12 +1,12 @@
 # Buyer privacy notice and review procedure, draft 10 December 2026
 
-This is an internal draft for the planned buyer capture release. It is not the notice currently served on the public website. Do not publish the bracketed address or describe the review arrangement as agreed until Stephen confirms it.
+This is an internal draft for the planned buyer capture release. It is not the notice currently served on the public website. Stephen confirmed the business address, three-month review interval and option to delegate tasks to authorised colleagues on 10 December 2026. Provider/transfer wording and hosted release checks remain to be finalised before publication.
 
 ## Notice text for the buyer form
 
 ### Who handles your information
 
-Staurus Foods Limited, Nigerian company RC 1685542, handles the personal information in your enquiry. Business/postal address: **[confirmed Nigerian business address required]**. Contact us at info@staurusfoods.com about your enquiry or your information. This notice covers buyer enquiries. Supplier applicants should read the separate supplier registration privacy notice.
+Staurus Foods Limited, Nigerian company RC 1685542, handles the personal information in your enquiry. Business/postal address: 52 Awolowo Road, Ikoyi, Lagos, Nigeria. Contact us at info@staurusfoods.com about your enquiry or your information. This notice covers buyer enquiries. Supplier applicants should read the separate supplier registration privacy notice.
 
 ### Information we receive and why
 
@@ -24,7 +24,7 @@ Access is limited to authorised staff and service providers supporting the websi
 
 ### Keeping records and handling your requests
 
-We keep enquiry records while needed for follow-up, assessment or a trading relationship. For closed or inactive enquiries, **[proposed: Stephen reviews continuing necessity every three months]**. This is a review interval, not a promise that records are automatically deleted after three months. Where a record remains necessary for a dispute, transaction or legal obligation, the reason and next review should be recorded. Information no longer needed should be deleted or anonymised through a controlled process that also considers correspondence and backups.
+We keep enquiry records while needed for follow-up, assessment or a trading relationship. For closed or inactive enquiries, Stephen or a delegated authorised colleague reviews continuing necessity every three months. This is a review interval, not a promise that records are automatically deleted after three months. Where a record remains necessary for a dispute, transaction or legal obligation, the reason and next review should be recorded. Information no longer needed should be deleted or anonymised through a controlled process that also considers correspondence and backups.
 
 Depending on applicable law, you can ask for access, correction, deletion or restriction, object to processing, or request portability. Where processing relies on consent, you can withdraw it without affecting earlier lawful processing. Email info@staurusfoods.com; we may need proportionate information to confirm your identity. You can complain to the Nigeria Data Protection Commission at https://ndpc.gov.ng/ or another supervisory authority where applicable.
 
@@ -38,7 +38,7 @@ Notice version for the proposed release: 2026-12-10. If the final notice changes
 
 ## Initial operating procedure
 
-Proposed owner: Stephen, with daily review on working days. Proposed inactive/closed necessity review: every three months. Confirmation requested separately; neither is an automatic notification or deletion schedule.
+Initial owner: Stephen. New enquiries should be reviewed on working days. Closed/inactive records have a three-month necessity review. Stephen can delegate follow-up and review tasks to authorised colleagues while retaining oversight. Assignment records the owner, due date, progress and history; it does not grant account access. No automatic email, external notification or deletion is introduced.
 
 1. Open **Buyer enquiries to review**. Use the submission reference when reconciling a repeated alert or uncertain response. Email alerts are best effort and can repeat with the same reference; the queue is the work record.
 2. Establish contact using the supplied route. Check the business independently and record the evidence source, date, limits and who reviewed it. A matching email domain or company name alone is not proof.
@@ -50,7 +50,7 @@ Proposed owner: Stephen, with daily review on working days. Proposed inactive/cl
 
 ## Before publishing this notice
 
-- Obtain the confirmed business/postal address and the buyer review arrangement.
+- Confirmed: 52 Awolowo Road, Ikoyi, Lagos, Nigeria; Stephen initially, with delegation to authorised colleagues and a three-month necessity review.
 - Confirm the actual provider roles, locations and applicable contractual/transfer arrangements for database, hosting, email and backups. Do not describe unverified safeguards as already implemented.
 - Check the lawful-basis wording against the actual business relationship and document the business-contact interest assessment. Keep optional marketing separate.
 - Replace the old public notice's Release 1/no-database statements as part of the reviewed buyer release, and link the final buyer notice at the form acknowledgement.

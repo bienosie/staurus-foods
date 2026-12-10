@@ -139,9 +139,9 @@ export function mountBuyerApplications({api,run,refreshAccess,editor,notify}){
   $('buyer-applications-search').addEventListener('input',render);
   $('show-buyer-applications').addEventListener('click',()=>run($('show-buyer-applications'),async()=>{
     root.hidden=false;for(const id of ['buyer-pane','supplier-pane','applications-pane'])$(id).hidden=true;
-    for(const id of ['show-buyers','show-suppliers','show-applications'])$(id).setAttribute('aria-pressed','false');
+    for(const id of ['show-buyers','show-suppliers','show-applications','show-tasks'])$(id).setAttribute('aria-pressed','false');
     $('show-buyer-applications').setAttribute('aria-pressed','true');await load();
   }));
-  for(const id of ['show-buyers','show-suppliers','show-applications'])$(id).addEventListener('click',()=>{generation++;clearDetail();root.hidden=true;$('show-buyer-applications').setAttribute('aria-pressed','false');});
-  return {reset,permissions};
+  for(const id of ['show-buyers','show-suppliers','show-applications','show-tasks'])$(id).addEventListener('click',()=>{generation++;clearDetail();root.hidden=true;$('show-buyer-applications').setAttribute('aria-pressed','false');});
+  return {reset,permissions,taskContext:()=>selected?{subject_type:'buyer_application',subject_id:selected.id,label:selected.payload.company}:null};
 }
