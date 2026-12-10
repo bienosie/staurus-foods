@@ -11,9 +11,9 @@ on:
         type: boolean
         default: false
   push:
-    paths: ['crm/**', 'supabase/migrations/**', 'site/api/**', 'site/assets/main.js', 'site/assets/supplier-*', 'site/supply.html', 'site/supplier-privacy.html', 'tests/**', '.github/workflows/crm-check.yml', '.github/workflows/foods-application-staging.yml', '.github/workflows/foods-requirement-staging.yml', '.github/workflows/foods-supplier-readiness.yml', '.github/workflows/foods-supplier-receipt.yml', '.github/workflows/foods-recovery-download.yml']
+    paths: ['crm/**', 'supabase/migrations/**', 'site/api/**', 'site/assets/main.js', 'site/assets/supplier-*', 'site/supply.html', 'site/supplier-privacy.html', 'tests/**', '.github/workflows/crm-check.yml', '.github/workflows/foods-application-staging.yml', '.github/workflows/foods-requirement-staging.yml', '.github/workflows/foods-supplier-readiness.yml', '.github/workflows/foods-supplier-receipt.yml', '.github/workflows/foods-recovery-download.yml', '.github/workflows/foods-browser-diagnostic.yml']
   pull_request:
-    paths: ['crm/**', 'supabase/migrations/**', 'site/api/**', 'site/assets/main.js', 'site/assets/supplier-*', 'site/supply.html', 'site/supplier-privacy.html', 'tests/**', '.github/workflows/crm-check.yml', '.github/workflows/foods-application-staging.yml', '.github/workflows/foods-requirement-staging.yml', '.github/workflows/foods-supplier-readiness.yml', '.github/workflows/foods-supplier-receipt.yml', '.github/workflows/foods-recovery-download.yml']
+    paths: ['crm/**', 'supabase/migrations/**', 'site/api/**', 'site/assets/main.js', 'site/assets/supplier-*', 'site/supply.html', 'site/supplier-privacy.html', 'tests/**', '.github/workflows/crm-check.yml', '.github/workflows/foods-application-staging.yml', '.github/workflows/foods-requirement-staging.yml', '.github/workflows/foods-supplier-readiness.yml', '.github/workflows/foods-supplier-receipt.yml', '.github/workflows/foods-recovery-download.yml', '.github/workflows/foods-browser-diagnostic.yml']
 permissions:
   contents: read
 jobs:
