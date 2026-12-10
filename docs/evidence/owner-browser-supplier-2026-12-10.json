@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-10",
+  "source_commit": "cef706b0e1dad352b183df7e5fb1df4ead7a02db",
+  "source_ci_run": 48537317891,
+  "source_ci_result": "success",
+  "guard_prepare_run": 48535479975,
+  "hosted_run": 48537317670,
+  "normal_owner_browser_guard_observed": true,
+  "public_intake_enabled": false,
+  "browser": {
+    "missing_contact_blocked": true,
+    "unchecked_permission_blocked": true,
+    "phone_only_submission": true,
+    "success_message_observed": true,
+    "form_hidden_after_success": true,
+    "request_id": "f7d9c15e-0463-45a5-bc59-701e422cc167",
+    "message": "Your application is recorded for review. Registration is not approval, an order or a promise to buy."
+  },
+  "database_reconciliation": {
+    "result": "success",
+    "read_only": true,
+    "application_id": "933fda60-ac06-4696-9ca6-8400e8e0a6a2",
+    "one_application": true,
+    "one_initial_history_entry": true,
+    "source_and_permission_preserved": true,
+    "buyer_and_supplier_counts_unchanged": true,
+    "owner_admin_preserved": true,
+    "prior_failed_run_48510499082_zero_applications": true
+  },
+  "cleanup": {
+    "result": "success",
+    "temporary_public_and_private_files_removed": true,
+    "existing_authentication_file_unchanged": true,
+    "server_key_retained_on_host": false
+  },
+  "owner_staff_queue_review": {
+    "reference_matches_browser": true,
+    "source_campaign_permission_observed": true,
+    "final_status": "closed",
+    "final_version": 2,
+    "reviewer": "82a74183-fa77-40c3-ac02-145ce8859a57",
+    "reviewed_at": "2026-12-10T11:42:08Z",
+    "synthetic_and_no_commercial_follow_up_recorded": true,
+    "identity_checks_claimed": false,
+    "supplier_created": false
+  },
+  "genuine_prospect_created": false,
+  "mail_sent": false,
+  "payments_automated": false,
+  "status": "passed-and-cleaned",
+  "hosted_result": "success",
+  "incremental_service_cost_usd": 0,
+  "retry_tested_in_this_browser_run": false,
+  "earlier_hosted_retry_run": 48504595458
+}

@@ -1,6 +1,6 @@
 # Supplier relay commissioning
 
-The public form, PHP relay, private application queue and staff conversion exist, but their hosted chain has not yet been activated. The next acceptance result is one labelled form submission, one receipt after retry, the original source/contact permission in the staff queue, and deliberate conversion to a submitted supplier after review. Registration must not create staff access, qualification, stock or an order.
+The public form, PHP relay, private application queue and staff conversion have passed bounded hosted tests. Direct hosted retry returned one receipt, and a separate normal-browser submission reached the staff queue with source/contact permission intact. Deliberate staff conversion was tested on the earlier labelled fixture. Public intake is still off. Current results are in [the hosted report](hosted-supplier-receipt-setup-2026-12-10.md). Registration must not create staff access, qualification, stock or an order.
 
 ## Work in this increment
 
@@ -8,7 +8,7 @@ The public form, PHP relay, private application queue and staff conversion exist
 - `crm/scripts/supplier-hosting-probe.py` creates a temporary, HTTP-protected runtime probe only under the existing preview root. Anonymous denial is verified before PHP is uploaded. It checks PHP/cURL, verified TLS to the fixed Foods API, denial of anonymous supplier reads (zero rows requested), and only the presence/readiness of preview configuration. It returns no secret values, sends no mail, submits no application and removes its temporary files. Preview settings do not establish production settings.
 - The readiness workflow is gated by successful checks for the exact source. It uses the existing pinned CloudNext host identity and existing preview credentials. No public release, paid service, secret-key creation or staff-access grant is part of this increment.
 
-## Live setup still required
+## Initial live setup checkpoint (superseded by the hosted results)
 
 The Supabase connector currently returns permission denied for the Foods project. The connected browser redirects the project dashboard to sign-in and shows a saved Properties account. The owner must sign into the account that owns the Foods project; do not use the Properties projects or their credentials for this work.
 
