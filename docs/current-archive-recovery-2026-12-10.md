@@ -1,0 +1,9 @@
+# Current managed archive recovery handoff
+
+The owner reported a successful isolated restoration of the 9 December historical buyer archive. The current managed backup additionally contains the supplier, application and buyer-requirement schema. Its actual restoration remains outstanding.
+
+The prepared protected download selects only the already stored archive from commissioning run `48505637508`, with encrypted size 527122 bytes and SHA-256 `401a757a9df424353ff9ba8c226e5802a66b99cbc1bdbd0c08331196b6a7787f`. It does not create another export or move the original. The existing preview authentication protects the download; anonymous requests must receive 401. PHP reads the original ciphertext outside the web root only after rechecking its size and checksum. Download access expires after 24 hours. Temporary download files should be removed after the owner confirms receipt; the original backup must remain.
+
+The owner downloads the encrypted file and existing `Test-Foods-Recovery.ps1`, verifies the checksums, decrypts locally with Kleopatra, and runs the script against the decrypted `.dump`. The private key and passphrase never leave the owner's PC. No public workflow artifact contains the archive. The script checksum remains `11247a2a30c127afd935daab2c514ec4d6605bbdd03e10f6e0efc5d2ddd228a5`.
+
+Only mark archive restoration passed after the owner provides the actual PASS summary/report. A successful isolated restoration does not verify replacement Supabase Auth, global credentials, Storage files, service settings or comparison against the current source database. Payment processing remains manual and public registration remains disabled.

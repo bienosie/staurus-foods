@@ -140,7 +140,7 @@ def run(env):
         prior=env.get('FOODS_PRIOR_RECEIPT_RUN','')
         if prior:
             if not re.fullmatch(r'\d+',prior):raise ValueError('Invalid prior run')
-            for old in [route.HOME+'/preview-site/supplier-receipt-'+prior+'-1',route.HOME+'/private-auth/supplier-receipt-'+prior+'-1',route.HOME+'/private-auth/supplier-receipt-'+prior+'-1.htpasswd']:
+            for old in [route.HOME+'/preview-site/supplier-receipt-'+prior+'-1',route.HOME+'/public_html/supplier-receipt-'+prior+'-1',route.HOME+'/private-auth/supplier-receipt-'+prior+'-1',route.HOME+'/private-auth/supplier-receipt-'+prior+'-1.htpasswd']:
                 try:sftp.lstat(old)
                 except FileNotFoundError:continue
                 raise ValueError('Prior temporary directory needs reconciliation')
@@ -182,7 +182,10 @@ def run(env):
                 # Only temporary HTTP Basic credentials reach Chromium; no DB, API or SFTP key.
                 clean={k:env[k] for k in ['PATH','HOME','LANG','CHROME_BIN'] if k in env}
                 completed=subprocess.run(['node',str(ROOT/'crm/scripts/supplier-hosted-browser.mjs')],input=json.dumps({'base':base,'username':user,'password':password,'body':body}),text=True,capture_output=True,env=clean,timeout=150)
-                if completed.returncode:raise ValueError('Hosted browser form check failed')
+                if completed.returncode:
+                    diagnostic=json.loads(completed.stdout)
+                    print(json.dumps({'browser_failure':diagnostic}),flush=True)
+                    raise ValueError('Hosted browser form check failed')
                 browser_result=json.loads(completed.stdout)
                 body['request_id']=browser_result['request_id']
                 if not re.fullmatch(r'[0-9a-f-]{36}',body['request_id']):raise ValueError('Invalid browser reference')
