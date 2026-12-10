@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-10",
+  "source_commit": "d369a376fc1b7abea64966a86a559636502533c8",
+  "ci_run": 48620588579,
+  "ci_conclusion": "success",
+  "checks": {
+    "node_tests": 79,
+    "crm_python_tests": 87,
+    "site_php_tests": 42,
+    "database_http_contracts": 9,
+    "real_buyer_supplier_and_task_integration": true,
+    "chromium_mobile_width": 390,
+    "chromium_desktop_width": 1440,
+    "browser_page_errors": [],
+    "encrypted_disposable_restore": true
+  },
+  "activation_workflow_run": 48620588738,
+  "activation_workflow_conclusion": "skipped",
+  "buyer_intake_enabled": false,
+  "supplier_intake_enabled": true,
+  "control_source_tests": {
+    "open_pause_reopen": true,
+    "incomplete_receipt_blocks_open": true,
+    "failed_activation_returns_to_paused": true,
+    "pause_survives_page_or_receipt_drift": true,
+    "fresh_script_version": true
+  },
+  "hosted_live_toggle_exercised": false,
+  "remaining": "Owner-session check of closed synthetic buyer application and quarterly task, then activate the reviewed buyer route.",
+  "browser_limitation": "Cloud Browser could not open the protected preview: ERR_INVALID_AUTH_CREDENTIALS; subsequent page observation was denied by browser URL policy. No authentication workaround attempted.",
+  "incremental_service_cost_usd": 0
+}
