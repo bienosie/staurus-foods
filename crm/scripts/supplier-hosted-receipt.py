@@ -179,6 +179,8 @@ def run(env):
             assert request('relay.php',True,body,'https://evil.invalid')[0]==403
             browser_result={}
             if browser_form:
+                assert request('supply.html')[0]==200, 'Authenticated form must load'
+                assert request('supplier-registration.js')[0]==200, 'Authenticated module must load'
                 # Only temporary HTTP Basic credentials reach Chromium; no DB, API or SFTP key.
                 clean={k:env[k] for k in ['PATH','HOME','LANG','CHROME_BIN'] if k in env}
                 completed=subprocess.run(['node',str(ROOT/'crm/scripts/supplier-hosted-browser.mjs')],input=json.dumps({'base':base,'username':user,'password':password,'body':body}),text=True,capture_output=True,env=clean,timeout=150)

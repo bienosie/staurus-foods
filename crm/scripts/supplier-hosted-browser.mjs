@@ -9,7 +9,7 @@ const {base,username,password,body}=JSON.parse(input);
 assert.match(base,/^https:\/\/staurusfoods\.com\/supplier-receipt-\d+-\d+\/$/);
 assert.match(body.company,/^TEST ONLY - Foods hosted relay supplier-receipt-\d+-\d+$/);
 let browser,stage="launch";
-const statuses=[];
+const statuses=[],observedResponses=[];
 try {
   browser=await chromium.launch({executablePath:process.env.CHROME_BIN});
   const context=await browser.newContext({httpCredentials:{username,password,origin:'https://staurusfoods.com'},viewport:{width:390,height:844}});
@@ -22,7 +22,7 @@ try {
     await route.continue({headers:{...route.request().headers(),authorization:basic}});
   });
   const page=await context.newPage(),errors=[],posts=[];
-  page.on('response',response=>{if(response.url().startsWith(base))statuses.push({file:new URL(response.url()).pathname.split('/').pop(),status:response.status()});});
+  page.on('response',response=>{if(response.url().startsWith(base)){statuses.push({file:new URL(response.url()).pathname.split('/').pop(),status:response.status()});observedResponses.push(response);}});
   page.on('pageerror',()=>errors.push('page-error'));
   page.on('request',request=>{
     if(request.url()===base+'relay.php' && request.method()==='POST') posts.push(request);
@@ -75,7 +75,12 @@ try {
     success_message_and_form_hidden:true,pending_reference_cleared:true,mobile_width:390,desktop_width:1440,
     horizontal_overflow:false,response_mocking:false,temporary_basic_header:true,tls_bypass:false,page_errors:0}));
 } catch(error) {
-  console.log(JSON.stringify({failed_stage:stage,error_type:error.name,statuses}));
+  const authentication=[];
+  for(const response of observedResponses){
+    const sent=await response.request().allHeaders(),received=await response.allHeaders();
+    authentication.push({file:new URL(response.url()).pathname.split('/').pop(),authorization_present:Boolean(sent.authorization),authorization_matches:sent.authorization==='Basic '+Buffer.from(username+':'+password).toString('base64'),challenge:received['www-authenticate']||null,server:received.server||null,cache_control:received['cache-control']||null,age:received.age||null});
+  }
+  console.log(JSON.stringify({failed_stage:stage,error_type:error.name,statuses,authentication}));
   console.error('Hosted browser form did not complete; reconcile the labelled fixture before retrying.');
   process.exitCode=1;
 } finally { await browser?.close(); }
