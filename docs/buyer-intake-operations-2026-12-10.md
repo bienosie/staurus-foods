@@ -2,6 +2,8 @@
 
 Staurus Foods Limited, 52 Awolowo Road, Ikoyi, Lagos, Nigeria. Stephen initially owns review, with internal tasks assignable to authorised colleagues. Closed/inactive applications receive a manual necessity review every three months. The first operational task is due 10 March 2027. Payments and commercial commitments remain manual.
 
+**Current status: buyer capture is open**, verified on 10 December 2026 at 19:44 UTC, at https://staurusfoods.com/enquire.html. Supplier registration remains open at https://staurusfoods.com/supply.html. The earlier paused checkpoints below are retained as release history; they are superseded by the activation result at the end of this report.
+
 ## Paused public release
 
 Source `23842b925b4c9c4d30d5c8fc20bed2ad71462c88` passed full CRM CI [48617564353](https://github.com/bienosie/staurus-foods/actions/runs/48617564353). The narrow [paused deployment 48617564491](https://github.com/bienosie/staurus-foods/actions/runs/48617564491) succeeded on 10 December at 18:36 UTC. Six files were deployed: buyer form, buyer privacy notice, shared navigation/form JavaScript and three PHP files. The form remains visibly paused at this checkpoint, and POST returns 503 before database or email access.
@@ -51,3 +53,11 @@ Cloud Browser could view the public buyer page and notice but could not open the
 On Stephen's instruction to proceed, the connected Edge browser became available. The existing saved staff sign-in succeeded through the ordinary form, showing Admin access. No password was extracted or changed. The browser displayed the single closed synthetic buyer application, the exact reference `dba530f7-04fc-448c-8244-d4aad9495d44`, preserved original claims/campaign and both history versions. The buyer-desk conversion button was disabled on the closed test. The quarterly task displayed Stephen's account, 10 March 2027, open status, three-month recurrence, assignment controls and original history. Only Stephen currently appeared as an eligible colleague; delegating to somebody else requires that person's authorised staff account to exist first. No task or application was changed in this walkthrough.
 
 The owner-session gate is now satisfied. The next commit deliberately requests activation, with exact-source CI and hosted evidence gates still enforced. Activation is not complete until the workflow and public form checks succeed.
+
+## Activation completed
+
+Source `999d210ebdbb0e84e56bbd791d9f296bb78f5348` passed [full CI 48631289432](https://github.com/bienosie/staurus-foods/actions/runs/48631289432). [Activation 48631289363](https://github.com/bienosie/staurus-foods/actions/runs/48631289363) then verified the reviewed public bytes, private release/hosted-test evidence, enabled buyer capture, paused it, and reopened it successfully. Empty submissions were rejected; the control made no valid application submissions. Supplier files and private configuration stayed unchanged.
+
+The connected Edge browser displayed the active public buyer form with the fresh versioned script `assets/main.js?v=f18897157c12` and no captured console errors. It also displayed the open supplier form. No further synthetic application was submitted during this read-only public check. [Opening evidence](evidence/buyer-registration-open-2026-12-10.json) links the exact source, checks and limits.
+
+This completes the supplier/buyer onboarding release. Daily work is now to review genuine applications, establish contact and identity, collect supplier lot evidence and written buyer requirements, record a dated next action and assign follow-up where appropriate. Stephen remains the initial owner. Only his account currently appears in the eligible colleague list; another colleague must have an authorised staff account before a task can be delegated to them. Marketing campaigns, automated matching, finance automation and genuine trading outcomes are not implied by completion of this release. Incremental service cost remains USD 0.

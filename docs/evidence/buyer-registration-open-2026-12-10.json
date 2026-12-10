@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-10",
+  "opened_at_utc": "2026-12-10T19:44:29Z",
+  "source_commit": "999d210ebdbb0e84e56bbd791d9f296bb78f5348",
+  "ci_run": 48631289432,
+  "ci_conclusion": "success",
+  "activation_run": 48631289363,
+  "activation_job": 149456286031,
+  "activation_conclusion": "success",
+  "result": {
+    "action": "open",
+    "source_commit": "999d210ebdbb0e84e56bbd791d9f296bb78f5348",
+    "run_id": "48631289363",
+    "reviewed_release": "23842b925b4c9c4d30d5c8fc20bed2ad71462c88",
+    "hosted_evidence_run": "48619770287",
+    "buyer_intake_enabled": true,
+    "public_form_verified": true,
+    "live_pause_and_reopen_verified": true,
+    "invalid_posts_rejected": true,
+    "valid_submissions_by_control": 0,
+    "supplier_files_and_configuration_unchanged": true,
+    "payment_process": "manual",
+    "incremental_service_cost_usd": 0
+  },
+  "browser": {
+    "browser": "connected Edge",
+    "buyer_url": "https://staurusfoods.com/enquire.html",
+    "buyer_form_visible": true,
+    "buyer_script": "assets/main.js?v=f18897157c12",
+    "buyer_console_errors": [],
+    "supplier_url": "https://staurusfoods.com/supply.html",
+    "supplier_form_visible": true,
+    "valid_browser_submissions_made": false
+  },
+  "staff_walkthrough": "buyer-owner-walkthrough-2026-12-10.json",
+  "onboarding_release_complete": true,
+  "limits": [
+    "Registration remains an unverified claim; genuine acquisition and qualification are ongoing commercial work",
+    "Task delegation requires an existing authorised colleague; only Stephen is currently eligible",
+    "No payment, outreach or paid campaign automation introduced",
+    "Inbox delivery of the synthetic buyer notifications not independently verified",
+    "Restore scope remains isolated database restoration, not replacement managed Auth/Storage services"
+  ]
+}
